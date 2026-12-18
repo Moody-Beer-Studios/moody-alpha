@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editing items · Moody docs</title>
+<link rel="icon" href="../img/moon.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="docs">
+<nav>
+<a class="wordmark" href="../"><img class="moon" src="../img/moon.svg" alt=""><svg class="word" viewBox="-13 -85 746 264" aria-label="moody"><path d="M0 100V31A31 31 0 0 1 62 31V100M62 31A31 31 0 0 1 124 31V100M176 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M322 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M468 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M568 -72V100M628 0V54A46 46 0 0 0 720 54M720 0V126A40 40 0 0 1 680 166H646" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<ol>
+<li><a href="start.html">Install and first start</a></li>
+<li><a href="recording.html">Recording, takes and comping</a></li>
+<li><a href="editing.html" aria-current="page">Editing items</a></li>
+<li><a href="midi.html">MIDI, the Editor and drums</a></li>
+<li><a href="tracks.html">Tracks, folders and fx</a></li>
+<li><a href="automation.html">Automation</a></li>
+<li><a href="mixing.html">Mixing and rendering</a></li>
+<li><a href="keys.html">Keys and the pointer</a></li>
+<li><a href="reaper.html">Coming from REAPER</a></li>
+<li><a href="settings.html">Settings, logs and reports</a></li>
+</ol>
+<a class="home" href="./">All the docs</a>
+</nav>
+<main>
+<h1>Editing items</h1>
+<p class="lead">There are no tools to pick. What a press does depends on where it lands and which key you hold, and the pointer tells you before you click.</p>
+<p>Nothing is ever changed in your files. An item is a window onto a recording, and every edit can be undone with <kbd>⌘Z</kbd>. <kbd>⌥⌘Z</kbd> opens the undo history, where you can go back to any step.</p>
+
+<h2>The parts of an item</h2>
+<ul>
+<li><strong>The body:</strong> drag to move, across tracks too. <kbd>⌥</kbd>-drag copies. <kbd>⌃</kbd>-drag slides the audio inside the item without moving its edges.</li>
+<li><strong>The left and right edges:</strong> drag to trim. <kbd>⌃</kbd>-drag an edge to stretch the whole item instead.</li>
+<li><strong>The top corners:</strong> drag sideways for a fade, up or down to bend its curve. Double-click a fade's handle to change its shape.</li>
+<li><strong>The top edge, in the middle:</strong> drag up or down for the item's level. Double-click to put it back to 0 dB.</li>
+</ul>
+<p>Drags snap to the grid, to item edges and to the playhead. Hold <kbd>⌘</kbd> while dragging to not snap, or press <kbd>N</kbd> to turn snapping off. The grid's size is at the top right of the window.</p>
+<p>Two items overlapping on a track crossfade over the overlap. A plain split makes no crossfade, only a tiny ramp so it does not click.</p>
+
+<h2>Selecting</h2>
+<p>Click an item to select it; <kbd>⇧</kbd>-click or <kbd>⌘</kbd>-click adds or takes away. Drag from empty space to select with a rubber band. The arrow keys move the selection to the next item: <kbd>←</kbd> <kbd>→</kbd> along a track, <kbd>↑</kbd> <kbd>↓</kbd> to the track above or below. With nothing selected, <kbd>←</kbd> and <kbd>→</kbd> step the playhead.</p>
+
+<h2>Cutting, joining, muting</h2>
+<table>
+<thead><tr><th>To</th><th>Do</th></tr></thead>
+<tbody>
+<tr><td>Cut at the playhead</td><td><kbd>S</kbd></td></tr>
+<tr><td>Cut where you click</td><td><kbd>⌥</kbd>-click on the item</td></tr>
+<tr><td>Cut at the range's edges</td><td><kbd>⇧S</kbd></td></tr>
+<tr><td>Join pieces back together</td><td><kbd>G</kbd></td></tr>
+<tr><td>Mute or unmute</td><td><kbd>M</kbd></td></tr>
+<tr><td>Delete</td><td><kbd>⌫</kbd></td></tr>
+<tr><td>Duplicate after itself</td><td><kbd>⌘D</kbd></td></tr>
+<tr><td>Reverse</td><td><kbd>⌥R</kbd></td></tr>
+</tbody>
+</table>
+<p>A cut at the playhead lands just before the attack of a note when one is near, rather than through it. <kbd>⌥S</kbd> cuts exactly at the playhead.</p>
+
+<h2>The time range</h2>
+<p>A drag in the lower half of the ruler draws a range across all tracks (<kbd>⇧⌥</kbd>-drag does the same anywhere in the tracks). Then <kbd>⌘X</kbd>, <kbd>⌘C</kbd> and <kbd>⌘V</kbd> cut, copy and paste time: everything after moves, tempo, sections and automation included. <kbd>⇧⌫</kbd> deletes the time, <kbd>⇧⌘E</kbd> inserts silence as long as the range, <kbd>⌥⌘D</kbd> repeats it. Useful for an extra chorus, or taking out a bar everyone fluffed.</p>
+
+<h2>Transients and timing</h2>
+<p><kbd>⌥T</kbd> shows each item's transients, the starts of notes and hits. <kbd>Tab</kbd> and <kbd>⇧Tab</kbd> jump the playhead between them. In Item › Transients:</p>
+<ul>
+<li><em>Split items at transients</em> cuts at every hit.</li>
+<li><em>Quantize transients</em> pulls the hits toward the grid, by a strength you choose and never further than a maximum, by stretching the audio between them. On a folder edited as one, all the mics move together so the phase between them stays.</li>
+<li><em>Align timing to track…</em> pulls them toward another track's hits instead of the grid.</li>
+</ul>
+
+<h2>Stretching</h2>
+<p><kbd>⌃</kbd>-drag an item's edge to stretch it as a whole. For more, hold <kbd>⌘⌥</kbd>: a click on an audio item adds a warp marker, a drag moves one and the sound under it, a click on a marker removes it. <kbd>⇧W</kbd> adds one at the playhead. Markers can also be dragged by the small flag at their foot. The pitch stays where it was; <em>Varispeed</em> in Item › Stretch and warp makes it follow the speed, like tape.</p>
+
+<h2>Folders and edit groups</h2>
+<p>A folder has a switch in its header to edit its tracks as one: every cut, move, trim and fade on one of them happens on all of them, to the sample. That is how a multi-miked drum kit stays in phase. <kbd>⌘G</kbd> groups any selected tracks the same way; <kbd>⇧⌘G</kbd> suspends all groups for a while.</p>
+
+<h2>Removing silence</h2>
+<p><em>Remove silence from items</em> (Item menu) cuts out the quiet stretches between phrases, leaving the parts that play as separate items.</p>
+<p class="next"><a href="recording.html">← Recording, takes and comping</a><a href="midi.html">MIDI, the Editor and drums →</a></p>
+</main>
+</div>
+</body>
+</html>

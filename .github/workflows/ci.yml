@@ -1,0 +1,102 @@
+# What tools/check.sh runs before every commit (rustfmt, the tests, clippy), on Linux and
+# Windows, only when run by hand (`gh workflow run ci.yml --ref <branch>`, from any branch). No
+# push or pull request starts it: the minutes are limited, every commit is checked with
+# tools/check.sh before it is made, and a run is asked for only when another platform must be
+# seen. macOS runs only when asked: its minutes cost ten times Linux's.
+#
+# A failed run keeps its logs and what the rig drew and wrote (target/tmp/look, target/tmp/listen)
+# as an artifact: how Windows draws a test's window, without a Windows machine.
+
+name: CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: Also run on macOS
+        type: boolean
+        default: false
+      debug:
+        description: Run the tests unoptimised, with full debug info (tools/debug.toml)
+        type: boolean
+        default: false
+      verbose:
+        description: Print each step's own output and how long it took
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: 0
+  # No colour: check.sh reads the logs with grep.
+  CARGO_TERM_COLOR: never
+  RUST_BACKTRACE: 1
+
+jobs:
+  check:
+    name: ${{ matrix.name || 'macOS' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-15]
+        # macOS only when asked for (a job's `if` cannot see the matrix).
+        exclude:
+          - os: ${{ (github.event_name == 'workflow_dispatch' && inputs.macos) && 'none' || 'macos-15' }}
+        include:
+          - { os: ubuntu-24.04, name: Linux }
+          - { os: windows-latest, name: Windows }
+          # None for macOS: an include runs after the exclude and would bring it back.
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      # ALSA for cpal and midir; Mesa's software Vulkan (lavapipe) for the rig's offscreen
+      # frames. Windows draws through WARP, which every Windows has.
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libasound2-dev mesa-vulkan-drivers
+
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt
+          rustup default stable
+          rustc --version
+
+      # cargo-deny for check.sh's licences, as a built binary: building it took two minutes.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny@0.22.1
+
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          # rust-cache hashes the lockfile and the crates' manifests but not the root one, where
+          # the dev profile is: without it a change of profile kept restoring the old build, and
+          # since a full match is never saved again, every run rebuilt the dependencies.
+          # The unoptimised dependencies are another build, kept apart.
+          key: check-${{ hashFiles('Cargo.toml', 'tools/debug.toml') }}${{ inputs.debug && '-debug' || '' }}
+          # A red run still builds the dependencies, which the next run need not.
+          cache-on-failure: true
+
+      - name: tools/check.sh
+        run: tools/check.sh ${{ inputs.debug && '--debug' || '' }} ${{ inputs.verbose && '--verbose' || '' }}
+
+      - name: Keep what the failure left
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: check-${{ matrix.name || 'macOS' }}
+          path: |
+            target/check/
+            target/tmp/look/
+            target/tmp/listen/
+          if-no-files-found: ignore
+          retention-days: 14

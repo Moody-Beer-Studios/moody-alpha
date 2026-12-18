@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coming from REAPER · Moody docs</title>
+<link rel="icon" href="../img/moon.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="docs">
+<nav>
+<a class="wordmark" href="../"><img class="moon" src="../img/moon.svg" alt=""><svg class="word" viewBox="-13 -85 746 264" aria-label="moody"><path d="M0 100V31A31 31 0 0 1 62 31V100M62 31A31 31 0 0 1 124 31V100M176 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M322 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M468 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M568 -72V100M628 0V54A46 46 0 0 0 720 54M720 0V126A40 40 0 0 1 680 166H646" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<ol>
+<li><a href="start.html">Install and first start</a></li>
+<li><a href="recording.html">Recording, takes and comping</a></li>
+<li><a href="editing.html">Editing items</a></li>
+<li><a href="midi.html">MIDI, the Editor and drums</a></li>
+<li><a href="tracks.html">Tracks, folders and fx</a></li>
+<li><a href="automation.html">Automation</a></li>
+<li><a href="mixing.html">Mixing and rendering</a></li>
+<li><a href="keys.html">Keys and the pointer</a></li>
+<li><a href="reaper.html" aria-current="page">Coming from REAPER</a></li>
+<li><a href="settings.html">Settings, logs and reports</a></li>
+</ol>
+<a class="home" href="./">All the docs</a>
+</nav>
+<main>
+<h1>Coming from REAPER</h1>
+<p class="lead">My bands use REAPER, so Moody can open REAPER projects and take your REAPER keys along.</p>
+
+<h2>Your keys</h2>
+<p>REAPER keeps only the keys you changed in its own files; its factory keys live inside the app. So Moody gives you a small script that REAPER runs once, which writes out every key REAPER has, yours and the factory ones. Nothing in REAPER changes.</p>
+<ol>
+<li>In Moody: Help › <em>Save the REAPER script that lists its keys</em>. It puts <code>Export keys for Moody.lua</code> on your Desktop.</li>
+<li>In REAPER: Actions › Show action list › New action › Load ReaScript, pick the script, and run it. It writes <code>REAPER keys for Moody.txt</code> on the Desktop.</li>
+<li>In Moody: Help › <em>Bring keys over from REAPER…</em>. Every key whose action Moody has is bound, in your <code>keymap.toml</code>, marked as coming from REAPER.</li>
+</ol>
+<p>The status line says how many came over, and <code>from-reaper.txt</code> beside the keymap lists what was bound, what was the same already, and what was left out and why. Most of what is left are things Moody does not have, or REAPER windows it has nothing like. Run it again any time; the rest of your keymap stays as it is.</p>
+<p>After the import a few keys mean what they meant in REAPER: <kbd>R</kbd> loops and <kbd>⌘R</kbd> records, <kbd>M</kbd> adds a marker, the number keys go to markers.</p>
+
+<h2>Your hands on drags</h2>
+<p>REAPER and Moody give the modifier keys different jobs on a drag. Settings › Timeline › <em>Modifiers on drags</em> set to <code>reaper</code> gives REAPER's: <kbd>⇧</kbd> not snapped, <kbd>⌘</kbd> copies, <kbd>⌥</kbd> slips the audio inside an item.</p>
+
+<h2>Your projects</h2>
+<p>A REAPER project becomes a Moody project from a terminal:</p>
+<p><code>moody import-reaper SONG.rpp</code></p>
+<p>On a Mac the <code>moody</code> program is inside the app: <code>/Applications/Moody.app/Contents/MacOS/moody</code>. It makes a Moody project beside the <code>.rpp</code> (or in a folder you name after it) with the tracks and folders, the items with their takes and lanes, fades, play rates and stretch markers, the mix with its sends and effects and their settings, the tempo map, markers and regions, MIDI, and frozen tracks. The audio stays where REAPER keeps it, and REAPER's project is only read. Whatever did not come across is listed in <code>reaper-import.txt</code> in the new project.</p>
+<p>REAPER's own fades come across with their own curves, so a song sounds the same in Moody as it did. Opening a REAPER project from the window itself is not there yet.</p>
+<p class="next"><a href="keys.html">← Keys and the pointer</a><a href="settings.html">Settings, logs and reports →</a></p>
+</main>
+</div>
+</body>
+</html>

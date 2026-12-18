@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keys and the pointer · Moody docs</title>
+<link rel="icon" href="../img/moon.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="docs">
+<nav>
+<a class="wordmark" href="../"><img class="moon" src="../img/moon.svg" alt=""><svg class="word" viewBox="-13 -85 746 264" aria-label="moody"><path d="M0 100V31A31 31 0 0 1 62 31V100M62 31A31 31 0 0 1 124 31V100M176 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M322 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M468 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M568 -72V100M628 0V54A46 46 0 0 0 720 54M720 0V126A40 40 0 0 1 680 166H646" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<ol>
+<li><a href="start.html">Install and first start</a></li>
+<li><a href="recording.html">Recording, takes and comping</a></li>
+<li><a href="editing.html">Editing items</a></li>
+<li><a href="midi.html">MIDI, the Editor and drums</a></li>
+<li><a href="tracks.html">Tracks, folders and fx</a></li>
+<li><a href="automation.html">Automation</a></li>
+<li><a href="mixing.html">Mixing and rendering</a></li>
+<li><a href="keys.html" aria-current="page">Keys and the pointer</a></li>
+<li><a href="reaper.html">Coming from REAPER</a></li>
+<li><a href="settings.html">Settings, logs and reports</a></li>
+</ol>
+<a class="home" href="./">All the docs</a>
+</nav>
+<main>
+<h1>Keys and the pointer</h1>
+<p class="lead">Every key Moody has out of the box, and what a click, a double click or a drag does in each part of the window. This page is written from the app's own tables, so it says what the app does.</p>
+<p>Any action without a key can get one: open the palette (<kbd>⌘K</kbd>), find the action, and press <kbd>⌘B</kbd> to bind a key to it. Your keys are kept in <code>keymap.toml</code> (Help › Edit key bindings). On Windows and Linux, ⌘ is <kbd>Ctrl</kbd>, ⌥ is <kbd>Alt</kbd> and ⌃ is <kbd>Alt+Shift</kbd>; the pointer's lines below are written the Mac's way.</p>
+<input class="filter" type="search" placeholder="Filter: type a few letters, a key or a place" aria-label="Filter the keys and gestures">
+<!-- written by tools/site.sh -->
+<h2 id="keys">Keys</h2>
+<h3>Transport</h3>
+<table class="keys">
+<thead><tr><th>Does</th><th>Mac</th><th>Windows, Linux</th></tr></thead>
+<tbody>
+<tr><td>Play or stop</td><td><kbd>Space</kbd></td><td><kbd>Space</kbd></td></tr>
+<tr><td>Stop the other way from Space</td><td><kbd>Return</kbd></td><td><kbd>Enter</kbd></td></tr>
+<tr><td>Record or stop recording</td><td><kbd>R</kbd></td><td><kbd>R</kbd></td></tr>
+<tr><td>Capture what was played</td><td><kbd>⇧R</kbd></td><td><kbd>Shift+R</kbd></td></tr>
+<tr><td>Loop the range or the song</td><td><kbd>L</kbd></td><td><kbd>L</kbd></td></tr>
+<tr><td>Measure round-trip latency</td><td><kbd>⇧⌘L</kbd></td><td><kbd>Ctrl+Shift+L</kbd></td></tr>
+<tr><td>Move the playhead 1 bar back</td><td><kbd>[</kbd></td><td><kbd>[</kbd></td></tr>
+<tr><td>Move the playhead 1 bar on</td><td><kbd>]</kbd></td><td><kbd>]</kbd></td></tr>
+<tr><td>Move the playhead 4 bars back</td><td><kbd>⇧[</kbd></td><td><kbd>Shift+[</kbd></td></tr>
+<tr><td>Move the playhead 4 bars on</td><td><kbd>⇧]</kbd></td><td><kbd>Shift+]</kbd></td></tr>
+<tr><td>Move the playhead to the start</td><td><kbd>Home</kbd></td><td><kbd>Home</kbd></td></tr>
+<tr><td>Move cursor to the end</td><td><kbd>End</kbd></td><td><kbd>End</kbd></td></tr>
+<tr><td>Step the playhead back</td><td><kbd>⌥←</kbd></td><td><kbd>Alt+←</kbd></td></tr>
+<tr><td>Step the playhead on</td><td><kbd>⌥→</kbd></td><td><kbd>Alt+→</kbd></td></tr>
+<tr><td>Move cursor to the previous item edge</td><td><kbd>⌥,</kbd></td><td><kbd>Alt+,</kbd></td></tr>
+<tr><td>Move cursor to the next item edge</td><td><kbd>⌥.</kbd></td><td><kbd>Alt+.</kbd></td></tr>
+<tr><td>Glide the playhead back while held</td><td><kbd>⌘[</kbd></td><td><kbd>Ctrl+[</kbd></td></tr>
+<tr><td>Glide the playhead on while held</td><td><kbd>⌘]</kbd></td><td><kbd>Ctrl+]</kbd></td></tr>
+<tr><td>Glide the playhead back, fast while held</td><td><kbd>⇧⌘[</kbd></td><td><kbd>Ctrl+Shift+[</kbd></td></tr>
+<tr><td>Glide the playhead on, fast while held</td><td><kbd>⇧⌘]</kbd></td><td><kbd>Ctrl+Shift+]</kbd></td></tr>
+<tr><td>Move cursor to bar</td><td><kbd>⌘J</kbd></td><td><kbd>Ctrl+J</kbd></td></tr>
+</tbody>
+</table>
+<h3>File</h3>
+<table class="keys">
+<thead><tr><th>Does</th><th>Mac</th><th>Windows, Linux</th></tr></thead>
+<tbody>
+<tr><td>Save</td><td><kbd>⌘S</kbd></td><td><kbd>Ctrl+S</kbd></td></tr>
+<tr><td>Save as</td><td><kbd>⇧⌘S</kbd></td><td><kbd>Ctrl+Shift+S</kbd></td></tr>
+<tr><td>Save a new version</td><td><kbd>⌥⌘S</kbd></td><td><kbd>Ctrl+Alt+S</kbd></td></tr>
+<tr><td>New project</td><td><kbd>⌘N</kbd></td><td><kbd>Ctrl+N</kbd></td></tr>
+<tr><td>Open</td><td><kbd>⌘O</kbd></td><td><kbd>Ctrl+O</kbd></td></tr>
+<tr><td>Open recent</td><td><kbd>⇧⌘O</kbd></td><td><kbd>Ctrl+Shift+O</kbd></td></tr>
+<tr><td>Render</td><td><kbd>⌘3</kbd></td><td><kbd>Ctrl+3</kbd></td></tr>
+</tbody>
+</table>
+<h3>Help</h3>
+<table class="keys">
+<thead><tr><th>Does</th><th>Mac</th><th>Windows, Linux</th></tr></thead>
+<tbody>
+<tr><td>Command palette</td><td><kbd>⌘K</kbd></td><td><kbd>Ctrl+K</kbd></td></tr>
+</tbody>
+</table>
+<h3>Moody</h3>
+<table class="keys">
+<thead><tr><th>Does</th><th>Mac</th><th>Windows, Linux</th></tr></thead>
+<tbody>
+<tr><td>Settings</td><td><kbd>⌘,</kbd></td><td><kbd>Ctrl+,</kbd></td></tr>
+</tbody>
+</table>
+<h3>Edit</h3>
+<table class="keys">
+<thead><tr><th>Does</th><th>Mac</th><th>Windows, Linux</th></tr></thead>
+<tbody>
+<tr><td>Undo</td><td><kbd>⌘Z</kbd></td><td><kbd>Ctrl+Z</kbd></td></tr>
+<tr><td>Redo</td><td><kbd>⇧⌘Z</kbd></td><td><kbd>Ctrl+Shift+Z</kbd></td></tr>
+<tr><td>Undo history</td><td><kbd>⌥⌘Z</kbd></td><td><kbd>Ctrl+Alt+Z</kbd></td></tr>
+<tr><td>Cut time</td><td><kbd>⌘X</kbd></td><td><kbd>Ctrl+X</kbd></td></tr>
+<tr><td>Copy time</td><td><kbd>⌘C</kbd></td><td><kbd>Ctrl+C</kbd></td></tr>
+<tr><td>Paste time</td><td><kbd>⌘V</kbd></td><td><kbd>Ctrl+V</kbd></td></tr>
+<tr><td>Delete time</td><td><kbd>⇧⌫</kbd></td><td><kbd>Shift+Backspace</kbd></td></tr>
+<tr><td>Insert silence</td><td><kbd>⇧⌘E</kbd></td><td><kbd>Ctrl+Shift+E</kbd></td></tr>
+<tr><td>Duplicate time</td><td><kbd>⌥⌘D</kbd></td><td><kbd>Ctrl+Alt+D</kbd></td></tr>
+<tr><td>Select all items</td><td><kbd>⌘A</kbd></td><td><kbd>Ctrl+A</kbd></td></tr>
+<tr><td>Select the item beside to the left</td><td><kbd>←</kbd></td><td><kbd>←</kbd></td></tr>
+<tr><td>Select the item beside to the right</td><td><kbd>→</kbd></td><td><kbd>→</kbd></td></tr>
+<tr><td>Select the item beside above</td><td><kbd>↑</kbd></td><td><kbd>↑</kbd></td></tr>
+<tr><td>Select the item beside below</td><td><kbd>↓</kbd></td><td><kbd>↓</kbd></td></tr>
+<tr><td>Select the item beside above, adding it to the selection</td><td><kbd>⇧↑</kbd></td><td><kbd>Shift+↑</kbd></td></tr>
+<tr><td>Select the item beside below, adding it to the selection</td><td><kbd>⇧↓</kbd></td><td><kbd>Shift+↓</kbd></td></tr>
+<tr><td>Select the item beside to the left, adding it to the selection</td><td><kbd>⇧←</kbd></td><td><kbd>Shift+←</kbd></td></tr>
+<tr><td>Select the item beside to the right, adding it to the selection</td><td><kbd>⇧→</kbd></td><td><kbd>Shift+→</kbd></td></tr>
+<tr><td>Start the range at the cursor</td><td><kbd>⌥I</kbd></td><td><kbd>Alt+I</kbd></td></tr>
+<tr><td>End the range at the cursor</td><td><kbd>⌥O</kbd></td><td><kbd>Alt+O</kbd></td></tr>
+<tr><td>Shift the range a length earlier</td><td><kbd>⇧,</kbd></td><td><kbd>Shift+,</kbd></td></tr>
+<tr><td>Shift the range a length later</td><td><kbd>⇧.</kbd></td><td><kbd>Shift+.</kbd></td></tr>
+<tr><td>Turn snap on or off</td><td><kbd>N</kbd></td><td><kbd>N</kbd></td></tr>
+</tbody>
+</table>
+<h3>Item</h3>
+<table class="keys">
+<thead><tr><th>Does</th><th>Mac</th><th>Windows, Linux</th></tr></thead>
+<tbody>
+<tr><td>Duplicate items</td><td><kbd>⌘D</kbd></td><td><kbd>Ctrl+D</kbd></td></tr>
+<tr><td>Properties</td><td><kbd>⌘I</kbd></td><td><kbd>Ctrl+I</kbd></td></tr>
+<tr><td>Split items at cursor</td><td><kbd>S</kbd></td><td><kbd>S</kbd></td></tr>
+<tr><td>Split items exactly at the playhead, not between notes</td><td><kbd>⌥S</kbd></td><td><kbd>Alt+S</kbd></td></tr>
+<tr><td>Split items at the range</td><td><kbd>⇧S</kbd></td><td><kbd>Shift+S</kbd></td></tr>
+<tr><td>Add warp marker</td><td><kbd>⇧W</kbd></td><td><kbd>Shift+W</kbd></td></tr>
+<tr><td>Glue items</td><td><kbd>G</kbd></td><td><kbd>G</kbd></td></tr>
+<tr><td>Mute or unmute items</td><td><kbd>M</kbd></td><td><kbd>M</kbd></td></tr>
+<tr><td>Delete items</td><td><kbd>⌫</kbd></td><td><kbd>Backspace</kbd></td></tr>
+<tr><td>Delete items</td><td><kbd>⌦</kbd></td><td><kbd>Delete</kbd></td></tr>
+<tr><td>Move cursor to next transient</td><td><kbd>Tab</kbd></td><td><kbd>Tab</kbd></td></tr>
+<tr><td>Move cursor to previous transient</td><td><kbd>⇧Tab</kbd></td><td><kbd>Shift+Tab</kbd></td></tr>
+<tr><td>Show or hide transients</td><td><kbd>⌥T</kbd></td><td><kbd>Alt+T</kbd></td></tr>
+<tr><td>Reverse items</td><td><kbd>⌥R</kbd></td><td><kbd>Alt+R</kbd></td></tr>
+</tbody>
+</table>
+<h3>Track</h3>
+<table class="keys">
+<thead><tr><th>Does</th><th>Mac</th><th>Windows, Linux</th></tr></thead>
+<tbody>
+<tr><td>Duplicate track without content</td><td><kbd>⇧⌘D</kbd></td><td><kbd>Ctrl+Shift+D</kbd></td></tr>
+<tr><td>Add track</td><td><kbd>⌘T</kbd></td><td><kbd>Ctrl+T</kbd></td></tr>
+<tr><td>Select the previous track</td><td><kbd>⌥↑</kbd></td><td><kbd>Alt+↑</kbd></td></tr>
+<tr><td>Select the next track</td><td><kbd>⌥↓</kbd></td><td><kbd>Alt+↓</kbd></td></tr>
+<tr><td>Show or hide the selected tracks' fx windows</td><td><kbd>V</kbd></td><td><kbd>V</kbd></td></tr>
+<tr><td>Add the track above to the selection</td><td><kbd>⌥⇧↑</kbd></td><td><kbd>Alt+Shift+↑</kbd></td></tr>
+<tr><td>Add the track below to the selection</td><td><kbd>⌥⇧↓</kbd></td><td><kbd>Alt+Shift+↓</kbd></td></tr>
+<tr><td>Group or ungroup tracks for editing</td><td><kbd>⌘G</kbd></td><td><kbd>Ctrl+G</kbd></td></tr>
+<tr><td>Suspend or resume edit groups</td><td><kbd>⇧⌘G</kbd></td><td><kbd>Ctrl+Shift+G</kbd></td></tr>
+</tbody>
+</table>
+<h3>View</h3>
+<table class="keys">
+<thead><tr><th>Does</th><th>Mac</th><th>Windows, Linux</th></tr></thead>
+<tbody>
+<tr><td>Show or hide the inspector</td><td><kbd>I</kbd></td><td><kbd>I</kbd></td></tr>
+<tr><td>Show or hide the mixer</td><td><kbd>⌘1</kbd></td><td><kbd>Ctrl+1</kbd></td></tr>
+<tr><td>Show or hide the editor</td><td><kbd>⌘2</kbd></td><td><kbd>Ctrl+2</kbd></td></tr>
+<tr><td>Enter or leave full screen</td><td><kbd>⌃⌘F</kbd></td><td><kbd>F11</kbd></td></tr>
+<tr><td>Show or hide the comments</td><td><kbd>⌘5</kbd></td><td><kbd>Ctrl+5</kbd></td></tr>
+<tr><td>Show the playhead</td><td><kbd>'</kbd></td><td><kbd>'</kbd></td></tr>
+<tr><td>Zoom in</td><td><kbd>⌘=</kbd></td><td><kbd>Ctrl+=</kbd></td></tr>
+<tr><td>Zoom in</td><td><kbd>⇧⌘=</kbd></td><td><kbd>Ctrl+Shift+=</kbd></td></tr>
+<tr><td>Zoom out</td><td><kbd>⌘-</kbd></td><td><kbd>Ctrl+-</kbd></td></tr>
+<tr><td>Make tracks taller</td><td><kbd>⌥⌘=</kbd></td><td><kbd>Ctrl+Alt+=</kbd></td></tr>
+<tr><td>Make tracks lower</td><td><kbd>⌥⌘-</kbd></td><td><kbd>Ctrl+Alt+-</kbd></td></tr>
+<tr><td>Zoom to fit: the song</td><td><kbd>⌘0</kbd></td><td><kbd>Ctrl+0</kbd></td></tr>
+<tr><td>Zoom to fit: the selection</td><td><kbd>⇧⌘0</kbd></td><td><kbd>Ctrl+Shift+0</kbd></td></tr>
+<tr><td>Set track heights: the selected tracks tall, the rest low</td><td><kbd>⌥⌘0</kbd></td><td><kbd>Ctrl+Alt+0</kbd></td></tr>
+<tr><td>Hide tracks</td><td><kbd>⌃H</kbd></td><td><kbd>Alt+Shift+H</kbd></td></tr>
+<tr><td>Show or hide the track list</td><td><kbd>⌃T</kbd></td><td><kbd>Alt+Shift+T</kbd></td></tr>
+<tr><td>Hide or show the global lanes</td><td><kbd>⌃G</kbd></td><td><kbd>Alt+Shift+G</kbd></td></tr>
+<tr><td>Show all tracks</td><td><kbd>⌃0</kbd></td><td><kbd>Alt+Shift+0</kbd></td></tr>
+<tr><td>Save a visibility set of the selected tracks</td><td><kbd>⌥⌘V</kbd></td><td><kbd>Ctrl+Alt+V</kbd></td></tr>
+<tr><td>Show visibility set 1</td><td><kbd>⌃1</kbd></td><td><kbd>Alt+Shift+1</kbd></td></tr>
+<tr><td>Show visibility set 2</td><td><kbd>⌃2</kbd></td><td><kbd>Alt+Shift+2</kbd></td></tr>
+<tr><td>Show visibility set 3</td><td><kbd>⌃3</kbd></td><td><kbd>Alt+Shift+3</kbd></td></tr>
+<tr><td>Show visibility set 4</td><td><kbd>⌃4</kbd></td><td><kbd>Alt+Shift+4</kbd></td></tr>
+<tr><td>Show visibility set 5</td><td><kbd>⌃5</kbd></td><td><kbd>Alt+Shift+5</kbd></td></tr>
+<tr><td>Show visibility set 6</td><td><kbd>⌃6</kbd></td><td><kbd>Alt+Shift+6</kbd></td></tr>
+<tr><td>Show visibility set 7</td><td><kbd>⌃7</kbd></td><td><kbd>Alt+Shift+7</kbd></td></tr>
+<tr><td>Show visibility set 8</td><td><kbd>⌃8</kbd></td><td><kbd>Alt+Shift+8</kbd></td></tr>
+<tr><td>Show visibility set 9</td><td><kbd>⌃9</kbd></td><td><kbd>Alt+Shift+9</kbd></td></tr>
+</tbody>
+</table>
+<h3>Song</h3>
+<table class="keys">
+<thead><tr><th>Does</th><th>Mac</th><th>Windows, Linux</th></tr></thead>
+<tbody>
+<tr><td>Arrangements</td><td><kbd>⌘4</kbd></td><td><kbd>Ctrl+4</kbd></td></tr>
+<tr><td>Click on or off</td><td><kbd>C</kbd></td><td><kbd>C</kbd></td></tr>
+<tr><td>Move cursor to previous section</td><td><kbd>⌥[</kbd></td><td><kbd>Alt+[</kbd></td></tr>
+<tr><td>Move cursor to next section</td><td><kbd>⌥]</kbd></td><td><kbd>Alt+]</kbd></td></tr>
+<tr><td>Add marker</td><td><kbd>⌥M</kbd></td><td><kbd>Alt+M</kbd></td></tr>
+<tr><td>Add comment</td><td><kbd>⌥C</kbd></td><td><kbd>Alt+C</kbd></td></tr>
+<tr><td>Go to section number after this one: 1</td><td><kbd>⌥1</kbd></td><td><kbd>Alt+1</kbd></td></tr>
+<tr><td>Go to section number after this one: 2</td><td><kbd>⌥2</kbd></td><td><kbd>Alt+2</kbd></td></tr>
+<tr><td>Go to section number after this one: 3</td><td><kbd>⌥3</kbd></td><td><kbd>Alt+3</kbd></td></tr>
+<tr><td>Go to section number after this one: 4</td><td><kbd>⌥4</kbd></td><td><kbd>Alt+4</kbd></td></tr>
+<tr><td>Go to section number after this one: 5</td><td><kbd>⌥5</kbd></td><td><kbd>Alt+5</kbd></td></tr>
+<tr><td>Go to section number after this one: 6</td><td><kbd>⌥6</kbd></td><td><kbd>Alt+6</kbd></td></tr>
+<tr><td>Go to section number after this one: 7</td><td><kbd>⌥7</kbd></td><td><kbd>Alt+7</kbd></td></tr>
+<tr><td>Go to section number after this one: 8</td><td><kbd>⌥8</kbd></td><td><kbd>Alt+8</kbd></td></tr>
+<tr><td>Go to section number after this one: 9</td><td><kbd>⌥9</kbd></td><td><kbd>Alt+9</kbd></td></tr>
+</tbody>
+</table>
+<h3>Takes</h3>
+<table class="keys">
+<thead><tr><th>Does</th><th>Mac</th><th>Windows, Linux</th></tr></thead>
+<tbody>
+<tr><td>Open or close tracks</td><td><kbd>T</kbd></td><td><kbd>T</kbd></td></tr>
+<tr><td>Show or hide all lanes</td><td><kbd>⇧T</kbd></td><td><kbd>Shift+T</kbd></td></tr>
+<tr><td>Flatten items</td><td><kbd>⇧F</kbd></td><td><kbd>Shift+F</kbd></td></tr>
+</tbody>
+</table>
+<h3>Automation</h3>
+<table class="keys">
+<thead><tr><th>Does</th><th>Mac</th><th>Windows, Linux</th></tr></thead>
+<tbody>
+<tr><td>Show or hide automation lanes</td><td><kbd>A</kbd></td><td><kbd>A</kbd></td></tr>
+</tbody>
+</table>
+<h3>In the Editor</h3>
+<table class="keys">
+<thead><tr><th>Does</th><th>Mac</th><th>Windows, Linux</th></tr></thead>
+<tbody>
+<tr><td>Delete notes</td><td><kbd>⌫</kbd></td><td><kbd>Backspace</kbd></td></tr>
+<tr><td>Delete notes</td><td><kbd>⌦</kbd></td><td><kbd>Delete</kbd></td></tr>
+<tr><td>Move notes a semitone up</td><td><kbd>↑</kbd></td><td><kbd>↑</kbd></td></tr>
+<tr><td>Move notes a semitone down</td><td><kbd>↓</kbd></td><td><kbd>↓</kbd></td></tr>
+<tr><td>Move notes an octave up</td><td><kbd>⇧↑</kbd></td><td><kbd>Shift+↑</kbd></td></tr>
+<tr><td>Move notes an octave down</td><td><kbd>⇧↓</kbd></td><td><kbd>Shift+↓</kbd></td></tr>
+<tr><td>Raise velocity by 1</td><td><kbd>⌥↑</kbd></td><td><kbd>Alt+↑</kbd></td></tr>
+<tr><td>Lower velocity by 1</td><td><kbd>⌥↓</kbd></td><td><kbd>Alt+↓</kbd></td></tr>
+<tr><td>Raise velocity by 10</td><td><kbd>⌥⇧↑</kbd></td><td><kbd>Alt+Shift+↑</kbd></td></tr>
+<tr><td>Lower velocity by 10</td><td><kbd>⌥⇧↓</kbd></td><td><kbd>Alt+Shift+↓</kbd></td></tr>
+<tr><td>Nudge notes a grid step earlier</td><td><kbd>←</kbd></td><td><kbd>←</kbd></td></tr>
+<tr><td>Nudge notes a grid step later</td><td><kbd>→</kbd></td><td><kbd>→</kbd></td></tr>
+<tr><td>Nudge notes a bar earlier</td><td><kbd>⇧←</kbd></td><td><kbd>Shift+←</kbd></td></tr>
+<tr><td>Nudge notes a bar later</td><td><kbd>⇧→</kbd></td><td><kbd>Shift+→</kbd></td></tr>
+<tr><td>Nudge notes a little earlier</td><td><kbd>⌘←</kbd></td><td><kbd>Ctrl+←</kbd></td></tr>
+<tr><td>Nudge notes a little later</td><td><kbd>⌘→</kbd></td><td><kbd>Ctrl+→</kbd></td></tr>
+<tr><td>Select the previous note</td><td><kbd>⌥←</kbd></td><td><kbd>Alt+←</kbd></td></tr>
+<tr><td>Select the next note</td><td><kbd>⌥→</kbd></td><td><kbd>Alt+→</kbd></td></tr>
+<tr><td>Select every note in the editor</td><td><kbd>⌘A</kbd></td><td><kbd>Ctrl+A</kbd></td></tr>
+<tr><td>Quantize to the editor's grid</td><td><kbd>Q</kbd></td><td><kbd>Q</kbd></td></tr>
+<tr><td>Set the vibrato of sung notes to the Editor's amount</td><td><kbd>V</kbd></td><td><kbd>V</kbd></td></tr>
+<tr><td>Set the ends of sung notes to the Editor's amount</td><td><kbd>E</kbd></td><td><kbd>E</kbd></td></tr>
+<tr><td>Cut notes</td><td><kbd>⌘X</kbd></td><td><kbd>Ctrl+X</kbd></td></tr>
+<tr><td>Copy notes</td><td><kbd>⌘C</kbd></td><td><kbd>Ctrl+C</kbd></td></tr>
+<tr><td>Paste notes</td><td><kbd>⌘V</kbd></td><td><kbd>Ctrl+V</kbd></td></tr>
+<tr><td>Duplicate notes</td><td><kbd>⌘D</kbd></td><td><kbd>Ctrl+D</kbd></td></tr>
+<tr><td>Split notes</td><td><kbd>S</kbd></td><td><kbd>S</kbd></td></tr>
+<tr><td>Glue notes</td><td><kbd>G</kbd></td><td><kbd>G</kbd></td></tr>
+<tr><td>Mute or unmute notes</td><td><kbd>M</kbd></td><td><kbd>M</kbd></td></tr>
+<tr><td>Insert a note at the playhead</td><td><kbd>I</kbd></td><td><kbd>I</kbd></td></tr>
+<tr><td>Invert the selection of notes</td><td><kbd>⇧⌘I</kbd></td><td><kbd>Ctrl+Shift+I</kbd></td></tr>
+<tr><td>Go to the start or end of the Editor's item: the start</td><td><kbd>Home</kbd></td><td><kbd>Home</kbd></td></tr>
+<tr><td>Go to the start or end of the Editor's item: the end</td><td><kbd>End</kbd></td><td><kbd>End</kbd></td></tr>
+<tr><td>Zoom the Editor's rows: taller</td><td><kbd>Page Up</kbd></td><td><kbd>Page Up</kbd></td></tr>
+<tr><td>Zoom the Editor's rows: lower</td><td><kbd>Page Down</kbd></td><td><kbd>Page Down</kbd></td></tr>
+<tr><td>Edit the next MIDI item on the track</td><td><kbd>⌥N</kbd></td><td><kbd>Alt+N</kbd></td></tr>
+<tr><td>Edit the previous MIDI item on the track</td><td><kbd>⌥⇧N</kbd></td><td><kbd>Alt+Shift+N</kbd></td></tr>
+</tbody>
+</table>
+<h2 id="pointer">The pointer</h2>
+<h3>Lanes</h3>
+<table class="gestures">
+<thead><tr><th>Where</th><th>What</th><th>Keys</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td>Crossfade body, Crossfade edge</td><td>click</td><td><kbd>any keys</kbd></td><td>Selects the two items of the crossfade, in place of what was selected.</td></tr>
+<tr><td>Crossfade body, Crossfade edge</td><td>double click</td><td><kbd>any keys</kbd></td><td>Cycles the crossfade's shape between linear and equal power, for both sides.</td></tr>
+<tr><td>Crossfade body, Crossfade edge</td><td>double click</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Takes the crossfade away: the overlap goes.</td></tr>
+<tr><td>Crossfade body</td><td>drag</td><td><kbd>any keys</kbd></td><td>Slides the crossfade: both items are trimmed together and no audio moves. ⌘: not snapped.</td></tr>
+<tr><td>Crossfade edge</td><td>drag</td><td><kbd>any keys</kbd></td><td>Trims the one item whose edge it is, which changes the crossfade's length. ⌘: not snapped.</td></tr>
+<tr><td>Item body, Item edge, Fade corner or handle</td><td>click</td><td></td><td>Selects only this item: at the press when it was not selected, on release when it was one of several.</td></tr>
+<tr><td>Gain handle</td><td>click</td><td></td><td>Selects the item alone when it was not selected; one of several selected leaves the selection as it is.</td></tr>
+<tr><td>Item body, Item edge, Fade corner or handle, Gain handle</td><td>click</td><td><kbd>⌘ (or with ⌥)</kbd></td><td>Toggles the item in the selection: added at the press, taken out on release when it was in it.</td></tr>
+<tr><td>Item body, Item edge, Fade corner or handle, Gain handle</td><td>click</td><td><kbd>⌥</kbd></td><td>Cuts the item at the pointer: snapped, and near where a note begins just before its attack; with the snap off, exactly there. In the own row of a track with takes every take there is cut at one point. The later piece stays selected.</td></tr>
+<tr><td>Item body, Item edge, Fade corner or handle, Gain handle</td><td>click</td><td><kbd>⇧ (or with ⌃⌥⌘)</kbd></td><td>Toggles the item in the selection at once, on the press. No drag can follow.</td></tr>
+<tr><td>Item body, Item edge</td><td>double click</td><td><kbd>plain (or ⌘)</kbd></td><td>Opens the Editor on the item: a MIDI item in its piano roll or drum grid, an audio item in the view last used on its track (Waveform the first time), fitted to it; a click region in its bars.</td></tr>
+<tr><td>Fade corner or handle</td><td>double click</td><td><kbd>plain (or ⌘)</kbd></td><td>Cycles the fade's shape to the next one, as one undo step, selects only this item and opens the Editor on it as well.</td></tr>
+<tr><td>Gain handle</td><td>double click</td><td><kbd>plain (or ⌘)</kbd></td><td>Puts every selected item back to 0 dB; an unselected item is selected alone first.</td></tr>
+<tr><td>Item body</td><td>drag</td><td></td><td>Moves the selected items in time and across tracks, by the rows crossed; either end snaps to item edges, shown transients, the standing playhead and the grid.</td></tr>
+<tr><td>Item body</td><td>drag</td><td><kbd>⌘</kbd></td><td>As the plain drag, not snapped. ⌘ is read every frame: it may be pressed or let go while dragging.</td></tr>
+<tr><td>Item body</td><td>drag</td><td><kbd>⌥ (or with ⌘)</kbd></td><td>Places copies of the selected items where they are dragged and leaves the items. ⌘: not snapped.</td></tr>
+<tr><td>Item body</td><td>drag</td><td><kbd>⌃ (or with ⌥⌘)</kbd></td><td>Slips the item's contents inside its edges by the distance dragged, not snapped.</td></tr>
+<tr><td>Item edge</td><td>drag</td><td><kbd>plain (or ⌥⇧⌘)</kbd></td><td>Trims the start or the end of the selected items; snaps to item edges, the standing playhead, shown transients and the grid. ⌘: not snapped.</td></tr>
+<tr><td>Item edge</td><td>drag</td><td><kbd>⌃ (or with ⌥⇧⌘)</kbd></td><td>Stretches the whole item from that edge, the other edge staying; the ratio is written beside the pointer. ⌘: not snapped.</td></tr>
+<tr><td>Fade corner or handle</td><td>drag</td><td><kbd>any keys</kbd></td><td>Sets the fade's length; up or down past 6 points bends it, in the same undo step. Not snapped.</td></tr>
+<tr><td>Gain handle</td><td>drag</td><td><kbd>any keys</kbd></td><td>Changes the level of every selected item by 0.1 dB a point, up louder.</td></tr>
+<tr><td>Item body, Fade corner or handle, Gain handle</td><td>click</td><td><kbd>⌥⌘</kbd></td><td>Adds a warp marker at the pointer, on a shown transient when one is near, and selects the item alone.</td></tr>
+<tr><td>Item body, Fade corner or handle, Gain handle</td><td>drag</td><td><kbd>⌥⌘</kbd></td><td>Adds a warp marker where pressed and drags it, as one undo step, snapped.</td></tr>
+<tr><td>Item edge</td><td>drag</td><td><kbd>⌥⌘</kbd></td><td>Stretches the whole item from that edge (and as ⌃ does).</td></tr>
+<tr><td>Warp marker</td><td>click</td><td><kbd>⌥⌘</kbd></td><td>Removes the marker, when let go where it was.</td></tr>
+<tr><td>Warp marker</td><td>drag</td><td><kbd>⌥⌘</kbd></td><td>Moves the marker and the audio under it, the markers beside it staying, as one undo step; snapped once ⌘ is let go, read every frame.</td></tr>
+<tr><td>Warp marker</td><td>drag</td><td><kbd>plain (or ⌘)</kbd></td><td>Moves the marker and the audio under it, the markers beside it staying. ⌘: not snapped.</td></tr>
+<tr><td>Warp marker</td><td>click</td><td><kbd>⌥</kbd></td><td>Removes the marker, on the press: ⌥ takes away what was drawn by hand.</td></tr>
+<tr><td>Empty lane</td><td>click</td><td><kbd>plain (or ⌥⇧)</kbd></td><td>Deselects all items and places the playhead there, snapped to item edges, shown transients and the grid.</td></tr>
+<tr><td>Empty lane</td><td>click</td><td><kbd>⌘ (or with ⌥⇧)</kbd></td><td>As the plain click, with the playhead not snapped.</td></tr>
+<tr><td>Empty lane</td><td>click</td><td><kbd>⌥ (or with ⇧)</kbd></td><td>Makes an empty MIDI item a bar long at the snapped time, on release.</td></tr>
+<tr><td>Empty lane</td><td>click</td><td><kbd>⌥⌘ (or with ⇧)</kbd></td><td>Makes the empty MIDI item where the pointer is, not snapped; elsewhere as the plain click.</td></tr>
+<tr><td>Empty lane</td><td>drag</td><td><kbd>⌥</kbd></td><td>Makes the empty MIDI item as long as the stretch dragged, both ends snapped. One undo step.</td></tr>
+<tr><td>Empty lane</td><td>drag</td><td><kbd>⌥⌘</kbd></td><td>As the ⌥-drag, the end not snapped. ⌘ is read every frame.</td></tr>
+<tr><td>Empty lane</td><td>drag</td><td><kbd>plain (or ⌃)</kbd></td><td>A rubber band: selects every item it touches, in place of what was selected; touching none, it takes the automation points inside it. In the own row of a track with takes it touches what lies there in every take, shown or not.</td></tr>
+<tr><td>Empty lane</td><td>drag</td><td><kbd>⇧ (or with ⌃⌘)</kbd></td><td>A rubber band that adds what it touches to what was selected at the press. ⇧ is read every frame.</td></tr>
+<tr><td>Empty lane</td><td>drag</td><td><kbd>⌘ (or with ⌃)</kbd></td><td>As with ⇧: here ⌘ adds, and has nothing to do with snap.</td></tr>
+<tr><td>Empty lane</td><td>double click</td><td><kbd>any keys</kbd></td><td>Under the last track: adds a track at the bottom of the list.</td></tr>
+<tr><td>Folder block, Folder block edge, Folder block gain handle</td><td>click</td><td></td><td>Selects the items of every track inside the folder under the block, in place of what was selected.</td></tr>
+<tr><td>Folder block</td><td>click</td><td><kbd>⌥</kbd></td><td>Cuts every item under the block there, snapped as an ⌥-click on an item is, as one undo step; the later pieces end up selected.</td></tr>
+<tr><td>Folder block edge, Folder block gain handle</td><td>click</td><td><kbd>⌥</kbd></td><td>As the plain click: selects the items under the block.</td></tr>
+<tr><td>Folder block, Folder block edge, Folder block gain handle</td><td>click</td><td><kbd>⌘ (or with ⌥)</kbd></td><td>Toggles the block's items in the selection: added at the press, taken out on release when all were in it.</td></tr>
+<tr><td>Folder block, Folder block edge, Folder block gain handle</td><td>click</td><td><kbd>⇧ (or with ⌃⌥⌘)</kbd></td><td>Adds the block's items to the selection, or takes them all out when all were in it, on the press.</td></tr>
+<tr><td>Folder block, Folder block edge</td><td>double click</td><td></td><td>Folds or unfolds the folder.</td></tr>
+<tr><td>Folder block gain handle</td><td>double click</td><td></td><td>Puts the levels of the items under the block back to 0 dB.</td></tr>
+<tr><td>Folder block</td><td>drag</td><td><kbd>plain (or ⌘)</kbd></td><td>Moves the items under the block in time, never across tracks, snapped as an item is. ⌘: not snapped.</td></tr>
+<tr><td>Folder block</td><td>drag</td><td><kbd>⌥ (or with ⌘)</kbd></td><td>Copies the items under the block to where it is dragged; the copies end up selected.</td></tr>
+<tr><td>Folder block edge</td><td>drag</td><td><kbd>any keys</kbd></td><td>Trims the items that start or end at that edge of the block.</td></tr>
+<tr><td>Folder block gain handle</td><td>drag</td><td><kbd>any keys</kbd></td><td>Changes the level of all items under the block by 0.1 dB a point.</td></tr>
+<tr><td>Anywhere in the lanes, with ⇧⌥</td><td>click</td><td><kbd>⌥⇧ (or with ⌘)</kbd></td><td>Clears the time range; the playhead and the selection stay.</td></tr>
+<tr><td>Anywhere in the lanes, with ⇧⌥</td><td>drag</td><td><kbd>⌥⇧</kbd></td><td>Draws the time range from the press to the pointer over all tracks, both ends snapped; items under it are not touched.</td></tr>
+<tr><td>Anywhere in the lanes, with ⇧⌥</td><td>drag</td><td><kbd>⌥⇧⌘</kbd></td><td>Draws the range not snapped.</td></tr>
+<tr><td>Range edge in the lanes</td><td>drag</td><td><kbd>⌥⇧ (or with ⌘)</kbd></td><td>Moves that edge of the range; the far edge stays. ⌘: not snapped.</td></tr>
+<tr><td>Lane row of a track</td><td>drop</td><td><kbd>any keys</kbd></td><td>Imports the files at the time under the pointer, snapped (⌘: not): audio as an item on the track under it, a MIDI file by its tracks. Under the last track, each onto a new track.</td></tr>
+<tr><td>Timeline outside the lanes</td><td>drop</td><td><kbd>any keys</kbd></td><td>Imports the files at the playhead on new tracks.</td></tr>
+<tr><td>Comment's pin on an item</td><td>click</td><td><kbd>plain (or ⌥⇧⌘)</kbd></td><td>Opens its conversation under the pin: it selects nothing and moves nothing. On the press. A press on another pin opens that one instead.</td></tr>
+</tbody>
+</table>
+<h3>Take lanes</h3>
+<table class="gestures">
+<thead><tr><th>Where</th><th>What</th><th>Keys</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td>Take body, Take edge, Take fade corner</td><td>click</td><td><kbd>plain (or ⌃)</kbd></td><td>Selects only this take: at the press when it was not selected or was pressed on an edge or a fade corner, on release when its body was one of several selected.</td></tr>
+<tr><td>Take gain handle</td><td>click</td><td><kbd>plain (or ⌃)</kbd></td><td>Selects the take alone when it was not selected; one of several selected leaves the selection as it is.</td></tr>
+<tr><td>Take body, Take edge, Take fade corner, Take gain handle</td><td>click</td><td><kbd>⌥ (or with ⌃)</kbd></td><td>Chooses the take, and selects it alone: it plays over its own length, or, playing already, is glued to the pieces beside it that carry on.</td></tr>
+<tr><td>Take body, Take edge, Take fade corner, Take gain handle</td><td>click</td><td><kbd>⌘ (or with ⌥)</kbd></td><td>Toggles the take in the selection: added at the press, taken out on release when it was in it.</td></tr>
+<tr><td>Take body, Take edge, Take fade corner, Take gain handle</td><td>click</td><td><kbd>⇧ (or with ⌃⌥⌘)</kbd></td><td>Toggles the take in the selection at once, on the press. No drag can follow.</td></tr>
+<tr><td>Take body, Take edge</td><td>double click</td><td><kbd>plain (or ⌃⌘)</kbd></td><td>Opens the Editor on the take: a MIDI take in its piano roll or drum grid, an audio take in the view last used on its track (Waveform the first time).</td></tr>
+<tr><td>Take fade corner</td><td>double click</td><td><kbd>plain (or ⌃⌘)</kbd></td><td>Cycles the fade's shape to the next one, as one undo step, selects only this take and opens the Editor on it as well.</td></tr>
+<tr><td>Take gain handle</td><td>double click</td><td><kbd>plain (or ⌃⌘)</kbd></td><td>Puts every selected take back to 0 dB; an unselected take is selected alone first.</td></tr>
+<tr><td>Take body</td><td>drag</td><td><kbd>plain (or ⇧)</kbd></td><td>Sideways it swipes the comp: the take's lane plays over the stretch swept, snapped, as one undo step, no audio moves and the selection goes back to what it was. Up or down it lifts the take, and the selected takes of its track with it, to the row level with the pointer: a row of its own track or of another's takes, the New take row for a lane of its own, another track's own row for the first lane free there. Once lifted it moves in time too after 8 points sideways, snapped.</td></tr>
+<tr><td>Take body</td><td>drag</td><td><kbd>⌘ (or with ⇧)</kbd></td><td>As the plain drag, not snapped: ⌘ is read every frame. The press has added the take to the selection, which a swipe takes back.</td></tr>
+<tr><td>Take body</td><td>drag</td><td><kbd>⌥ (or with ⇧⌘)</kbd></td><td>Places a copy of the take, and of the selected takes of its track, in the row it is dragged to and leaves them; never a swipe. ⌘: not snapped.</td></tr>
+<tr><td>Take body</td><td>drag</td><td><kbd>⌃ (or with ⌥⇧⌘)</kbd></td><td>Slips the take's contents inside its edges by the distance dragged, not snapped; the take keeps its row and its place.</td></tr>
+<tr><td>Take edge</td><td>drag</td><td><kbd>any keys</kbd></td><td>Trims that end of the take, the audio staying where it is; snaps to item edges, the standing playhead, shown transients and the grid. ⌘: not snapped.</td></tr>
+<tr><td>Take fade corner</td><td>drag</td><td><kbd>any keys</kbd></td><td>Sets the fade's length; up or down past 6 points bends it, in the same undo step. Not snapped.</td></tr>
+<tr><td>Take gain handle</td><td>drag</td><td><kbd>any keys</kbd></td><td>Changes the level of every selected take by 0.1 dB a point, up louder.</td></tr>
+<tr><td>Empty space in a take's row</td><td>click</td><td><kbd>⌥ (or with ⌘)</kbd></td><td>Places the playhead there, snapped to the grid; the selection stays. ⌘: not snapped.</td></tr>
+<tr><td>Empty space in a take's row</td><td>drag</td><td><kbd>⌥ (or with ⌘)</kbd></td><td>Swipes the comp: the row's lane plays over the stretch swept, snapped at both ends, as one undo step; back where it began nothing is changed. ⌘: not snapped.</td></tr>
+<tr><td>Cut between two pieces in the track's own row</td><td>click</td><td><kbd>any keys</kbd></td><td>Selects the two pieces that meet there, in place of what was selected, on the press.</td></tr>
+<tr><td>Cut between two pieces in the track's own row</td><td>double click</td><td><kbd>plain (or ⌃⇧⌘)</kbd></td><td>Cycles the crossfade's shape between linear and equal power.</td></tr>
+<tr><td>Cut between two pieces in the track's own row</td><td>double click</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Takes the crossfade away: the pieces meet on the cut again.</td></tr>
+<tr><td>Cut between two pieces in the track's own row</td><td>drag</td><td><kbd>plain (or ⌃⇧⌘)</kbd></td><td>Moves the cut: both pieces are trimmed and no audio moves; snaps to item edges, the standing playhead and the grid. ⌘: not snapped.</td></tr>
+<tr><td>Cut between two pieces in the track's own row</td><td>drag</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Makes a crossfade over the cut of twice the distance dragged, 10 s at most; back at the cut there is none.</td></tr>
+<tr><td>Takes control in a track's header</td><td>click</td><td><kbd>any keys</kbd></td><td>Selects that track alone and shows or hides its take rows, on the press.</td></tr>
+<tr><td>Take row's S button</td><td>click</td><td><kbd>any keys</kbd></td><td>Hears that lane alone in place of what plays, or stops hearing it alone, on the press.</td></tr>
+<tr><td>Take row's name</td><td>double click</td><td><kbd>any keys</kbd></td><td>Opens the name for editing in place, all of it selected.</td></tr>
+<tr><td>Take row's lower edge</td><td>drag</td><td><kbd>any keys</kbd></td><td>Sets that take row's height, 18 to 120 points; within 6 of 24, 48 and 68 it lands on them. No undo step: it is the view's, kept with it.</td></tr>
+<tr><td>Take row's lower edge</td><td>double click</td><td><kbd>any keys</kbd></td><td>Gives the row the height it has by its track's again, six tenths of it, at the second press.</td></tr>
+</tbody>
+</table>
+<h3>Track headers</h3>
+<table class="gestures">
+<thead><tr><th>Where</th><th>What</th><th>Keys</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td>Header background, Track name</td><td>click</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Selects just that track and makes it the anchor for ⇧-click: an unselected track at the press, one of several selected when it is let go.</td></tr>
+<tr><td>Header background, Track name, Edit-as-one switch, Input label, Snowflake before the name, Instrument button, Fx button, Chain dot beside the fx button, Io button, Automation icon, Automation mode, More buttons (+n)</td><td>click</td><td><kbd>⌘ (or with ⌥⇧)</kbd></td><td>Toggles that track in the selection of tracks, at the press, and makes it the anchor. A button under the pointer does not run, and no drag follows.</td></tr>
+<tr><td>Header background, Track name, Edit-as-one switch, Mute button, Solo button, Arm button, Input label, Snowflake before the name, Instrument button, Fx button, Chain dot beside the fx button, Io button, Automation icon, Automation mode, More buttons (+n)</td><td>click</td><td><kbd>⇧ (or with ⌃⌥)</kbd></td><td>Adds the rows from the anchor (the track last clicked plain or with ⌘) to this one to the selection, at the press. A button under the pointer does not run, and no drag follows.</td></tr>
+<tr><td>Track name</td><td>double click</td><td><kbd>any keys</kbd></td><td>Opens the name for editing in place, all of it selected.</td></tr>
+<tr><td>Header background, Track name</td><td>drag</td><td><kbd>any keys</kbd></td><td>Moves the track, or all selected tracks with the tracks inside them when it is one of them, to where it is let go, as one undo step: onto the middle half of a row as the last track inside it, on its upper or lower quarter before or after it (as the first inside an open folder), below the last row to the end of the list. A line or a lit header shows where.</td></tr>
+<tr><td>Mute button, Solo button, Arm button</td><td>drag</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Swipes: each header's same button the pointer passes over takes the state the press gave, as one undo step with the press. A press on a selected track's M or S set all the selected; the swipe adds what it passes. R arms its own track and those passed.</td></tr>
+<tr><td>Mute button</td><td>click</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Toggles mute on the track, or on all selected tracks when it is one of them; an unselected track becomes the selection first. On the press, so a swipe can carry on; ⌘ is a plain press here.</td></tr>
+<tr><td>Solo button</td><td>click</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Toggles solo on the track, or on all selected tracks when it is one of them; an unselected track becomes the selection first. On the press, so a swipe can carry on.</td></tr>
+<tr><td>Solo button</td><td>click</td><td><kbd>⌘ (or with ⌃⌥)</kbd></td><td>Solos this track alone: every other track's solo goes off, as one undo step. The selection stays as it is.</td></tr>
+<tr><td>Arm button</td><td>click</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Toggles record-arm on that track alone and leaves the selection of tracks as it is. On the press, so a swipe can carry on; ⌘ is a plain press here.</td></tr>
+<tr><td>Edit-as-one switch</td><td>click</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Toggles whether the tracks inside the folder are edited as one, on all selected tracks when it is one of them; an unselected folder becomes the selection first.</td></tr>
+<tr><td>Snowflake before the name</td><td>click</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Unfreezes the selected tracks when all are frozen, a folder with every track inside it; an unselected track becomes the selection first. While a freeze or a render in place is under way the button fills with its progress, and a press stops it. On a frozen track that plays live (its file is lost or stale: a red edge) the press freezes it again. Freezing itself is in the header's right-click menu.</td></tr>
+<tr><td>Instrument button</td><td>click</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Opens the window of that track's instrument plug-in; an unselected track becomes the selection first.</td></tr>
+<tr><td>Fx button</td><td>click</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Opens the list of that track's fx under the button, or closes it when it is that track's that is open; an unselected track becomes the selection first.</td></tr>
+<tr><td>Chain dot beside the fx button</td><td>click</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Bypasses that track's whole fx chain, or switches it back on, as one undo step: each fx keeps its own switch for when the chain comes back. An unselected track becomes the selection first. On a frozen track, and on a track inside a frozen folder, the press only selects: its chain plays as rendered audio, and the tooltip says so.</td></tr>
+<tr><td>Io button</td><td>click</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Opens the io list under the button: the track's input, what it gets, its sends and its output. A press on the button of the open list closes it; an unselected track becomes the selection first.</td></tr>
+<tr><td>Automation icon</td><td>click</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Shows or hides that track's own automation rows and, under them, the row where one is added: a track without automation shows that row alone. Showing them brings back the rows hidden one by one. The key shows or hides every track's. An unselected track becomes the selection first.</td></tr>
+<tr><td>Automation mode</td><td>click</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Steps the automation mode of the selected tracks on to the one after this track's: off, read, touch, latch; an unselected track becomes the selection first.</td></tr>
+<tr><td>More buttons (+n)</td><td>click</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Makes that track's row tall enough to show every button: 68 points from 48, or taller. No undo step: it is the view's. An unselected track becomes the selection first.</td></tr>
+<tr><td>Input label</td><td>click</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Selects just that track and opens the menu of its inputs under the name.</td></tr>
+<tr><td>Monitor button</td><td>click</td><td><kbd>any keys</kbd></td><td>Switches whether that track hears its input, on that track alone and whatever is held, as one undo step; the selection of tracks stays as it is, as with R.</td></tr>
+<tr><td>Input menu row</td><td>click</td><td><kbd>any keys</kbd></td><td>Gives the track that input (an audio input, or a MIDI port, channel or device map; the first line, No input, takes its R, its input and its monitor away), selects the track alone and closes the menu. A MIDI output's port shows its channels in the same place instead.</td></tr>
+<tr><td>Beside the open input menu</td><td>click</td><td><kbd>any keys</kbd></td><td>Closes the menu and selects its track alone; the press goes no further.</td></tr>
+<tr><td>Pan bar</td><td>drag</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Turns the pan knob of that track alone, which becomes the selection, as one undo step: up or right turns it right, 52 points from hard left to hard right, measured from the press; written to its automation lane when that is being written.</td></tr>
+<tr><td>Pan bar</td><td>drag</td><td><kbd>⇧ (or with ⌃⌥⌘)</kbd></td><td>Pans ten times finer. ⇧ is read every frame: what was dragged before it went down or up stays, and only what follows goes at the new rate, so the value never jumps.</td></tr>
+<tr><td>Pan bar</td><td>double click</td><td><kbd>any keys</kbd></td><td>Centres the pan of that track, which becomes the selection, at the second press.</td></tr>
+<tr><td>Level block</td><td>drag</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Sets the volume of that track alone, which becomes the selection, as one undo step, to a tenth of a dB: right is louder on the block, up on the thin meter, on the block's law over its width (never less than 60 points; 30 up the meter), measured from the press; written to its automation lane when that is being written.</td></tr>
+<tr><td>Level block, Level block of the master's pinned row, Level block of the monitor's pinned row</td><td>drag</td><td><kbd>⇧ (or with ⌃⌥⌘)</kbd></td><td>Ten times finer. ⇧ is read every frame: what was dragged before it went down or up stays.</td></tr>
+<tr><td>Level block</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts the volume of that track, which becomes the selection, back to 0 dB, at the second press.</td></tr>
+<tr><td>Clip mark of the level block</td><td>click</td><td><kbd>any keys</kbd></td><td>Clears the clip mark of that track, at the press; the selection stays.</td></tr>
+<tr><td>Fold triangle</td><td>click</td><td><kbd>any keys</kbd></td><td>Folds or unfolds the folder, at the press; the selection stays.</td></tr>
+<tr><td>Header lower edge</td><td>drag</td><td><kbd>any keys</kbd></td><td>Sets that track's own height, 24 to 520 points, or the height of all selected tracks when it is one of them; within 2 points of the common height it lands on it, and within 6 of 24, 48 and 68, the heights of one, two and three whole lines. No undo step: it is the view's.</td></tr>
+<tr><td>Header lower edge</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts the height of the track, or of all selected tracks when it is one of them, back to the common height, at the second press.</td></tr>
+<tr><td>Header right edge</td><td>drag</td><td><kbd>any keys</kbd></td><td>Sets the width of the headers, 196 to 520 points, and of the take rows', the automation rows' and the global lanes' headers with them. No undo step: it is the view's.</td></tr>
+<tr><td>Header right edge</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts the width back to 248 points, at the second press.</td></tr>
+<tr><td>Empty space below the last header</td><td>double click</td><td><kbd>any keys</kbd></td><td>Clears the selection of tracks and adds a track at the bottom of the list, at the second press.</td></tr>
+<tr><td>Foot of the track list</td><td>click</td><td><kbd>any keys</kbd></td><td>Shows every hidden track again, at the press.</td></tr>
+<tr><td>Level block of the master's pinned row</td><td>drag</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Sets the master's volume as one undo step, to a tenth of a dB, as its fader in the mixer: right is louder on the block, up on the thin meter; written to its lane while its automation writes.</td></tr>
+<tr><td>Level block of the monitor's pinned row</td><td>drag</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Sets the monitor level: this machine's, kept when let go, and not an undo step.</td></tr>
+<tr><td>Level block of the master's pinned row</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts the master's volume back to 0 dB, at the second press.</td></tr>
+<tr><td>Level block of the monitor's pinned row</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts the monitor level back to 0 dB, at the second press.</td></tr>
+<tr><td>Fx button of the master's pinned row</td><td>click</td><td><kbd>any keys</kbd></td><td>Opens the list of the master's fx under the button, or closes it when it is open: the list a track's fx button opens, without the chain's switch. On the press.</td></tr>
+<tr><td>Mute, Dim, Mono and Swap of the monitor's pinned row</td><td>click</td><td><kbd>any keys</kbd></td><td>Toggles mute, dim, mono or swap of the monitor, on the press.</td></tr>
+<tr><td>Comment's pin after the name</td><td>click</td><td><kbd>plain (or ⌥⇧⌘)</kbd></td><td>Opens its conversation under the pin: it selects nothing and moves nothing. On the press. A press on another pin opens that one instead.</td></tr>
+</tbody>
+</table>
+<h3>Ruler</h3>
+<table class="gestures">
+<thead><tr><th>Where</th><th>What</th><th>Keys</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td>Ruler, upper half</td><td>click</td><td><kbd>any keys</kbd></td><td>Places the playhead at the snapped time, at the press. ⌘: not snapped.</td></tr>
+<tr><td>Ruler, upper half</td><td>click</td><td><kbd>⌥</kbd></td><td>Held, plays the whole mix from the pointer, snapped as the playhead is; let go, the transport is as it was, stopped or playing, and the playhead where it was.</td></tr>
+<tr><td>Ruler, upper half</td><td>drag</td><td><kbd>⌥</kbd></td><td>Starts again from the pointer each time it has gone 4 points sideways; let go, as the ⌥-click.</td></tr>
+<tr><td>Ruler, lower half</td><td>click</td><td><kbd>any keys</kbd></td><td>Places the playhead on the grid, at the press. ⌘: not snapped.</td></tr>
+<tr><td>Ruler, lower half</td><td>drag</td><td><kbd>any keys</kbd></td><td>Places the playhead at the press and draws the time range from there to the pointer, both ends snapped to the grid; with the pointer down on a track, the end is drawn to the edges of that track's items within reach. The view scrolls along time at the lanes' edges. ⌘, read every frame: not snapped.</td></tr>
+<tr><td>Range band in the ruler</td><td>click</td><td><kbd>any keys</kbd></td><td>Turns the range off, of which a faint outline stays, or on again, when let go; the playhead stays.</td></tr>
+<tr><td>Range band in the ruler</td><td>drag</td><td><kbd>any keys</kbd></td><td>Draws a new range from the press to the pointer, snapped as a drag in the lower half is; the playhead stays. ⌘: not snapped.</td></tr>
+<tr><td>Range edge flag in the ruler</td><td>drag</td><td><kbd>any keys</kbd></td><td>Moves that edge of the range, snapped to the grid, or to the edges of the items of the track the pointer is down on; the far edge and the playhead stay. ⌘: not snapped.</td></tr>
+<tr><td>Sections lane: section body, Sections lane: section edge</td><td>click</td><td><kbd>any keys</kbd></td><td>Picks the section, at the press: Backspace and Delete then remove it. The playhead stays.</td></tr>
+<tr><td>Sections lane: section body, Sections lane: section edge</td><td>double click</td><td><kbd>plain (or ⌃⇧⌘)</kbd></td><td>Sets the time range to the section, at the second press.</td></tr>
+<tr><td>Sections lane: section body, Sections lane: section edge</td><td>double click</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Opens the section's name for editing in place.</td></tr>
+<tr><td>Sections lane: section body</td><td>drag</td><td><kbd>plain (or ⌃⇧⌘)</kbd></td><td>Moves the section with its time, everything in it on all tracks, to where a line shows it will land: an edge of another section when the pointer is over one or within 16 points of an edge, else the snapped time under it (⌘: not snapped). It goes there when let go.</td></tr>
+<tr><td>Sections lane: section body</td><td>drag</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Places a copy of the section and its time where it is let go; the line says '+' and its name.</td></tr>
+<tr><td>Sections lane: section edge</td><td>drag</td><td><kbd>any keys</kbd></td><td>Resizes the section from that edge, snapped to the grid, item edges and the edges of other sections, as one undo step. ⌘: not snapped.</td></tr>
+<tr><td>Sections lane: marker</td><td>click</td><td><kbd>any keys</kbd></td><td>Picks the marker, at the press, and places the playhead at the snapped time when let go. ⌘ at the press: not snapped.</td></tr>
+<tr><td>Sections lane: marker</td><td>double click</td><td><kbd>any keys</kbd></td><td>Opens the marker's name for editing in place.</td></tr>
+<tr><td>Sections lane: marker</td><td>drag</td><td><kbd>any keys</kbd></td><td>Moves the marker in time, snapped to the grid and pulled to the edges of items and sections, as one undo step. ⌘: not snapped; ⌥ changes nothing.</td></tr>
+<tr><td>Sections lane: empty</td><td>double click</td><td><kbd>any keys</kbd></td><td>Adds a section at the bar under the pointer and picks it.</td></tr>
+<tr><td>Signature lane: signature, Key lane: key change</td><td>click</td><td><kbd>any keys</kbd></td><td>Picks it, at the press (Backspace removes it), and places the playhead at the snapped time when let go. ⌘ at the press: not snapped.</td></tr>
+<tr><td>Tempo lane: tempo point</td><td>click</td><td><kbd>any keys</kbd></td><td>Picks the point, at the press (Backspace removes it; taps on the top bar's tempo then set it), and places the playhead at the snapped time when let go.</td></tr>
+<tr><td>Tempo lane: tempo point</td><td>click</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Takes the point round, at the press: step, ramp per second, ramp per beat. The playhead stays, and no drag or double click follows.</td></tr>
+<tr><td>Signature lane: signature, Key lane: key change</td><td>double click</td><td><kbd>any keys</kbd></td><td>Opens it for typing in place: a signature as 6/8 or 6 8, a key as a root and a scale (A minor).</td></tr>
+<tr><td>Tempo lane: tempo point</td><td>double click</td><td><kbd>plain (or ⌃⇧⌘)</kbd></td><td>Opens the point's tempo for typing in place.</td></tr>
+<tr><td>Signature lane: signature, Key lane: key change</td><td>drag</td><td><kbd>plain (or ⌃⇧⌘)</kbd></td><td>Carries it to the nearest bar that has none, as one undo step.</td></tr>
+<tr><td>Signature lane: signature, Key lane: key change</td><td>drag</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Carries a copy of it to the nearest bar that has none; the first signature can be copied.</td></tr>
+<tr><td>Tempo lane: tempo point</td><td>drag</td><td><kbd>any keys</kbd></td><td>Sideways moves the point to another bar that has none, up and down changes its tempo by 0.5 bpm a point, as one undo step. The first point keeps its place in time.</td></tr>
+<tr><td>Sections lane: empty, Comments lane: empty, Signature lane: empty, Key lane: empty</td><td>click</td><td><kbd>any keys</kbd></td><td>Places the playhead at the snapped time when let go, and unpicks what was picked. ⌘ at the press: not snapped.</td></tr>
+<tr><td>Tempo lane: empty</td><td>click</td><td><kbd>plain (or ⌃⇧⌘)</kbd></td><td>Places the playhead at the snapped time when let go, and unpicks what was picked. ⌘ at the press: not snapped.</td></tr>
+<tr><td>Tempo lane: empty</td><td>click</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Adds a tempo point at the bar nearest the pointer, at the tempo of the pointer's height, at the press; the playhead stays.</td></tr>
+<tr><td>Signature lane: empty, Key lane: empty</td><td>double click</td><td><kbd>any keys</kbd></td><td>Opens a field at the bar under the pointer to type a new signature or key change.</td></tr>
+<tr><td>Comments lane: empty</td><td>double click</td><td><kbd>any keys</kbd></td><td>Opens a new comment there: on the range when the place is in it, else on that place, snapped as the playhead is (⌘ at the press: not snapped). The playhead goes back to where the first click found it. Nothing is kept until the first message is sent.</td></tr>
+<tr><td>Comments lane: comment's pin on a bar or a stretch, Sections lane: comment's pin at a section's end</td><td>click</td><td><kbd>any keys</kbd></td><td>Opens its conversation under the pin, at the press: it picks nothing and leaves the playhead where it is.</td></tr>
+<tr><td>Tempo lane: empty</td><td>double click</td><td><kbd>any keys</kbd></td><td>Adds a tempo point at the bar under the pointer with the tempo in force there, and picks it.</td></tr>
+<tr><td>Tempo being typed in its lane</td><td>click</td><td><kbd>any keys</kbd></td><td>A tap: from the second tap of a run the point's tempo follows the taps' pace, and the field shows it.</td></tr>
+<tr><td>Tempo label lower edge</td><td>drag</td><td><kbd>any keys</kbd></td><td>Sets the height of the Tempo lane, 20 to 240 points.</td></tr>
+<tr><td>Tempo label lower edge</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts the Tempo lane back to its default height, at the second press.</td></tr>
+<tr><td>Eye on a global lane's label</td><td>click</td><td><kbd>any keys</kbd></td><td>Hides that lane, at the press: the lanes under it and the tracks move up. Its signature or tempo changes stay in sight in the ruler.</td></tr>
+<tr><td>Corner saying how many global lanes are hidden</td><td>click</td><td><kbd>any keys</kbd></td><td>Lists the four global lanes, a tick by each that is shown, and ⌃G, at the press: a line shows or hides its lane.</td></tr>
+</tbody>
+</table>
+<h3>Automation</h3>
+<table class="gestures">
+<thead><tr><th>Where</th><th>What</th><th>Keys</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td>Rest of an automation row's header, Rest of the row where automation is added</td><td>click</td><td><kbd>any keys</kbd></td><td>Selects the row's track alone and makes it the one a ⇧-click extends from, on the press.</td></tr>
+<tr><td>Automation row's bypass dot</td><td>click</td><td><kbd>any keys</kbd></td><td>Bypasses that row, or switches it back on, as one undo step: bypassed, the parameter stays where its control has it and the points wait. Its track becomes the selection. On a frozen track a row of the chain's parameters only selects: it is baked into the render, and the tooltip says so. So does every row of a track inside a frozen folder, its volume and pan too, but the level of a send that leaves the folder.</td></tr>
+<tr><td>Automation row's name</td><td>click</td><td><kbd>any keys</kbd></td><td>Opens the list of what the row can move instead, with Delete this row and its points at its foot; its track becomes the selection. Only a row without points moves to another parameter: with points the list says so and offers the deletion alone. On a frozen track a row of the chain's parameters only selects, as does every row of a track inside a frozen folder but the level of a send that leaves it.</td></tr>
+<tr><td>Automation row's W</td><td>click</td><td><kbd>any keys</kbd></td><td>Switches its track between reading and writing its automation: to touch when it reads or is off, to read when it writes. The mode is the track's, so every row's W lights with it; its track becomes the selection.</td></tr>
+<tr><td>Automation row's cross</td><td>click</td><td><kbd>any keys</kbd></td><td>Hides that row, points and all, until Show all or the automation icon brings it back; hiding a track's last row hides its rows, and none of them stays hidden. No undo step: it is the view's.</td></tr>
+<tr><td>Automation row's value bar</td><td>drag</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Sets the parameter, along its control's law over the bar's width (never less than 40 points), measured from the press: as its own control does, one undo step, written to the row while its track writes and plays, and left where the automation has it while the row plays points and nothing writes.</td></tr>
+<tr><td>Automation row's value bar</td><td>drag</td><td><kbd>⇧ (or with ⌃⌥⌘)</kbd></td><td>Ten times finer. ⇧ is read every frame: what was dragged before it went down or up stays.</td></tr>
+<tr><td>Automation row's value bar</td><td>click</td><td><kbd>any keys</kbd></td><td>With points of the row selected, opens a box over the value to type the first one's in the parameter's unit: Return sets it and moves the others by the same difference, one undo step; Escape leaves it, a press elsewhere sets it as Return does. Without, changes nothing but the selection.</td></tr>
+<tr><td>Box an automation row's selected value is typed in</td><td>click</td><td><kbd>any keys</kbd></td><td>Leaves the box open: the typing goes on.</td></tr>
+<tr><td>Automation row's lower edge</td><td>drag</td><td><kbd>any keys</kbd></td><td>Sets that row's height, 24 to 120 points; within 6 of 24, 48 and 68 it lands on them. No undo step: it is the view's, kept with it.</td></tr>
+<tr><td>Automation row's lower edge</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts the row's height back to 48, at the second press.</td></tr>
+<tr><td>Add automation</td><td>click</td><td><kbd>any keys</kbd></td><td>Opens the list of what can be automated on that track: its hidden rows first, with Show all, then every parameter that has no row yet; choosing one adds its row. Its track becomes the selection.</td></tr>
+<tr><td>Show all, in the row where automation is added</td><td>click</td><td><kbd>any keys</kbd></td><td>Shows every hidden row of that track again. While none with points is hidden it only selects the track.</td></tr>
+<tr><td>Automation point</td><td>click</td><td></td><td>Selects only this point, in every lane: at the press when it was not selected, on release when it was one of several.</td></tr>
+<tr><td>Automation point</td><td>click</td><td><kbd>⌘</kbd></td><td>Toggles the point in the selection: added at the press, taken out on release when it was in it.</td></tr>
+<tr><td>Automation point</td><td>click</td><td><kbd>⌥ (or with ⌃⌘)</kbd></td><td>Deletes the point, on the press, and deselects all points.</td></tr>
+<tr><td>Automation point</td><td>click</td><td><kbd>⇧ (or with ⌃⌥⌘)</kbd></td><td>Toggles the point in the selection at once, on the press. No drag can follow.</td></tr>
+<tr><td>Automation point</td><td>drag</td><td><kbd>any keys</kbd></td><td>Moves the point in time, snapped to the grid, and in value, which is written beside it; with several selected all of them, those of other lanes too, by the same time and the same part of their travel. One undo step; the moved points stay selected. ⌘: not snapped. ⇧: the value moves a tenth as far, from where it is when ⇧ goes down, and on at the full rate from where it is when ⇧ is let go.</td></tr>
+<tr><td>Curve between two points, with ⌥</td><td>drag</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Bends the curve between the two points, the curve following the hand: 80 points for the whole way. ⇧: a tenth as fast, from where it is when ⇧ goes down or up.</td></tr>
+<tr><td>Curve between two points, with ⌥</td><td>double click</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Straightens the curve between the two points.</td></tr>
+<tr><td>Curve between two points, with ⌥, Line between two points, Empty space of an automation row</td><td>click</td><td></td><td>Deselects the points of every lane, on the press, and places the playhead there, snapped to the grid. The selected items stay selected.</td></tr>
+<tr><td>Curve between two points, with ⌥, Line between two points, Empty space of an automation row</td><td>click</td><td><kbd>⇧ (or with ⌃)</kbd></td><td>Places the playhead there, snapped; the points stay selected.</td></tr>
+<tr><td>Curve between two points, with ⌥, Line between two points, Empty space of an automation row</td><td>click</td><td><kbd>⌘ (or with ⇧)</kbd></td><td>Places the playhead there, not snapped; the points stay selected.</td></tr>
+<tr><td>Empty space of an automation row</td><td>click</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Adds a point at the pointer's time and value, ⌘: not snapped.</td></tr>
+<tr><td>Curve between two points, with ⌥, Empty space of an automation row</td><td>drag</td><td><kbd>plain (or ⌃)</kbd></td><td>A rubber band over the points of every automation row it crosses: they become the selection. The playhead stays.</td></tr>
+<tr><td>Curve between two points, with ⌥, Empty space of an automation row</td><td>drag</td><td><kbd>⇧ (or with ⌃⌘)</kbd></td><td>A rubber band that adds the points it holds to those selected at the press.</td></tr>
+<tr><td>Curve between two points, with ⌥, Empty space of an automation row</td><td>drag</td><td><kbd>⌘ (or with ⌃)</kbd></td><td>As with ⇧: here ⌘ adds, and has nothing to do with snap.</td></tr>
+<tr><td>Line between two points</td><td>drag</td><td><kbd>plain (or ⌃⇧⌘)</kbd></td><td>Lifts the line up or down: the selected points of the row when both its ends are selected, else its two points, which become the selection; all by the same part of the control's travel, the change written beside the pointer as the value there before and now. A new point 10 ms before the first and after the last of them holds the curve beyond where it was, so the rest stays and each edge is a short ramp; where a point that stays lies that near already, it does that. One undo step; the lifted points stay selected. ⇧: a tenth as far, from where it is when ⇧ goes down, read every frame.</td></tr>
+<tr><td>Selected points' handle at the box's top left</td><td>drag</td><td><kbd>any keys</kbd></td><td>Tilts the selected points of the row from their right end: the first moves as far as the pointer, the last stays, those between in proportion to their time. One undo step. ⇧: a tenth as far, read every frame.</td></tr>
+<tr><td>Selected points' handle at the box's top right</td><td>drag</td><td><kbd>any keys</kbd></td><td>Tilts them from their left end: the last moves as far as the pointer, the first stays. One undo step. ⇧: a tenth as far.</td></tr>
+<tr><td>Selected points' handle at the box's top middle</td><td>drag</td><td><kbd>any keys</kbd></td><td>Scales them toward the foot of the row: the highest follows the pointer, each keeps its part of the way down. One undo step. ⇧: a tenth as far.</td></tr>
+<tr><td>Selected points' handle at the box's right middle</td><td>drag</td><td><kbd>any keys</kbd></td><td>Squeezes them toward the middle of their span, down, or spreads them from it, up: a compressor for a curve. One undo step. ⇧: a tenth as far.</td></tr>
+<tr><td>Empty space of an automation row</td><td>drag</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Draws a stretch, ⌘: points wherever the hand went.</td></tr>
+<tr><td>Automation point, Curve between two points, with ⌥, Line between two points, Empty space of an automation row</td><td>drag</td><td><kbd>⌥⇧ (or with ⌃⌘)</kbd></td><td>Moves the automation of that row inside the time range, and the range with it, snapped to the grid. ⌘: not snapped.</td></tr>
+</tbody>
+</table>
+<h3>Navigation</h3>
+<table class="gestures">
+<thead><tr><th>Where</th><th>What</th><th>Keys</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td>Anywhere over the timeline</td><td>wheel</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Scrolls time and the rows by the points the wheel or two fingers moved. ⌥ and ⌃ alone change nothing.</td></tr>
+<tr><td>Anywhere over the timeline</td><td>wheel</td><td><kbd>⇧ (or with ⌃)</kbd></td><td>A wheel with no sideways axis scrolls time instead of the rows; two fingers scroll as without ⇧.</td></tr>
+<tr><td>Anywhere over the timeline</td><td>wheel</td><td><kbd>⌘ (or with ⇧)</kbd></td><td>Zooms time about the pointer; up or away zooms out (in, with the setting Invert horizontal zoom), as far as the song filling 0.7 of the lanes.</td></tr>
+<tr><td>Anywhere over the timeline</td><td>wheel</td><td><kbd>⌥⌘ (or with ⇧)</kbd></td><td>Zooms the common track height, 24 to 260 points (up or away lower, taller with the setting Invert vertical zoom), about the selected track when it is in sight, else about the pointer. Tracks with a height of their own scale with it.</td></tr>
+<tr><td>Anywhere over the timeline</td><td>wheel</td><td><kbd>⌥⇧ (or with ⌃)</kbd></td><td>Changes how tall waveforms are drawn, 0.25 to 8 times: a look, not a level.</td></tr>
+<tr><td>Anywhere over the timeline</td><td>pinch</td><td><kbd>plain (or ⌃⇧⌘)</kbd></td><td>Zooms time about the pointer.</td></tr>
+<tr><td>Anywhere over the timeline</td><td>pinch</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Zooms the common track height about the selected track when it is in sight, else about the pointer.</td></tr>
+</tbody>
+</table>
+<h3>Editor</h3>
+<table class="gestures">
+<thead><tr><th>Where</th><th>What</th><th>Keys</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td>Anywhere in the Editor</td><td>wheel</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Scrolls time sideways and the rows up and down, by points. Scrolling time until the playhead is out of sight stops the view following it. The Waveform view has no rows: a wheel that turns only up and down scrolls its time.</td></tr>
+<tr><td>Anywhere in the Editor</td><td>wheel</td><td><kbd>⇧ (or with ⌃⌥)</kbd></td><td>A wheel that turns only up and down scrolls time sideways, not the rows.</td></tr>
+<tr><td>Anywhere in the Editor</td><td>wheel</td><td><kbd>⌘ (or with ⌃⇧)</kbd></td><td>Zooms time about the pointer, from 4 to 4000 points a second; up or away zooms out (in, with the setting Invert horizontal zoom); on an audio item to 16 points a sample of its source.</td></tr>
+<tr><td>Anywhere in the Editor</td><td>wheel</td><td><kbd>⌥⌘ (or with ⌃⇧)</kbd></td><td>Zooms the rows' height about the row under the pointer, from 6 to 36 points, up or away lower (taller, with the setting Invert vertical zoom); the piano roll and the drum grid each keep their own, and the Pitch view has the piano roll's. In the Waveform view it zooms the waveform's height, 1 to 64 times its level: how it is drawn, never the gain, and the scale's numbers follow.</td></tr>
+<tr><td>Anywhere in the Editor</td><td>pinch</td><td><kbd>plain (or ⌃⇧⌘)</kbd></td><td>Zooms time about the pointer.</td></tr>
+<tr><td>Anywhere in the Editor</td><td>pinch</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Zooms the rows' height about the row under the pointer, or the waveform's height.</td></tr>
+<tr><td>Editor head and the space between its parts</td><td>click</td><td><kbd>any keys</kbd></td><td>Gives the keys to the Editor, as every press in it does, and nothing else.</td></tr>
+<tr><td>Editor button: Follow or Drum grid, of a part that follows</td><td>click</td><td><kbd>any keys</kbd></td><td>Shows the part in that view, on the press, and keeps it for the track: its parts open in that view from then on. The Drum grid shows the hits made, as any drum item's; a change to one makes the part plain notes.</td></tr>
+<tr><td>Follow view button: Follows ▾</td><td>click</td><td><kbd>any keys</kbd></td><td>Opens the menu of what the part follows, under the button, on the press: every other track, the one followed ticked, and Nothing: its own groove. A line makes the part follow it, one undo step.</td></tr>
+<tr><td>Follow view button: Another take or Keep as notes</td><td>click</td><td><kbd>any keys</kbd></td><td>Another take re-rolls what the source leaves open, the same point giving other hits; Keep as notes stops following and leaves the hits as the item's own notes. On the press, one undo step.</td></tr>
+<tr><td>Follow view chip: a drum it plays, its fills, its feel</td><td>click</td><td><kbd>any keys</kbd></td><td>Plays or leaves out that drum, or chooses where the fills go or the feel. The hits change at once, one undo step.</td></tr>
+<tr><td>Follow view groove: how closely it follows</td><td>click</td><td><kbd>any keys</kbd></td><td>Takes the groove: the drag after it sets how closely the part follows. Nothing changes until it moves.</td></tr>
+<tr><td>Follow view groove: how closely it follows</td><td>drag</td><td><kbd>any keys</kbd></td><td>Sets how closely the kick and the accents keep to the source's hits, 0 to 100 %, by the width of the groove, the hits made again as it moves; one undo step when let go.</td></tr>
+<tr><td>Follow view groove: how closely it follows</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts how closely back to 70 %.</td></tr>
+<tr><td>Section's dot on the pad</td><td>click</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Chooses that section: the settings and the hits show it. Nothing changes.</td></tr>
+<tr><td>Section's dot on the pad</td><td>drag</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Moves the section's point where the pointer goes, the hits made again as it moves; one undo step when let go.</td></tr>
+<tr><td>Section's dot on the pad, The pad away from the dots</td><td>drag</td><td><kbd>⇧ (or with ⌃⌥⌘)</kbd></td><td>Moves every section's point by the way the pointer goes, keeping how they lie to each other; one undo step when let go.</td></tr>
+<tr><td>Section's dot on the pad, The pad away from the dots</td><td>click</td><td><kbd>⇧ (or with ⌃⌥⌘)</kbd></td><td>Takes every section's point for the drag after it. Nothing changes until it moves.</td></tr>
+<tr><td>The pad away from the dots</td><td>click</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Puts the chosen section's point there, the hits made again; the drag after it goes on moving it. One undo step.</td></tr>
+<tr><td>The pad away from the dots</td><td>drag</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Moves the chosen section's point with the pointer, as one undo step with the press.</td></tr>
+<tr><td>The pad away from the dots</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts the chosen section's point back in the middle of the pad.</td></tr>
+<tr><td>Editor button: Trackpad, in the drum grid and the piano roll</td><td>click</td><td><kbd>any keys</kbd></td><td>Shows or hides the Trackpad view, on the press: the trackpad drawn as the pads it is cut into, their settings, and the drum grid or piano roll beside them, narrower. Shown, the trackpad plays (Fingers play): the kit through the drum map, or the notes of the key at the playhead.</td></tr>
+<tr><td>Trackpad view button: Fingers play, or Set pads (drums) or Pointer (notes)</td><td>click</td><td><kbd>any keys</kbd></td><td>Fingers play: the trackpad is the pads, the pointer held still, its taps and scrolls drums; Escape, Set pads or Moody leaving the front gives it back. Set pads (Pointer on notes): the trackpad is the pointer again, and a click on a pad chooses it. On the press.</td></tr>
+<tr><td>Trackpad view chip: a layout, Step input, a drum for the chosen pad; the notes' octave, holding and moving</td><td>click</td><td><kbd>any keys</kbd></td><td>A layout cuts the trackpad into those pads, each layout keeping its own; Off and On are Step input, as the Step button; a drum gives the chosen pad that row of the map, or Nothing. A change to the pads is a change to the drum map, one undo step. On notes: a layout, − and + an octave, what a held finger does and what moving it sends, kept with the track, one undo step each.</td></tr>
+<tr><td>Pad in the Trackpad view's picture</td><td>click</td><td><kbd>any keys</kbd></td><td>Chooses the pad (outlined in Set pads, where the settings list what it can play) and sounds its drum, or its note or chord, through the track's instrument.</td></tr>
+<tr><td>Editor button: Piano roll</td><td>click</td><td><kbd>any keys</kbd></td><td>Clears the track's drum map, on the press: the Editor shows the piano roll.</td></tr>
+<tr><td>Editor button: Drum grid</td><td>click</td><td><kbd>any keys</kbd></td><td>Sets the track's drum map to General MIDI, on the press, and shows the drum grid from its first row.</td></tr>
+<tr><td>Editor button: the drum map's name</td><td>click</td><td><kbd>any keys</kbd></td><td>Opens the drum maps' menu under the button, on the press: the maps, the one in use ticked and General MIDI marked built in (a line puts the track on that map); New map from this one… and New map from the notes in this item…, which ask for a name in the palette and put the track on the new map; Rename map…, Delete map and Show the file, for a map of your own. Each change is written to the map's file at once and is a step of the undo history.</td></tr>
+<tr><td>Editor button: Quantize</td><td>click</td><td><kbd>any keys</kbd></td><td>Quantises the selected notes, or all of them when none is selected, to the Editor's grid at the strength chosen, on the press.</td></tr>
+<tr><td>Editor button: a Quantize strength</td><td>click</td><td><kbd>any keys</kbd></td><td>Chooses the strength Quantize works at (100, 75 or 50); no note is changed.</td></tr>
+<tr><td>Editor button: Step</td><td>click</td><td><kbd>any keys</kbd></td><td>Turns step input on or off, on the press: notes played on the track's MIDI input are written at the playhead, a grid step each.</td></tr>
+<tr><td>Editor button: Key</td><td>click</td><td><kbd>any keys</kbd></td><td>Opens the key chooser under the button, on the press.</td></tr>
+<tr><td>Editor button: Grid</td><td>click</td><td><kbd>any keys</kbd></td><td>Opens the grid's menu under the button, on the press: Follows the zoom or a note value from 1/1 to 1/64, then Straight, Dotted, Triplets, Quintuplets, Septuplets or Other tuplet…, which asks in the palette.</td></tr>
+<tr><td>Editor button: the channel shown</td><td>click</td><td><kbd>any keys</kbd></td><td>Opens the channel menu under the button, on the press: All channels, then each channel the item uses with how many notes and events it has, then Other channel…, which asks in the palette; then Set channel of the selection…, which asks for the channel the selected notes move to, and Show the other channels faintly. With one channel shown its notes are edited as always and the others are grey ghosts behind; new notes and events are written on it. Kept per item with the view.</td></tr>
+<tr><td>Note of a channel not shown</td><td>click</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Shows that note's channel, on the press: its notes become the ones edited, and the notes selected of other channels are let go of.</td></tr>
+<tr><td>Editor button: Waveform or Pitch</td><td>click</td><td><kbd>any keys</kbd></td><td>Shows the audio item in that view, on the press, and keeps it for the track: its audio items open in that view from then on. The Pitch view finds the item's pitch the first time it is shown on a file, and says how far it has got meanwhile.</td></tr>
+<tr><td>Editor button: Gain line ▾</td><td>click</td><td><kbd>any keys</kbd></td><td>Opens the gain line's menu under it, on the press: Clear the gain line (back to 0 dB) and Even out words (the words between the item's transients moved towards their median level), each one undo step. The item shown becomes the selection.</td></tr>
+<tr><td>Editor button: Wave</td><td>click</td><td><kbd>any keys</kbd></td><td>Shows or hides the item's sound behind the notes, faint, on the press; kept with the view.</td></tr>
+<tr><td>Editor button: Correct, Vibrato, Ends or As sung</td><td>click</td><td><kbd>any keys</kbd></td><td>Correct centres the selected notes (all when none) at the strength chosen and sends each to a semitone; Vibrato and Ends set their vibrato, or the amounts of their In and Out, to the amount chosen; As sung puts them back. On the press, one undo step.</td></tr>
+<tr><td>Editor button: an amount of Correct, Vibrato or Ends</td><td>click</td><td><kbd>any keys</kbd></td><td>Chooses the amount the button before it acts at (Correct 100, 75 or 50; Vibrato 100, 50 or 0; Ends 0, 50, 100 or 150); no note is changed.</td></tr>
+<tr><td>Key chooser: No key</td><td>click</td><td><kbd>any keys</kbd></td><td>Sets no key from the bar at the playhead on, and closes the chooser.</td></tr>
+<tr><td>Key chooser: a root</td><td>click</td><td><kbd>any keys</kbd></td><td>Sets that root for the key in force at the playhead, from where that key began (from bar 1 where there is none); the chooser stays open.</td></tr>
+<tr><td>Key chooser: a scale</td><td>click</td><td><kbd>any keys</kbd></td><td>Sets that scale for the key in force at the playhead, from where that key began; the chooser stays open.</td></tr>
+<tr><td>Anywhere in the Editor beside the open key chooser</td><td>click</td><td><kbd>any keys</kbd></td><td>Closes the chooser and takes the press: nothing under it is pressed.</td></tr>
+<tr><td>Editor ruler</td><td>click</td><td><kbd>plain (or ⌃⌥⇧)</kbd></td><td>Places the playhead at the pointer, on the Editor's grid, on the press.</td></tr>
+<tr><td>Editor ruler</td><td>click</td><td><kbd>⌘ (or with ⌃⌥⇧)</kbd></td><td>Places the playhead exactly at the pointer.</td></tr>
+<tr><td>Editor ruler</td><td>drag</td><td><kbd>plain (or ⌃⌥⇧)</kbd></td><td>Drags the playhead along, on the grid. No loop and no range is made here.</td></tr>
+<tr><td>Editor ruler</td><td>drag</td><td><kbd>⌘ (or with ⌃⌥⇧)</kbd></td><td>Drags the playhead not snapped. ⌘ is read every frame.</td></tr>
+<tr><td>Item end in the Editor's ruler</td><td>click</td><td><kbd>plain (or ⌃⌥⇧)</kbd></td><td>Selects the item alone in the timeline, at the press, and on release places the playhead there on the grid: still a click on the ruler.</td></tr>
+<tr><td>Item end in the Editor's ruler</td><td>click</td><td><kbd>⌘ (or with ⌃⌥⇧)</kbd></td><td>As the plain click, with the playhead exactly at the pointer. ⌘ is read on release.</td></tr>
+<tr><td>Item end line in the notes</td><td>click</td><td><kbd>any keys</kbd></td><td>Selects the item alone in the timeline, at the press; the playhead stays and so do the selected notes.</td></tr>
+<tr><td>Item end in the Editor's ruler, Item end line in the notes</td><td>drag</td><td><kbd>plain (or ⌃⌥⇧)</kbd></td><td>Trims the item by that end, as its edge in the timeline: onto an edge of another item or the playhead when one is within the snap distance, else onto the Editor's grid; a label says Start or End and the position. The item is selected alone at the press.</td></tr>
+<tr><td>Item end in the Editor's ruler, Item end line in the notes</td><td>drag</td><td><kbd>⌘ (or with ⌃⌥⇧)</kbd></td><td>Trims the item by that end exactly, not snapped. ⌘ is read every frame.</td></tr>
+<tr><td>Piano key, Drum row's name</td><td>click</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Selects every heard note of that row, in place of the notes selected, and sounds its pitch for 0.3 s, on the press.</td></tr>
+<tr><td>Piano key, Drum row's name</td><td>click</td><td><kbd>⇧ (or with ⌃⌥)</kbd></td><td>Adds every note of that row to the selection and sounds its pitch; none is taken out.</td></tr>
+<tr><td>Piano key, Drum row's name</td><td>click</td><td><kbd>⌘ (or with ⌃⌥⇧)</kbd></td><td>As with ⇧: adds the row's notes to the selection and never takes them out.</td></tr>
+<tr><td>Drum row's name</td><td>drag</td><td><kbd>any keys</kbd></td><td>Moves the drum's row up or down the map, where a line shows, on release: written to the map's file as one undo step, the hits staying on their pitch and so moving with their row. General MIDI is copied to General MIDI copy first and the track put on it. A pitch the map leaves out has no row to move, and the status line says so.</td></tr>
+<tr><td>Drum row's name</td><td>double click</td><td><kbd>any keys</kbd></td><td>Types the row's name in place: Enter keeps it, Tab keeps it and goes on to the next row, Escape leaves it, a press elsewhere keeps it. On a pitch the map leaves out, adds it to the map, named by its note, and types its name.</td></tr>
+<tr><td>Velocity bar</td><td>click</td><td><kbd>plain (or ⌃⇧⌘)</kbd></td><td>Sets the note's velocity to the pointer's height (1 to 127), on the press, and selects the note alone. On one of several selected notes all change by as much and stay selected.</td></tr>
+<tr><td>Velocity bar</td><td>click</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>On one of several selected notes that do not all start together: tilts their velocities about the middle of their time until this bar is at the pointer. Otherwise as the plain click.</td></tr>
+<tr><td>Velocity bar</td><td>drag</td><td><kbd>plain (or ⌃⇧⌘)</kbd></td><td>The note's velocity follows the pointer and the other selected notes change by as much, as one undo step; a label says the velocity.</td></tr>
+<tr><td>Velocity bar</td><td>drag</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Tilts the velocities of the selected notes about the middle of their time; a label says the tilt.</td></tr>
+<tr><td>Name of a lane under the notes</td><td>click</td><td><kbd>any keys</kbd></td><td>Opens the lane's menu on the press: Velocity, the controllers the item has events of (a dot and how many), those the track's device map names, Pitch bend and Pressure, then Other controller…, which asks in the palette with all 128; a kind another lane shows is left out. Then Add a lane below and Remove lane (not the last). Which lanes a track shows is kept with the view.</td></tr>
+<tr><td>Border over a lane under the notes</td><td>drag</td><td><kbd>any keys</kbd></td><td>Drags the lane's height, from 32 to 160 points, as far as the grid keeps six rows; a label says the height. Kept per track with the view.</td></tr>
+<tr><td>Controller event in the lane</td><td>click</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Selects the event alone, and no notes: at the press when it was not selected, on release when it was one of several.</td></tr>
+<tr><td>Controller event in the lane</td><td>click</td><td><kbd>⇧ (or with ⌃⌥)</kbd></td><td>Adds the event to the selection, or takes it out, at the press.</td></tr>
+<tr><td>Controller event in the lane</td><td>click</td><td><kbd>⌘ (or with ⌃⌥⇧)</kbd></td><td>As with ⇧: toggles the event in the selection at the press.</td></tr>
+<tr><td>Controller event in the lane</td><td>drag</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Moves the selected events in time, on the Editor's grid, and in value, as one undo step; a label says the controller, the value and the position. ⇧ is finer in value, read every frame; ⌘: not snapped, read every frame. An event stays inside the item.</td></tr>
+<tr><td>Controller event in the lane</td><td>double click</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Types the event's value in a box beside its dot: Enter sets it, as one undo step, Escape leaves it; a press elsewhere sets it too.</td></tr>
+<tr><td>Controller lane off its events</td><td>double click</td><td><kbd>plain (or ⌃)</kbd></td><td>Adds an event at the Editor's grid step under the pointer, at the value held there (that of the event before it, else the one after, else the pointer's height), and selects it.</td></tr>
+<tr><td>Controller lane off its events</td><td>click</td><td><kbd>plain (or ⌃)</kbd></td><td>Lets go of the events, on release.</td></tr>
+<tr><td>Controller lane off its events</td><td>click</td><td><kbd>⇧ (or with ⌃⌘)</kbd></td><td>Keeps the events selected: a drag from here adds those it takes.</td></tr>
+<tr><td>Controller lane off its events</td><td>click</td><td><kbd>⌘ (or with ⌃)</kbd></td><td>As with ⇧: the events selected stay.</td></tr>
+<tr><td>Controller lane off its events</td><td>drag</td><td><kbd>plain (or ⌃)</kbd></td><td>A rubber band: selects the events whose dots it takes, in place of those selected.</td></tr>
+<tr><td>Controller lane off its events</td><td>drag</td><td><kbd>⇧ (or with ⌃⌘)</kbd></td><td>A rubber band that adds the events it takes to those selected.</td></tr>
+<tr><td>Controller lane off its events</td><td>drag</td><td><kbd>⌘ (or with ⌃)</kbd></td><td>As with ⇧: the band adds to the selection.</td></tr>
+<tr><td>Controller lane off its events</td><td>click</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Draws: an event at the grid step under the pointer, at its height.</td></tr>
+<tr><td>Controller lane off its events</td><td>drag</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Draws: an event at every grid step passed.</td></tr>
+<tr><td>Controller event in the lane</td><td>click</td><td><kbd>⌥ (or with ⌃)</kbd></td><td>Deletes the event, on the press.</td></tr>
+<tr><td>Controller event in the lane</td><td>drag</td><td><kbd>⌥ (or with ⌃)</kbd></td><td>Deletes every event the pointer passes within 6 points of, as one undo step.</td></tr>
+<tr><td>Note body, Note end, Hit of the drum grid</td><td>click</td><td><kbd>plain (or ⌃)</kbd></td><td>Selects the note alone and sounds it through the track's instrument: at the press when it was not selected, on release when it was one of several.</td></tr>
+<tr><td>Note body, Note end, Hit of the drum grid</td><td>click</td><td><kbd>⇧ (or with ⌃⌥)</kbd></td><td>Adds the note to the selection at the press and sounds it. One that was selected stays selected with the others: ⇧ never takes one out.</td></tr>
+<tr><td>Note body, Note end, Hit of the drum grid</td><td>click</td><td><kbd>⌘ (or with ⌃⌥⇧)</kbd></td><td>Toggles the note in the selection and sounds it: added at the press, taken out on release when it was in it. With ⇧ as well it is the same.</td></tr>
+<tr><td>Note body, Note end</td><td>click</td><td><kbd>⌥ (or with ⌃)</kbd></td><td>Deletes the note, on release.</td></tr>
+<tr><td>Hit of the drum grid</td><td>click</td><td><kbd>⌥ (or with ⌃)</kbd></td><td>Deletes the hit, on release.</td></tr>
+<tr><td>Note body, Note end, Hit of the drum grid</td><td>double click</td><td><kbd>⇧ (or with ⌃⌥⌘)</kbd></td><td>Selects every note of that pitch from this one to the item's end.</td></tr>
+<tr><td>Note body, Hit of the drum grid</td><td>drag</td><td><kbd>plain (or ⌃⇧⌘)</kbd></td><td>Moves the selected notes in time, on the Editor's grid, and in pitch by the rows crossed, heard at each new pitch, as one undo step; a label says the row and the position. Near the sides of the notes the view scrolls along. ⌘: not snapped, read every frame.</td></tr>
+<tr><td>Note body, Hit of the drum grid</td><td>drag</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Places copies of the selected notes where they are dragged and leaves the notes. ⌘: not snapped.</td></tr>
+<tr><td>Hit of the drum grid</td><td>drag</td><td><kbd>⌥⌘ (or with ⌃⇧)</kbd></td><td>With several hits selected: spreads them in time, the first or the last staying put as the pressed hit is the first or another; a label says the factor. With one selected it copies, as ⌥ does.</td></tr>
+<tr><td>Note end</td><td>drag</td><td><kbd>plain (or ⌃⌘)</kbd></td><td>Resizes every selected note by that end, on the Editor's grid; each keeps its own other end. ⌘: not snapped.</td></tr>
+<tr><td>Note end</td><td>drag</td><td><kbd>⇧ (or with ⌃⌘)</kbd></td><td>Strums each chord of the selection (#strum), the notes that start together, by that end: dragged right its notes start (by the end: let go) one after another from low to high, left from high to low, 2 ms a point at any zoom, evenly between, the first staying on its time; added to the strum it had. By a start the ends stay, by an end the starts. Not snapped; a label says how long; one undo step.</td></tr>
+<tr><td>Note end</td><td>drag</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>With several notes selected: stretches them together, the selection's other end staying; a label says the factor (1/64 to 64) and a line marks the end that stays. With one selected it is a plain resize. ⌘: not snapped.</td></tr>
+<tr><td>Empty space of the piano roll, Empty space of the drum grid</td><td>click</td><td><kbd>plain (or ⌃⇧)</kbd></td><td>Deselects the item's notes and places the playhead at the pointer, on the Editor's grid, on release. ⇧ keeps nothing selected here.</td></tr>
+<tr><td>Empty space of the piano roll, Empty space of the drum grid</td><td>click</td><td><kbd>⌘ (or with ⌃⇧)</kbd></td><td>As the plain click, with the playhead exactly at the pointer. ⌘ is read on release.</td></tr>
+<tr><td>Empty space of the piano roll, Empty space of the drum grid</td><td>drag</td><td><kbd>plain (or ⌃)</kbd></td><td>A rubber band: selects the notes its rectangle touches, in place of the notes selected. Ghosts are never taken, and the view does not scroll at the sides.</td></tr>
+<tr><td>Empty space of the piano roll, Empty space of the drum grid</td><td>drag</td><td><kbd>⇧ (or with ⌃⌘)</kbd></td><td>A rubber band that adds what it touches to what was selected at the press.</td></tr>
+<tr><td>Empty space of the piano roll, Empty space of the drum grid</td><td>drag</td><td><kbd>⌘ (or with ⌃)</kbd></td><td>As with ⇧: here ⌘ adds, and has nothing to do with snap.</td></tr>
+<tr><td>Empty space of the piano roll</td><td>click</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Draws a note: a grid step long at the step under the pointer, velocity 100, heard. ⌘: not snapped. In the span of another MIDI item of the lane the Editor first goes over to that item, selected alone, the view staying, and draws in it; going over is no undo step.</td></tr>
+<tr><td>Empty space of the piano roll</td><td>drag</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Sets the length of the note drawn with ⌥.</td></tr>
+<tr><td>Empty space of the drum grid</td><td>click</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Toggles a hit: paints one on the nearest grid line of the row, or clears the one there. In the span of another MIDI item of the lane the Editor first goes over to it, as in the piano roll.</td></tr>
+<tr><td>Empty space of the drum grid</td><td>drag</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>Paints or clears hits along the row.</td></tr>
+<tr><td>Ghost note in the piano roll, Ghost hit in the drum grid</td><td>click</td><td><kbd>plain (or ⌥⇧⌘)</kbd></td><td>The Editor goes over to the ghost's item, selected alone, the view staying, at the press; then the press is one on that note of it, as on a note or a hit: it selects (⇧ or ⌘ adds), ⌥ deletes it on release.</td></tr>
+<tr><td>Ghost note in the piano roll, Ghost hit in the drum grid</td><td>drag</td><td><kbd>plain (or ⌥⇧⌘)</kbd></td><td>Goes over to the ghost's item, as the click, then drags that note as on a note or a hit: moves it with the others selected, ⌥ copies, by an end resizes.</td></tr>
+<tr><td>Gain line between its points</td><td>click</td><td><kbd>any keys</kbd></td><td>Gives the keys to the Editor; the line and the points selected stay as they are.</td></tr>
+<tr><td>Gain point in the Waveform view</td><td>click</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Selects the point alone and gives the keys to the Editor: at the press when it was not selected, on release when it was one of several. The line stays as it is.</td></tr>
+<tr><td>Gain point in the Waveform view</td><td>click</td><td><kbd>⌘ (or with ⌃⌥)</kbd></td><td>Toggles the point in the selection: added at the press, taken out on release when it was in it.</td></tr>
+<tr><td>Gain point in the Waveform view</td><td>click</td><td><kbd>⇧ (or with ⌃⌥⌘)</kbd></td><td>Toggles the point in the selection at once, on the press, as on an automation point. No drag follows.</td></tr>
+<tr><td>Gain point in the Waveform view</td><td>drag</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Moves every gain point selected (the one pressed is selected first; ⌘ adds it to them) up or down by as much, 0.1 dB a point, as one undo step: the line is drawn 10 points a dB, so the point pressed stays under the pointer. While ⇧ is held it goes finer, 0.01 dB a point. A label says the level, and how many points move: +2.0 dB · 3 points.</td></tr>
+<tr><td>Gain line between its points</td><td>drag</td><td><kbd>any keys</kbd></td><td>Moves the two points either side of the line pressed (the one at an end of the line), or every point selected when those two are, up or down by 0.1 dB a point, as one undo step. While ⇧ is held it goes finer, 0.01 dB a point. A label says the level. On a line with no points it makes one where it was pressed.</td></tr>
+<tr><td>Waveform off the gain line</td><td>click</td><td><kbd>any keys</kbd></td><td>Lets go of the stretch and the gain points selected and places the playhead at the pointer, on the Editor's grid, on release; ⌘: exactly at the pointer, read on release.</td></tr>
+<tr><td>Waveform off the gain line</td><td>drag</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Selects a stretch of time inside the item, lit, from the press to the pointer and not snapped: what ⌥↑ and ⌥↓ raise and lower the gain line over and ⌫ puts back to 0 dB. The gain points inside it are selected, in place of those selected: a drag on one moves them all. A label says 0.900 s · 4 points. The playhead stays.</td></tr>
+<tr><td>Waveform off the gain line</td><td>drag</td><td><kbd>⇧ (or with ⌃⌥⌘)</kbd></td><td>As the plain drag, the points inside added to those selected at the press; the stretch is the new one.</td></tr>
+<tr><td>Waveform off the gain line, Pitch view off the notes</td><td>drag</td><td><kbd>⌘ (or with ⌃⌥)</kbd></td><td>As with ⇧: ⌘ adds.</td></tr>
+<tr><td>Fade corner or end in the Waveform view, Item gain handle in the Waveform view</td><td>click</td><td><kbd>any keys</kbd></td><td>Selects the item alone in the timeline, at the press, and gives the keys to the Editor; nothing changes.</td></tr>
+<tr><td>Fade corner or end in the Waveform view</td><td>double click</td><td><kbd>any keys</kbd></td><td>Cycles the fade's shape to the next one (logarithmic, equal power, linear, S-curve), as one undo step.</td></tr>
+<tr><td>Item gain handle in the Waveform view</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts the item's gain back to 0 dB, as one undo step.</td></tr>
+<tr><td>Fade corner or end in the Waveform view</td><td>drag</td><td><kbd>any keys</kbd></td><td>Sets the fade's length, at the Editor's zoom; up or down past 6 points bends it, in the same undo step. Not snapped. A label says the length: Fade in · 0.250 s.</td></tr>
+<tr><td>Item gain handle in the Waveform view</td><td>drag</td><td><kbd>any keys</kbd></td><td>Changes the item's gain by 0.1 dB a point, up louder, as one undo step; the tab, lit, says the level as it goes (+1.5 dB), with no label beside the pointer to cover it.</td></tr>
+<tr><td>Note found in the Pitch view</td><td>click</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>Selects the note alone, on release: its name, how far its centre is from it and its vibrato, as heard, are written beside it.</td></tr>
+<tr><td>Note found in the Pitch view</td><td>click</td><td><kbd>⇧ (or with ⌃⌥)</kbd></td><td>Adds the note to the selection at the press, or takes a selected one out on release.</td></tr>
+<tr><td>Note found in the Pitch view</td><td>click</td><td><kbd>⌘ (or with ⌃⌥⇧)</kbd></td><td>Adds the note to the selection at the press, or takes a selected one out on release.</td></tr>
+<tr><td>Note found in the Pitch view</td><td>drag</td><td><kbd>plain (or ⌃⌥⇧)</kbd></td><td>Moves the selected notes (the one pressed among them) in pitch and in time, as one undo step. Up and down a semitone a row: every semitone, not the key's. Sideways the note pressed starts on the Editor's grid and the sound is stretched: warp markers at the notes' edges move, and at their neighbours' near ends (far ends where they touch) stay, so the notes beside give way and nothing outside them moves. A label says where the note lands and by how much: A3 · +2 · +0.25 s. ⇧ held keeps the direction the pointer has gone further.</td></tr>
+<tr><td>Note found in the Pitch view</td><td>drag</td><td><kbd>⌘ (or with ⌃⌥⇧)</kbd></td><td>As the plain drag, to the cent and not snapped in time: A3 +12 ct · +1.12 · +0.237 s.</td></tr>
+<tr><td>Ends' handle of a selected note in the Pitch view</td><td>drag</td><td><kbd>any keys</kbd></td><td>Sets that end of the selected notes, every one by as much, as one undo step: up and down how far the pitch strays there, 1% a point (up exaggerates, down smooths, 0 to 200%); sideways how long it takes, away from the note longer, 2 ms a point (0 to 300 ms). A label says In 140% · 120 ms. ⇧ while dragging keeps the direction the pointer has gone further.</td></tr>
+<tr><td>Ends' handle of a selected note in the Pitch view, Formant handle of a selected note in the Pitch view</td><td>click</td><td><kbd>any keys</kbd></td><td>Gives the keys to the Editor; the notes stay as they are.</td></tr>
+<tr><td>Ends' handle of a selected note in the Pitch view</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts both values of that end of the selected notes back as sung, as one undo step.</td></tr>
+<tr><td>Formant handle of a selected note in the Pitch view</td><td>drag</td><td><kbd>any keys</kbd></td><td>Moves the formants of the selected notes, every one by as much, as one undo step: up 0.05 semitones a point (a smaller voice), down a bigger one, ±12 at most; the pitch stays. While ⇧ is held it goes finer, 0.01 semitones a point. A label says Formant +1.50 st · smaller.</td></tr>
+<tr><td>Formant handle of a selected note in the Pitch view</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts the formants of the selected notes back as sung, as one undo step.</td></tr>
+<tr><td>Note found in the Pitch view</td><td>click</td><td><kbd>⌥ (or with ⌃)</kbd></td><td>Cuts the note at the pointer, on the press.</td></tr>
+<tr><td>Cut between two notes in the Pitch view</td><td>click</td><td><kbd>plain (or ⌃⌘)</kbd></td><td>The first press of a double click; nothing changes.</td></tr>
+<tr><td>Cut between two notes in the Pitch view</td><td>double click</td><td><kbd>plain (or ⌃⌘)</kbd></td><td>Removes the cut: the two notes become one with the first's values, as G does, as one undo step.</td></tr>
+<tr><td>Cut between two notes in the Pitch view</td><td>drag</td><td><kbd>plain (or ⌃⌘)</kbd></td><td>Moves the cut sideways, not snapped, as one undo step: the two notes are found again either side of it, each at least 40 ms. A label says where.</td></tr>
+<tr><td>End of a note in the Pitch view</td><td>click</td><td><kbd>plain (or ⌃⌘)</kbd></td><td>Selects the note alone, on release.</td></tr>
+<tr><td>End of a note in the Pitch view</td><td>click</td><td><kbd>⌥⌘ (or with ⌃)</kbd></td><td>Selects the note alone, on release, as the plain click.</td></tr>
+<tr><td>End of a note in the Pitch view</td><td>drag</td><td><kbd>⌥⌘ (or with ⌃)</kbd></td><td>As the plain drag, not snapped, and over the handle of a selected note.</td></tr>
+<tr><td>End of a note in the Pitch view</td><td>drag</td><td><kbd>plain (or ⌃)</kbd></td><td>Moves that end of the note in time, on the Editor's grid, and stretches the sound to it, as one undo step: warp markers are made at the note's start and end and at its neighbour's near end (its far end when they touch), so nothing outside them moves. A label says where.</td></tr>
+<tr><td>End of a note in the Pitch view</td><td>drag</td><td><kbd>⌘ (or with ⌃)</kbd></td><td>As the plain drag, not snapped.</td></tr>
+<tr><td>Pitch view off the notes</td><td>click</td><td><kbd>any keys</kbd></td><td>Lets go of the notes selected and places the playhead at the pointer, on the Editor's grid, on release; ⌘: exactly at the pointer.</td></tr>
+<tr><td>Pitch view off the notes</td><td>drag</td><td><kbd>plain (or ⌃⌥)</kbd></td><td>A band: selects the notes its rectangle touches, in place of those selected.</td></tr>
+<tr><td>Pitch view off the notes</td><td>drag</td><td><kbd>⇧ (or with ⌃⌥⌘)</kbd></td><td>A band that adds what it touches to what was selected at the press.</td></tr>
+<tr><td>Gain point in the Waveform view</td><td>click</td><td><kbd>⌥ (or with ⌃)</kbd></td><td>Removes the gain point, on the press.</td></tr>
+<tr><td>Gain point in the Waveform view</td><td>drag</td><td><kbd>⌥ (or with ⌃)</kbd></td><td>Removes every gain point the pointer passes within 6 points of, as one undo step.</td></tr>
+<tr><td>Waveform off the gain line</td><td>click</td><td><kbd>⌥⌘</kbd></td><td>Adds a warp marker at the pointer, on a transient when one is within the snap distance, on release, as one undo step, and selects the item alone.</td></tr>
+<tr><td>Waveform off the gain line</td><td>drag</td><td><kbd>⌥⌘</kbd></td><td>Adds a warp marker where pressed and drags it, not snapped, as one undo step. A label says where: Marker · 2.1.1.</td></tr>
+<tr><td>Warp marker in the Waveform view</td><td>click</td><td><kbd>⌥⌘</kbd></td><td>Removes the marker when let go where it was, as one undo step.</td></tr>
+<tr><td>Warp marker in the Waveform view</td><td>drag</td><td><kbd>⌥⌘</kbd></td><td>Moves the marker and the sound under it, the markers beside it staying, as one undo step; snapped once ⌘ is let go, read every frame. A label says where.</td></tr>
+<tr><td>Warp marker in the Waveform view</td><td>drag</td><td><kbd>plain (or ⌘)</kbd></td><td>Moves the marker and the sound under it, the markers beside it staying, as one undo step: onto an edge of another item or the playhead within the snap distance, else onto the Editor's grid; ⌘, read every frame: not snapped. A label says where: Marker · 2.1.1.</td></tr>
+<tr><td>Gain line between its points, Waveform off the gain line</td><td>click</td><td><kbd>⌥ (or with ⌃)</kbd></td><td>Adds a gain point at the pointer, at the level of its height, on the press.</td></tr>
+<tr><td>Gain line between its points, Waveform off the gain line</td><td>drag</td><td><kbd>⌥ (or with ⌃)</kbd></td><td>Draws the gain line along the pointer, as one undo step.</td></tr>
+</tbody>
+</table>
+<h3>Mixer</h3>
+<table class="gestures">
+<thead><tr><th>Where</th><th>What</th><th>Keys</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td>Shown and Path buttons of the mixer's line</td><td>click</td><td><kbd>any keys</kbd></td><td>Chooses which strips the mixer has: those of the tracks the timeline shows, or the path of the selected tracks. On the press.</td></tr>
+<tr><td>EQ thumbnail of a strip</td><td>click</td><td><kbd>any keys</kbd></td><td>On the press: opens the strip's first EQ in the detail column, or closes it when it is open there. A strip with no EQ gets one at the head of its chain, opened, and its track is selected alone.</td></tr>
+<tr><td>Bypass switch of an fx row, Bypass switch of a monitor fx row</td><td>click</td><td><kbd>any keys</kbd></td><td>Toggles the bypass of that fx, on the press.</td></tr>
+<tr><td>Name of an fx row</td><td>click</td><td><kbd>any keys</kbd></td><td>On release, when it was not dragged: opens the fx's parameters in the detail column, or closes them when they are open there.</td></tr>
+<tr><td>Name of an fx row</td><td>double click</td><td><kbd>any keys</kbd></td><td>On a plug-in: opens the plug-in's own editor window, and its panel stays open. On a built-in: opens its window inside the main one, and the detail column is as it was before the first click.</td></tr>
+<tr><td>EQ thumbnail of a strip</td><td>double click</td><td><kbd>any keys</kbd></td><td>Opens the window of the strip's first EQ, and the detail column is as it was before the first click.</td></tr>
+<tr><td>Name of an fx row</td><td>drag</td><td><kbd>plain (or ⌃⇧⌘)</kbd></td><td>Picks the fx up and moves it to where it is let go: the row marked in the fx list of the strip under the pointer, a track's or the master's, or last in that chain when let go elsewhere on the strip. Let go off every strip or where it was, nothing moves; over the monitor section it is refused and the status line says why.</td></tr>
+<tr><td>Name of an fx row</td><td>drag</td><td><kbd>⌥ (or with ⌃⇧⌘)</kbd></td><td>As the plain drag, but a copy of the fx with its settings goes there and the fx stays; a copy may land beside its source too.</td></tr>
+<tr><td>+ row of a strip's fx, + of a strip's sends, Output row, + row of the monitor's fx</td><td>click</td><td><kbd>any keys</kbd></td><td>On release over the row: opens the palette to choose from. The fx list's + adds an fx to that chain, the sends' + selects the track alone and adds a send, the output row chooses the outputs (or the MIDI port of a track that plays to one, selected alone first), the monitor's + adds a monitor fx.</td></tr>
+<tr><td>Send row</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts the send's level back to 0 dB.</td></tr>
+<tr><td>Send row</td><td>drag</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Sets the send's level along the fader's law across the row's width: a preview, one undo step when let go. Written as automation where the send has a lane that plays.</td></tr>
+<tr><td>Format button</td><td>click</td><td><kbd>any keys</kbd></td><td>Switches the track between mono and stereo, on the press: on all selected tracks when its track is one of them, else its track is selected alone first.</td></tr>
+<tr><td>Pan</td><td>double click</td><td><kbd>any keys</kbd></td><td>Selects the track alone and centres the pan.</td></tr>
+<tr><td>Pan</td><td>drag</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Turns the pan knob and selects the track alone: up or right turns it right, 52 points from hard left to hard right; a preview, one undo step when let go. Written as automation where the pan has a lane that plays.</td></tr>
+<tr><td>ø button</td><td>click</td><td><kbd>any keys</kbd></td><td>Toggles polarity, on the press: on all selected tracks when its track is one of them, else its track is selected alone first.</td></tr>
+<tr><td>M button</td><td>click</td><td><kbd>any keys</kbd></td><td>Toggles mute, on the press so that a swipe can carry on: on all selected tracks when its track is one of them, else its track is selected alone first. Every key is a plain press here.</td></tr>
+<tr><td>S button</td><td>click</td><td><kbd>plain (or ⌃⌥⇧)</kbd></td><td>Toggles solo, on the press so that a swipe can carry on: on all selected tracks when its track is one of them, else its track is selected alone first.</td></tr>
+<tr><td>S button</td><td>click</td><td><kbd>⌘ (or with ⌃⌥⇧)</kbd></td><td>Solos this track alone: every other track's solo goes off, as one undo step. The selection stays as it is.</td></tr>
+<tr><td>R button</td><td>click</td><td><kbd>any keys</kbd></td><td>Toggles the arm of its track alone, on the press so that a swipe can carry on, and selects nothing.</td></tr>
+<tr><td>M button, S button, R button</td><td>drag</td><td><kbd>any keys</kbd></td><td>Swipes: the same button of each strip the pointer passes over takes the state the press gave, as one undo step with the press. A press on a selected track's M or S set all the selected; the swipe adds what it passes.</td></tr>
+<tr><td>Fader</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts the gain back to 0 dB; a track is selected alone.</td></tr>
+<tr><td>Fader</td><td>drag</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Sets the gain of the track, or of the master, along the fader's law, and selects a track alone: a preview, one undo step when let go. Written as automation where the gain has a lane that plays.</td></tr>
+<tr><td>Fader, Monitor fader, Pan, Send row</td><td>drag</td><td><kbd>⇧ (or with ⌃⌥⌘)</kbd></td><td>As the drag without ⇧, ten times finer. ⇧ is read every frame: what was dragged before it went down or up stays, so the value never jumps.</td></tr>
+<tr><td>Level under a fader</td><td>click</td><td><kbd>any keys</kbd></td><td>On the press: the level is typed in place, its text selected. Enter sets it, Escape leaves it, a press anywhere else sets it.</td></tr>
+<tr><td>Name and background of a track's strip</td><td>click</td><td><kbd>plain (or ⌃⌥⇧)</kbd></td><td>Selects its track alone, on the press, as its header does.</td></tr>
+<tr><td>Name and background of a track's strip</td><td>click</td><td><kbd>⌘ (or with ⌃⌥⇧)</kbd></td><td>Toggles its track in the selection, on the press.</td></tr>
+<tr><td>Name and background of a track's strip</td><td>double click</td><td><kbd>any keys</kbd></td><td>On the name at the strip's foot: opens the track's name for editing, all of it selected, in the strip and in its header at once, as a double click on the header's name does, when it is let go. Return keeps it, Escape leaves it as it was, a press elsewhere keeps it. In a gap of the strip it is two clicks.</td></tr>
+<tr><td>Dim, Mono, Swap and Mute of the monitor</td><td>click</td><td><kbd>any keys</kbd></td><td>Toggles dim, mono, swap or mute of the monitor, on the press.</td></tr>
+<tr><td>Name of a monitor fx row</td><td>click</td><td><kbd>any keys</kbd></td><td>On the press: opens the monitor fx's parameters in the detail column, or closes them when they are open there.</td></tr>
+<tr><td>Monitor fader</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts the monitor level back to 0 dB.</td></tr>
+<tr><td>Monitor fader</td><td>drag</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Sets the monitor level: this machine's, kept when let go, and not an undo step.</td></tr>
+<tr><td>Bypass switch of an fx row, Name of an fx row, + row of a strip's fx</td><td>wheel</td><td><kbd>any keys</kbd></td><td>On a strip with more fx than fit, a turn more up-down than sideways scrolls its fx list by rows. Else the tracks' strips go sideways, as around it.</td></tr>
+<tr><td>EQ thumbnail of a strip, Send row, + of a strip's sends, Output row, Format button, Pan, ø button, M button, S button, R button, Fader, Level under a fader, Name and background of a track's strip, Around the strips, Shown and Path buttons of the mixer's line, The mixer's line elsewhere</td><td>wheel</td><td><kbd>any keys</kbd></td><td>Scrolls the tracks' strips sideways, by a sideways turn or else an up-down one; the master and the monitor stay.</td></tr>
+<tr><td>Bypass switch of a monitor fx row, Name of a monitor fx row, + row of the monitor's fx</td><td>wheel</td><td><kbd>any keys</kbd></td><td>Scrolls the monitor's fx list.</td></tr>
+</tbody>
+</table>
+<!-- end of what tools/site.sh writes -->
+<p class="next"><a href="mixing.html">← Mixing and rendering</a><a href="reaper.html">Coming from REAPER →</a></p>
+</main>
+</div>
+<script>
+// Hides the rows that do not match what is typed, and the headings left with none.
+(function () {
+  const box = document.querySelector('.filter');
+  const tables = [...document.querySelectorAll('main table')];
+  box.addEventListener('input', () => {
+    const q = box.value.trim().toLowerCase();
+    for (const t of tables) {
+      let shown = 0;
+      for (const r of t.tBodies[0].rows) {
+        const ok = !q || r.textContent.toLowerCase().includes(q);
+        r.hidden = !ok;
+        if (ok) shown++;
+      }
+      t.hidden = shown === 0;
+      const h = t.previousElementSibling;
+      if (h && h.tagName === 'H3') h.hidden = shown === 0;
+    }
+  });
+})();
+</script>
+</body>
+</html>

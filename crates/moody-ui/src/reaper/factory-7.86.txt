@@ -1,0 +1,1372 @@
+moody-reaper-keys	1
+reaper	7.86/macOS-arm64
+section	0	Main
+key	0	972	Cmd+Shift+Mousewheel	View: Adjust selected track heights (MIDI CC relative/mousewheel)
+key	0	974	Cmd+MultiRotate	Transport: Scrub/jog fine control (MIDI CC relative only)
+key	0	976	Opt+Shift+Mousewheel	View: Scroll view vertically one page (MIDI CC relative/mousewheel)
+key	0	981	MultiHorz	View: Scroll view horizontally one page (MIDI CC relative/mousewheel)
+key	0	982	MultiVert	View: Scroll view vertically one page reversed (MIDI CC relative/mousewheel)
+key	0	988	Opt+Mousewheel	View: Scroll horizontally (MIDI CC relative/mousewheel)
+key	0	988	Shift+Mousewheel	View: Scroll horizontally (MIDI CC relative/mousewheel)
+key	0	988	HorizWheel	View: Scroll horizontally (MIDI CC relative/mousewheel)
+key	0	988	Shift+HorizWheel	View: Scroll horizontally (MIDI CC relative/mousewheel)
+key	0	989	Cmd+Opt+Mousewheel	View: Scroll vertically (MIDI CC relative/mousewheel)
+key	0	990	Mousewheel	View: Zoom horizontally (MIDI CC relative/mousewheel)
+key	0	990	Opt+HorizWheel	View: Zoom horizontally (MIDI CC relative/mousewheel)
+key	0	992	MultiRotate	Transport: Scrub/jog (MIDI CC relative/absolute only)
+key	0	998	MultiZoom	View: Adjust horizontal zoom (MIDI CC/OSC only)
+key	0	1000	Cmd+Mousewheel	View: Zoom vertically (MIDI CC relative/mousewheel)
+key	0	1011	-	View: Zoom out horizontal
+key	0	1011	Down	View: Zoom out horizontal
+key	0	1011	NumPad -	View: Zoom out horizontal
+key	0	1012	+	View: Zoom in horizontal
+key	0	1012	=	View: Zoom in horizontal
+key	0	1012	NumPad +	View: Zoom in horizontal
+key	0	1012	Up	View: Zoom in horizontal
+key	0	1013	Cmd+R	Transport: Record
+key	0	1068	R	Transport: Toggle repeat
+key	0	1135	L	Options: Toggle locking
+key	0	1155	Opt+P	Options: Cycle ripple editing mode
+key	0	1156	Opt+Shift+G	Options: Toggle item grouping and track media/razor edit grouping
+key	0	1157	Opt+S	Options: Toggle snapping
+key	0	40001	Cmd+T	Track: Insert new track
+key	0	40004	Cmd+Q	File: Quit REAPER
+key	0	40007	Cmd+F1	Help: About REAPER
+key	0	40011	Cmd+F2	Item properties: Show media item source properties
+key	0	40012	S	Item: Split items at edit or play cursor (select right)
+key	0	40014	Cmd+Opt+L	Item: Copy loop of selected area of audio items
+key	0	40015	Cmd+Opt+R	File: Render project to disk...
+key	0	40016	Cmd+,	Options: Preferences...
+key	0	40017	Cmd+Opt+B	File: Save live output to disk (bounce)...
+key	0	40018	Insert	Insert/import media files...
+key	0	40020	ESC	Time selection: Remove (unselect) time selection and loop points
+key	0	40021	Opt+Return	File: Project settings...
+key	0	40022	Cmd+Opt+S	File: Save project as...
+key	0	40023	Cmd+N	File: New project
+key	0	40025	Cmd+O	File: Open project
+key	0	40026	Cmd+S	File: Save project
+key	0	40029	Cmd+Z	Edit: Undo
+key	0	40030	Cmd+Shift+Z	Edit: Redo
+key	0	40031	Cmd+NumPad +	View: Zoom time selection
+key	0	40031	Cmd+Page Up	View: Zoom time selection
+key	0	40032	G	Item grouping: Group items
+key	0	40033	U	Item grouping: Remove items from group
+key	0	40034	Cmd+G	Item grouping: Select all items in groups
+key	0	40035	Cmd+A	Select all items/tracks/envelope points (depending on focus)
+key	0	40037	<	Time selection: Shift left (by time selection length)
+key	0	40038	>	Time selection: Shift right (by time selection length)
+key	0	40039	,	Time selection: Nudge left
+key	0	40040	.	Time selection: Nudge right
+key	0	40041	Opt+X	Options: Auto-crossfade media items when editing
+key	0	40042	W	Transport: Go to start of project
+key	0	40042	Home	Transport: Go to start of project
+key	0	40043	End	Transport: Go to end of project
+key	0	40044	Space	Transport: Play/stop
+key	0	40057	Cmd+C	Edit: Copy items/tracks/envelope points (depending on focus) ignoring time selection
+key	0	40059	Cmd+X	Edit: Cut items/tracks/envelope points (depending on focus) ignoring time selection
+key	0	40061	Shift+S	Item: Split items at time selection or razor edit
+key	0	40069	Cmd+J	View: Jump (go) to time window
+key	0	40071	Opt+L	Options: Show snap/grid settings
+key	0	40072	Cmd+Opt+Z	Edit: Show undo history window
+key	0	40073	Return	Transport: Play/pause
+key	0	40073	Cmd+Space	Transport: Play/pause
+key	0	40073	Control+Space	Transport: Play/pause
+key	0	40075	Cmd+Opt+M	View: Toggle master track visible
+key	0	40078	Cmd+M	View: Toggle mixer visible
+key	0	40084	Cmd+Left	Transport: Rewind a little bit
+key	0	40085	Cmd+Right	Transport: Fast forward a little bit
+key	0	40102	Shift+Left	Time selection: Move cursor left, creating time selection
+key	0	40103	Shift+Right	Time selection: Move cursor right, creating time selection
+key	0	40104	Left	View: Move cursor left one pixel
+key	0	40105	Right	View: Move cursor right one pixel
+key	0	40108	Cmd+Shift+N	Item properties: Normalize items (each item separately) to +0dB peak
+key	0	40109	Cmd+Opt+E	Item: Open items in primary external editor
+key	0	40110	`	View: Toggle track zoom to minimum height
+key	0	40111	Page Up	View: Zoom in vertical
+key	0	40111	Cmd+Shift+Up	View: Zoom in vertical
+key	0	40112	Cmd+Shift+Down	View: Zoom out vertical
+key	0	40112	Page Down	View: Zoom out vertical
+key	0	40113	~	View: Toggle track zoom to maximum height (limit to 100% of arrange view)
+key	0	40115	Cmd+Up	Track: Nudge track volume up
+key	0	40116	Cmd+Down	Track: Nudge track volume down
+key	0	40117	NumPad 8	Item edit: Move items/envelope points up one track/a bit
+key	0	40118	NumPad 2	Item edit: Move items/envelope points down one track/a bit
+key	0	40119	NumPad 6	Item edit: Move items/envelope points right
+key	0	40120	NumPad 4	Item edit: Move items/envelope points left
+key	0	40121	NumPad 7	Item edit: Move items left, preserving timing of contents
+key	0	40122	NumPad 9	Item edit: Move items right, preserving timing of contents
+key	0	40123	NumPad 1	Item edit: Move contents of items left
+key	0	40124	NumPad 3	Item edit: Move contents of items right
+key	0	40130	Cmd+Shift+T	Take: Delete active take from items (prompt to confirm)
+key	0	40131	Opt+Shift+T	Take: Crop to active take in items
+key	0	40138	Opt+Up	View: Scroll view up
+key	0	40139	Opt+Down	View: Scroll view down
+key	0	40140	Opt+Left	View: Scroll view left
+key	0	40141	Opt+Right	View: Scroll view right
+key	0	40145	Opt+G	Options: Toggle grid lines
+key	0	40150	'	View: Go to play cursor/position
+key	0	40151	"	View: Go to edit cursor
+key	0	40155	Shift+Up	Peaks: Increase peaks display zoom for project
+key	0	40156	Shift+Down	Peaks: Decrease peaks display zoom for project
+key	0	40157	M	Markers: Insert marker at current position
+key	0	40160	0	Markers: Go to marker 10
+key	0	40161	1	Markers: Go to marker 01
+key	0	40162	2	Markers: Go to marker 02
+key	0	40163	3	Markers: Go to marker 03
+key	0	40164	4	Markers: Go to marker 04
+key	0	40165	5	Markers: Go to marker 05
+key	0	40166	6	Markers: Go to marker 06
+key	0	40167	7	Markers: Go to marker 07
+key	0	40168	8	Markers: Go to marker 08
+key	0	40169	9	Markers: Go to marker 09
+key	0	40171	Shift+M	Markers: Insert and/or edit marker at current position
+key	0	40172	[	Markers: Go to previous marker/project start
+key	0	40173	]	Markers: Go to next marker/project end
+key	0	40174	Shift+R	Markers: Insert region from time selection
+key	0	40183	Opt+M	Item properties: Toggle items/tracks mute (depending on focus)
+key	0	40186	Cmd+Shift+S	Item: Split items at edit or play cursor (ignore grouping, select right)
+key	0	40196	Opt+Shift+S	Item: Split items at play cursor (select right)
+key	0	40204	Shift+0	Item properties: Pitch item up one semitone
+key	0	40205	Shift+9	Item properties: Pitch item down one semitone
+key	0	40206	Shift+8	Item properties: Pitch item up one cent
+key	0	40207	Shift+7	Item properties: Pitch item down one cent
+key	0	40222	{	Loop points: Set start point
+key	0	40223	}	Loop points: Set end point
+key	0	40225	Cmd+NumPad 4	Item edit: Grow left edge of items
+key	0	40226	Cmd+NumPad 6	Item edit: Shrink left edge of items
+key	0	40227	Opt+NumPad 4	Item edit: Shrink right edge of items
+key	0	40228	Opt+NumPad 6	Item edit: Grow right edge of items
+key	0	40240	Cmd+Opt+P	View: Show performance meter window
+key	0	40251	Opt+R	View: Show routing matrix window
+key	0	40254	Shift+N	Item properties: Normalize items (to loudest item) to +0dB peak
+key	0	40256	Shift+C	Tempo envelope: Insert tempo/time signature change marker at edit cursor...
+key	0	40259	Cmd+Opt+T	View: Toggle transport visible (Play/Record/Stop...)
+key	0	40268	Cmd+Opt+V	View: Show navigator window
+key	0	40271	Shift+F	View: Show FX browser window
+key	0	40277	Shift+L	Options: Show lock settings
+key	0	40279	Opt+D	View: Show docker
+key	0	40285	Cmd+Opt+Down	Track: Go to next track
+key	0	40286	Cmd+Opt+Up	Track: Go to previous track
+key	0	40287	Cmd+Opt+Shift+Down	Track: Go to next track (leaving other tracks selected)
+key	0	40288	Cmd+Opt+Shift+Up	Track: Go to previous track (leaving other tracks selected)
+key	0	40295	Cmd+Page Down	View: Zoom out project
+key	0	40307	Cmd+Delete	Item: Cut selected area of items
+key	0	40307	Cmd+Backspace	Item: Cut selected area of items
+key	0	40308	Shift+F1	Help: Mouse modifier keys and action shortcuts
+key	0	40317	Opt+Space	Transport: Play (skip time selection)
+key	0	40318	Cmd+[	Item navigation: Move cursor left to edge of item
+key	0	40319	Cmd+]	Item navigation: Move cursor right to edge of item
+key	0	40320	Cmd+<	Time selection: Nudge left edge left
+key	0	40321	Cmd+>	Time selection: Nudge left edge right
+key	0	40322	Cmd+Opt+<	Time selection: Nudge right edge left
+key	0	40323	Cmd+Opt+>	Time selection: Nudge right edge right
+key	0	40326	Cmd+Opt+Shift+R	View: Show region/marker manager window
+key	0	40338	Opt+Shift+C	Create measure from time selection (detect tempo, detect number of measures)
+key	0	40345	F3	Send all-notes-off and all-sounds-off to all MIDI outputs/plug-ins
+key	0	40346	Cmd+F11	Toggle fullscreen
+key	0	40375	Tab	Item navigation: Move cursor to next transient in items
+key	0	40376	Shift+Tab	Item navigation: Move cursor to previous transient in items
+key	0	40377	Opt+B	View: Show virtual MIDI keyboard
+key	0	40378	Opt+C	View: Show big clock plus window
+key	0	40381	Cmd+Opt+Page Down	Options: Switch to next color theme
+key	0	40382	Cmd+Opt+Page Up	Options: Switch to previous color theme
+key	0	40406	V	Track: Toggle track volume envelope visible
+key	0	40407	P	Track: Toggle track pan envelope visible
+key	0	40422	Cmd+E	View: Show screensets/layouts window
+key	0	40435	Cmd+L	Options: Show all takes (when room)
+key	0	40444	F4	Screenset: Load track view #01
+key	0	40445	F5	Screenset: Load track view #02
+key	0	40446	F6	Screenset: Load track view #03
+key	0	40454	F7	Screenset: Load window set #01
+key	0	40455	F8	Screenset: Load window set #02
+key	0	40456	F9	Screenset: Load window set #03
+key	0	40464	Shift+F4	Screenset: Save track view #01
+key	0	40465	Shift+F5	Screenset: Save track view #02
+key	0	40466	Shift+F6	Screenset: Save track view #03
+key	0	40474	Shift+F7	Screenset: Save window set #01
+key	0	40475	Shift+F8	Screenset: Save window set #02
+key	0	40476	Shift+F9	Screenset: Save window set #03
+key	0	40605	?	Show action list
+key	0	40638	Shift+E	Item: Show FX chain for item take
+key	0	40646	Cmd+Shift+Left	View: Move cursor left to grid division
+key	0	40647	Cmd+Shift+Right	View: Move cursor right to grid division
+key	0	40656	Cmd+0	Markers: Add/move marker 10 to play/edit cursor
+key	0	40657	Cmd+1	Markers: Add/move marker 1 to play/edit cursor
+key	0	40658	Cmd+2	Markers: Add/move marker 2 to play/edit cursor
+key	0	40659	Cmd+3	Markers: Add/move marker 3 to play/edit cursor
+key	0	40660	Cmd+4	Markers: Add/move marker 4 to play/edit cursor
+key	0	40661	Cmd+5	Markers: Add/move marker 5 to play/edit cursor
+key	0	40662	Cmd+6	Markers: Add/move marker 6 to play/edit cursor
+key	0	40663	Cmd+7	Markers: Add/move marker 7 to play/edit cursor
+key	0	40664	Cmd+8	Markers: Add/move marker 8 to play/edit cursor
+key	0	40665	Cmd+9	Markers: Add/move marker 9 to play/edit cursor
+key	0	40697	Delete	Remove items/tracks/envelope points (depending on focus)
+key	0	40697	Backspace	Remove items/tracks/envelope points (depending on focus)
+key	0	40723	!	View: Expand selected track height, minimize others
+key	0	40727	@	View: Minimize all tracks
+key	0	40760	D	Edit: Dynamic split items...
+key	0	40768	Cmd+Opt+G	View: Show track grouping matrix window
+key	0	40772	Shift+G	Track: Set track grouping parameters...
+key	0	40790	Shift+Z	Move edit cursor to previous zero crossing in items
+key	0	40791	Z	Move edit cursor to next zero crossing in items
+key	0	40792	Opt+Z	Item: Split at previous zero crossing
+key	0	40797	Shift+6	Item properties: Increase item rate by ~6% (one semitone), clear 'preserve pitch'
+key	0	40798	Shift+5	Item properties: Decrease item rate by ~6% (one semitone), clear 'preserve pitch'
+key	0	40799	Shift+4	Item properties: Increase item rate by ~0.6% (10 cents), clear 'preserve pitch'
+key	0	40800	Shift+3	Item properties: Decrease item rate by ~0.6% (10 cents), clear 'preserve pitch'
+key	0	40836	Cmd+Tab	Item navigation: Move cursor to nearest transient in items
+key	0	40847	E	Item: Open item inline editors
+key	0	40859	Cmd+Opt+N	New project tab
+key	0	40860	Cmd+F4	Close current project tab
+key	0	40906	Cmd+Shift+M	View: Show track manager window
+key	0	40916	X	Item: Crossfade items within time selection
+key	0	40930	Shift+X	Item: Remove content (trim) behind items
+key	0	41046	Opt+T	Toggle show master tempo envelope
+key	0	41074	Cmd+Opt+F	Toggle show all floating windows
+key	0	41076	Cmd+Shift+F	File: Batch file converter
+key	0	41084	F	Toolbar: Show/hide toolbar docker
+key	0	41157	Cmd+B	View: Show project bay window
+key	0	41171	Cmd+H	Minimize REAPER
+key	0	41208	Cmd+Opt+Shift+T	Transient detection sensitivity/threshold: Adjust...
+key	0	41228	N	Item edit: Toggle nudge/Set dialog
+key	0	41295	Cmd+D	Item: Duplicate items
+key	0	41296	Cmd+Shift+D	Item: Duplicate selected area of items
+key	0	41342	Y	Take: Activate take under mouse
+key	0	41383	Cmd+Shift+C	Edit: Copy items/tracks/envelope points (depending on focus) within time selection, if any (smart copy)
+key	0	41384	Cmd+Shift+X	Edit: Cut items/tracks/envelope points (depending on focus) within time selection, if any (smart cut)
+key	0	41589	F2	Item properties: Toggle show media item/take properties
+key	0	41622	_	View: Toggle zoom to selected items
+key	0	41624	Cmd+Shift+Tab	Docker: Activate next tab
+key	0	41748	Shift+V	Item: Insert time on tracks and paste items
+key	0	41761	Opt+1	Regions: Go to region 01 after current region finishes playing (smooth seek)
+key	0	41762	Opt+2	Regions: Go to region 02 after current region finishes playing (smooth seek)
+key	0	41763	Opt+3	Regions: Go to region 03 after current region finishes playing (smooth seek)
+key	0	41764	Opt+4	Regions: Go to region 04 after current region finishes playing (smooth seek)
+key	0	41765	Opt+5	Regions: Go to region 05 after current region finishes playing (smooth seek)
+key	0	41766	Opt+6	Regions: Go to region 06 after current region finishes playing (smooth seek)
+key	0	41767	Opt+7	Regions: Go to region 07 after current region finishes playing (smooth seek)
+key	0	41768	Opt+8	Regions: Go to region 08 after current region finishes playing (smooth seek)
+key	0	41769	Opt+9	Regions: Go to region 09 after current region finishes playing (smooth seek)
+key	0	41770	Opt+0	Regions: Go to region 10 after current region finishes playing (smooth seek)
+key	0	41842	Shift+W	Item: Add stretch marker at cursor
+key	0	41895	Cmd+Opt+Shift+S	File: Save new version of project (automatically increment project name)
+key	0	42398	Cmd+V	Item: Paste items/tracks
+key	0	42432	Cmd+Shift+G	Item: Glue items within time selection
+key	0	42611	T	Move comp area at mouse down, or switch items to next take
+key	0	42612	Shift+T	Move comp area at mouse up, or switch items to previous take
+key	0	50124	Cmd+Opt+X	Media explorer: Show/hide media explorer
+key	0	50125	Cmd+Shift+V	Video: Show/hide video window
+section	100	Main (alt recording)
+section	32060	MIDI Editor
+key	32060	2	Cmd+W	File: Close window
+key	32060	998	Shift+HorizWheel	Edit: Move events left/right (mousewheel/MIDI relative only)
+key	32060	999	Shift+Mousewheel	Edit: Adjust value for events (mousewheel/MIDI controller only)
+key	32060	1005	Cmd+S	File: Save file (MIDI file mode only) or project (in-project MIDI mode)
+key	32060	1011	-	View: Zoom out horizontally
+key	32060	1011	Down	View: Zoom out horizontally
+key	32060	1011	NumPad -	View: Zoom out horizontally
+key	32060	1012	+	View: Zoom in horizontally
+key	32060	1012	=	View: Zoom in horizontally
+key	32060	1012	NumPad +	View: Zoom in horizontally
+key	32060	1012	Up	View: Zoom in horizontally
+key	32060	1013	Opt+R	File: Revert file (MIDI file mode only)
+key	32060	1014	Opt+S	View: Toggle snap to grid
+key	32060	1017	Opt+G	View: Toggle grid
+key	32060	1139	R	Transport: Toggle repeat
+key	32060	40001	Insert	Edit: Insert note at mouse cursor
+key	32060	40004	Cmd+F2	Edit: Event properties
+key	32060	40006	Cmd+A	Edit: Select all events
+key	32060	40009	Q	Quantize...
+key	32060	40010	Cmd+C	Edit: Copy
+key	32060	40011	Cmd+V	Edit: Paste
+key	32060	40012	Cmd+X	Edit: Cut
+key	32060	40013	Cmd+Z	Edit: Undo
+key	32060	40014	Cmd+Shift+Z	Edit: Redo
+key	32060	40016	Space	Transport: Play/stop
+key	32060	40017	Cmd+Space	Transport: Play/pause
+key	32060	40036	W	View: Go to start of file
+key	32060	40036	Home	View: Go to start of file
+key	32060	40037	End	View: Go to end of file
+key	32060	40040	Opt+9	View: Show velocity handles on notes
+key	32060	40042	Opt+1	Mode: Piano Roll
+key	32060	40043	Opt+2	Mode: Named Notes (Drum Map)
+key	32060	40045	Opt+0	View: Show note names on notes
+key	32060	40046	S	Edit: Split notes
+key	32060	40047	Left	Navigate: Move edit cursor left by grid
+key	32060	40047	Cmd+NumPad 4	Navigate: Move edit cursor left by grid
+key	32060	40048	Cmd+NumPad 6	Navigate: Move edit cursor right by grid
+key	32060	40048	Right	Navigate: Move edit cursor right by grid
+key	32060	40049	Cmd+NumPad 8	Edit: Increase pitch cursor one semitone
+key	32060	40049	Shift+Up	Edit: Increase pitch cursor one semitone
+key	32060	40050	Shift+Down	Edit: Decrease pitch cursor one semitone
+key	32060	40050	Cmd+NumPad 2	Edit: Decrease pitch cursor one semitone
+key	32060	40051	I	Edit: Insert note at edit cursor
+key	32060	40051	Shift+I	Edit: Insert note at edit cursor
+key	32060	40051	Cmd+NumPad 5	Edit: Insert note at edit cursor
+key	32060	40052	Shift+S	Edit: Split notes at mouse cursor
+key	32060	40055	Opt+M	Edit: Mute events (toggle)
+key	32060	40056	Opt+3	Mode: Event List
+key	32060	40111	Page Up	View: Zoom in vertically
+key	32060	40111	Cmd+Shift+Up	View: Zoom in vertically
+key	32060	40112	Cmd+Shift+Down	View: Zoom out vertically
+key	32060	40112	Page Down	View: Zoom out vertically
+key	32060	40138	Opt+Up	View: Scroll view up
+key	32060	40139	Opt+Down	View: Scroll view down
+key	32060	40140	Opt+Left	View: Scroll view left
+key	32060	40141	Opt+Right	View: Scroll view right
+key	32060	40150	'	View: Go to play cursor
+key	32060	40151	"	View: Go to edit cursor
+key	32060	40177	NumPad 8	Edit: Move notes up one semitone
+key	32060	40177	Cmd+Up	Edit: Move notes up one semitone
+key	32060	40178	Cmd+Down	Edit: Move notes down one semitone
+key	32060	40178	NumPad 2	Edit: Move notes down one semitone
+key	32060	40179	Opt+NumPad 8	Edit: Move notes up one octave
+key	32060	40180	Opt+NumPad 2	Edit: Move notes down one octave
+key	32060	40181	Cmd+Shift+Left	Edit: Move notes left one pixel
+key	32060	40181	Opt+NumPad 4	Edit: Move notes left one pixel
+key	32060	40182	Opt+NumPad 6	Edit: Move notes right one pixel
+key	32060	40182	Cmd+Shift+Right	Edit: Move notes right one pixel
+key	32060	40183	Cmd+Left	Edit: Move notes left one grid unit
+key	32060	40183	NumPad 4	Edit: Move notes left one grid unit
+key	32060	40184	NumPad 6	Edit: Move notes right one grid unit
+key	32060	40184	Cmd+Right	Edit: Move notes right one grid unit
+key	32060	40185	Shift+Left	Edit: Move edit cursor left one pixel
+key	32060	40185	Cmd+Opt+NumPad 4	Edit: Move edit cursor left one pixel
+key	32060	40186	Cmd+Opt+NumPad 6	Edit: Move edit cursor right one pixel
+key	32060	40186	Shift+Right	Edit: Move edit cursor right one pixel
+key	32060	40187	Opt+Shift+Up	Edit: Increase pitch cursor one octave
+key	32060	40188	Opt+Shift+Down	Edit: Decrease pitch cursor one octave
+key	32060	40217	~	Channel: Show all channels
+key	32060	40218	Shift+1	Channel: Show only channel 01
+key	32060	40219	Shift+2	Channel: Show only channel 02
+key	32060	40220	Shift+3	Channel: Show only channel 03
+key	32060	40221	Shift+4	Channel: Show only channel 04
+key	32060	40222	Shift+5	Channel: Show only channel 05
+key	32060	40223	Shift+6	Channel: Show only channel 06
+key	32060	40224	Shift+7	Channel: Show only channel 07
+key	32060	40225	Shift+8	Channel: Show only channel 08
+key	32060	40226	Shift+9	Channel: Show only channel 09
+key	32060	40227	Shift+0	Channel: Show only channel 10
+key	32060	40420	?	Show action list
+key	32060	40429	Cmd+Shift+V	Edit: Paste preserving position in measure
+key	32060	40430	Cmd+Mousewheel	View: Zoom vertically (MIDI relative/mousewheel)
+key	32060	40431	Mousewheel	View: Zoom horizontally (MIDI relative/mousewheel)
+key	32060	40431	Opt+HorizWheel	View: Zoom horizontally (MIDI relative/mousewheel)
+key	32060	40432	Cmd+Opt+Mousewheel	View: Scroll vertically (MIDI relative/mousewheel)
+key	32060	40433	Opt+Mousewheel	View: Scroll horizontally (MIDI relative/mousewheel)
+key	32060	40433	HorizWheel	View: Scroll horizontally (MIDI relative/mousewheel)
+key	32060	40435	F3	Send all notes off to all MIDI outputs/plug-ins
+key	32060	40448	Opt+6	View: Show events as triangles (drum mode)
+key	32060	40449	Opt+5	View: Show events as rectangles (normal mode)
+key	32060	40450	Opt+7	View: Show events as diamonds (drum mode)
+key	32060	40456	J	Edit: Join notes
+key	32060	40457	H	Humanize notes...
+key	32060	40477	ESC	Misc: Close window if not docked, otherwise pass to main window
+key	32060	40478	Cmd+Opt+2	Double length of MIDI (repeating contents)
+key	32060	40500	Opt+N	Activate next visible MIDI item
+key	32060	40501	Cmd+I	Invert selection
+key	32060	40636	Opt+Shift+N	Activate previous visible MIDI item
+key	32060	40667	Delete	Edit: Delete events
+key	32060	40667	Backspace	Edit: Delete events
+key	32060	40733	Cmd+Shift+C	Edit: Copy events within time selection, if any (smart copy)
+key	32060	40734	Cmd+Shift+X	Edit: Cut events within time selection, if any (smart cut)
+key	32060	40759	T	Transpose notes...
+key	32060	40762	F	Filter: Show/hide filter window...
+key	32060	40882	Cmd+D	Edit: Duplicate events
+key	32060	40886	Cmd+Shift+D	Edit: Duplicate events within time selection, if any (smart duplicate)
+key	32060	40954	Opt+4	Mode: Notation
+key	32060	41026	Cmd+Opt+NumPad 8	Edit: Move notes up one semitone ignoring scale/key
+key	32060	41026	Cmd+Opt+Shift+Up	Edit: Move notes up one semitone ignoring scale/key
+key	32060	41027	Cmd+Opt+Shift+Down	Edit: Move notes down one semitone ignoring scale/key
+key	32060	41027	Cmd+Opt+NumPad 2	Edit: Move notes down one semitone ignoring scale/key
+section	32061	MIDI Event List Editor
+key	32061	2	Cmd+W	File: Close window
+key	32061	998	Shift+HorizWheel	Edit: Move events left/right (mousewheel/MIDI relative only)
+key	32061	999	Shift+Mousewheel	Edit: Adjust value for events (mousewheel/MIDI controller only)
+key	32061	1005	Cmd+S	File: Save file (MIDI file mode only) or project (in-project MIDI mode)
+key	32061	1013	Opt+R	File: Revert file (MIDI file mode only)
+key	32061	1139	R	Transport: Toggle repeat
+key	32061	40004	Cmd+F2	Edit: Event properties
+key	32061	40006	Cmd+A	Edit: Select all events
+key	32061	40009	Q	Quantize...
+key	32061	40010	Cmd+C	Edit: Copy
+key	32061	40011	Cmd+V	Edit: Paste
+key	32061	40012	Cmd+X	Edit: Cut
+key	32061	40013	Cmd+Z	Edit: Undo
+key	32061	40014	Cmd+Shift+Z	Edit: Redo
+key	32061	40016	Space	Transport: Play/stop
+key	32061	40017	Cmd+Space	Transport: Play/pause
+key	32061	40037	End	View: Go to end of file
+key	32061	40042	Opt+1	Mode: Piano Roll
+key	32061	40043	Opt+2	Mode: Named Notes (Drum Map)
+key	32061	40051	I	Edit: Insert note at edit cursor
+key	32061	40051	Insert	Edit: Insert note at edit cursor
+key	32061	40051	Cmd+NumPad 5	Edit: Insert note at edit cursor
+key	32061	40055	Opt+M	Edit: Mute events (toggle)
+key	32061	40056	Opt+3	Mode: Event List
+key	32061	40177	Cmd+Up	Edit: Move notes up one semitone
+key	32061	40177	NumPad 8	Edit: Move notes up one semitone
+key	32061	40178	Cmd+Down	Edit: Move notes down one semitone
+key	32061	40178	NumPad 2	Edit: Move notes down one semitone
+key	32061	40179	Opt+NumPad 8	Edit: Move notes up one octave
+key	32061	40180	Opt+NumPad 2	Edit: Move notes down one octave
+key	32061	40420	?	Show action list
+key	32061	40429	Cmd+Shift+V	Edit: Paste preserving position in measure
+key	32061	40435	F3	Send all notes off to all MIDI outputs/plug-ins
+key	32061	40457	H	Humanize notes...
+key	32061	40477	ESC	Misc: Close window if not docked, otherwise pass to main window
+key	32061	40501	Cmd+I	Invert selection
+key	32061	40667	Backspace	Edit: Delete events
+key	32061	40667	Delete	Edit: Delete events
+key	32061	40954	Opt+4	Mode: Notation
+section	32062	MIDI Inline Editor
+key	32062	2	E	Close inline editor
+key	32062	40001	Insert	Edit: Insert note at mouse cursor
+key	32062	40004	Cmd+F2	Edit: Event properties
+key	32062	40006	Cmd+A	Edit: Select all events
+key	32062	40009	Q	Quantize...
+key	32062	40010	Cmd+C	Edit: Copy
+key	32062	40011	Cmd+V	Edit: Paste
+key	32062	40012	Cmd+X	Edit: Cut
+key	32062	40040	Opt+9	View: Show velocity handles on notes
+key	32062	40045	Opt+0	View: Show note names on notes
+key	32062	40046	S	Edit: Split notes
+key	32062	40047	Left	Navigate: Move edit cursor left by grid
+key	32062	40047	Cmd+NumPad 4	Navigate: Move edit cursor left by grid
+key	32062	40048	Cmd+NumPad 6	Navigate: Move edit cursor right by grid
+key	32062	40048	Right	Navigate: Move edit cursor right by grid
+key	32062	40049	Cmd+NumPad 8	Edit: Move pitch cursor up one semitone
+key	32062	40049	Shift+Up	Edit: Move pitch cursor up one semitone
+key	32062	40050	Shift+Down	Edit: Move pitch cursor down one semitone
+key	32062	40050	Cmd+NumPad 2	Edit: Move pitch cursor down one semitone
+key	32062	40051	I	Edit: Insert note at edit cursor
+key	32062	40051	Shift+I	Edit: Insert note at edit cursor
+key	32062	40051	Cmd+NumPad 5	Edit: Insert note at edit cursor
+key	32062	40052	Shift+S	Edit: Split notes at mouse cursor
+key	32062	40055	Opt+M	Edit: Mute events (toggle)
+key	32062	40111	Page Up	View: Zoom in vertically
+key	32062	40111	Cmd+Shift+Up	View: Zoom in vertically
+key	32062	40112	Cmd+Shift+Down	View: Zoom out vertically
+key	32062	40112	Page Down	View: Zoom out vertically
+key	32062	40138	Opt+Up	View: Scroll view up
+key	32062	40139	Opt+Down	View: Scroll view down
+key	32062	40177	NumPad 8	Edit: Move notes up one semitone
+key	32062	40177	Cmd+Up	Edit: Move notes up one semitone
+key	32062	40178	Cmd+Down	Edit: Move notes down one semitone
+key	32062	40178	NumPad 2	Edit: Move notes down one semitone
+key	32062	40179	Opt+NumPad 8	Edit: Move notes up one octave
+key	32062	40180	Opt+NumPad 2	Edit: Move notes down one octave
+key	32062	40181	Cmd+Shift+Left	Edit: Move notes left one pixel
+key	32062	40181	Opt+NumPad 4	Edit: Move notes left one pixel
+key	32062	40182	Opt+NumPad 6	Edit: Move notes right one pixel
+key	32062	40182	Cmd+Shift+Right	Edit: Move notes right one pixel
+key	32062	40183	Cmd+Left	Edit: Move notes left one grid unit
+key	32062	40183	NumPad 4	Edit: Move notes left one grid unit
+key	32062	40184	NumPad 6	Edit: Move notes right one grid unit
+key	32062	40184	Cmd+Right	Edit: Move notes right one grid unit
+key	32062	40185	Shift+Left	Edit: Move edit cursor left one pixel
+key	32062	40185	Cmd+Opt+NumPad 4	Edit: Move edit cursor left one pixel
+key	32062	40186	Cmd+Opt+NumPad 6	Edit: Move edit cursor right one pixel
+key	32062	40186	Shift+Right	Edit: Move edit cursor right one pixel
+key	32062	40187	Opt+Shift+Up	Edit: Move pitch cursor up one octave
+key	32062	40188	Opt+Shift+Down	Edit: Move pitch cursor down one octave
+key	32062	40429	Cmd+Shift+V	Edit: Paste preserving position in measure
+key	32062	40448	Opt+6	View: Show events as triangles (drum mode)
+key	32062	40449	Opt+5	View: Show events as rectangles (normal mode)
+key	32062	40450	Opt+7	View: Show events as diamonds (drum mode)
+key	32062	40456	J	Edit: Join notes
+key	32062	40457	H	Humanize notes...
+key	32062	40478	Cmd+Opt+2	Double length of MIDI (repeating contents)
+key	32062	40501	Cmd+I	Invert selection
+key	32062	40667	Delete	Edit: Delete events
+key	32062	40667	Backspace	Edit: Delete events
+key	32062	40886	Cmd+D	Edit: Duplicate events within time selection, if any (smart duplicate)
+key	32062	41026	Cmd+Opt+NumPad 8	Edit: Move notes up one semitone ignoring scale/key
+key	32062	41026	Cmd+Opt+Shift+Up	Edit: Move notes up one semitone ignoring scale/key
+key	32062	41027	Cmd+Opt+Shift+Down	Edit: Move notes down one semitone ignoring scale/key
+key	32062	41027	Cmd+Opt+NumPad 2	Edit: Move notes down one semitone ignoring scale/key
+section	32063	Media Explorer
+key	32063	1004	Backspace	Browser: Go to parent folder
+key	32063	1008	Right	Preview: Play
+key	32063	1009	Left	Preview: Stop
+key	32063	1013	Return	Browser: Browse selected folder, or insert selected media file
+key	32063	40017	?	Show action list
+key	32063	40018	F5	Browser: Refresh
+key	32063	40024	Space	Preview: Play/stop
+key	32063	40025	Cmd+Space	Preview: Play/pause
+key	32063	40025	Control+Space	Preview: Play/pause
+key	32063	40029	Up	Browser: Select previous file in directory
+key	32063	40030	Down	Browser: Select next file in directory
+key	32063	40031	Home	Preview: Rewind to start
+key	32063	40041	Cmd+A	Browser: Select all media files
+key	32063	42081	Cmd+V	Edit: Paste files
+key	32063	42082	Cmd+C	Edit: Copy files
+key	32063	42094	+	Preview: Zoom in
+key	32063	42095	-	Preview: Zoom out
+key	32063	42185	Shift+Left	Preview: Play reversed
+key	32063	42186	Shift+Right	Preview: Play (cancel reverse playback)
+key	32063	42191	Cmd+F	Browser: Search (focuses search field)
+mouse	MM_CTX_ARRANGE_MMOUSE	0	4 m
+mouse	MM_CTX_ARRANGE_MMOUSE	1	2 m
+mouse	MM_CTX_ARRANGE_MMOUSE	2	1 m
+mouse	MM_CTX_ARRANGE_MMOUSE	3	4 m
+mouse	MM_CTX_ARRANGE_MMOUSE	4	6 m
+mouse	MM_CTX_ARRANGE_MMOUSE	5	8 m
+mouse	MM_CTX_ARRANGE_MMOUSE	6	5 m
+mouse	MM_CTX_ARRANGE_MMOUSE	7	4 m
+mouse	MM_CTX_ARRANGE_MMOUSE	8	4 m
+mouse	MM_CTX_ARRANGE_MMOUSE	9	4 m
+mouse	MM_CTX_ARRANGE_MMOUSE	10	4 m
+mouse	MM_CTX_ARRANGE_MMOUSE	11	4 m
+mouse	MM_CTX_ARRANGE_MMOUSE	12	4 m
+mouse	MM_CTX_ARRANGE_MMOUSE	13	4 m
+mouse	MM_CTX_ARRANGE_MMOUSE	14	4 m
+mouse	MM_CTX_ARRANGE_MMOUSE	15	4 m
+mouse	MM_CTX_ARRANGE_MMOUSE_CLK	0	3 m
+mouse	MM_CTX_ARRANGE_MMOUSE_CLK	1	3 m
+mouse	MM_CTX_ARRANGE_MMOUSE_CLK	2	2 m
+mouse	MM_CTX_ARRANGE_MMOUSE_CLK	3	3 m
+mouse	MM_CTX_ARRANGE_MMOUSE_CLK	4	3 m
+mouse	MM_CTX_ARRANGE_MMOUSE_CLK	5	3 m
+mouse	MM_CTX_ARRANGE_MMOUSE_CLK	6	3 m
+mouse	MM_CTX_ARRANGE_MMOUSE_CLK	7	3 m
+mouse	MM_CTX_ARRANGE_MMOUSE_CLK	8	3 m
+mouse	MM_CTX_ARRANGE_MMOUSE_CLK	9	3 m
+mouse	MM_CTX_ARRANGE_MMOUSE_CLK	10	3 m
+mouse	MM_CTX_ARRANGE_MMOUSE_CLK	11	3 m
+mouse	MM_CTX_ARRANGE_MMOUSE_CLK	12	3 m
+mouse	MM_CTX_ARRANGE_MMOUSE_CLK	13	3 m
+mouse	MM_CTX_ARRANGE_MMOUSE_CLK	14	3 m
+mouse	MM_CTX_ARRANGE_MMOUSE_CLK	15	3 m
+mouse	MM_CTX_ARRANGE_RMOUSE	0	1 m
+mouse	MM_CTX_ARRANGE_RMOUSE	1	7 m
+mouse	MM_CTX_ARRANGE_RMOUSE	2	4 m
+mouse	MM_CTX_ARRANGE_RMOUSE	3	34 m
+mouse	MM_CTX_ARRANGE_RMOUSE	4	24 m
+mouse	MM_CTX_ARRANGE_RMOUSE	5	26 m
+mouse	MM_CTX_ARRANGE_RMOUSE	6	14 m
+mouse	MM_CTX_ARRANGE_RMOUSE	7	8 m
+mouse	MM_CTX_ARRANGE_RMOUSE	8	1 m
+mouse	MM_CTX_ARRANGE_RMOUSE	9	1 m
+mouse	MM_CTX_ARRANGE_RMOUSE	10	1 m
+mouse	MM_CTX_ARRANGE_RMOUSE	11	1 m
+mouse	MM_CTX_ARRANGE_RMOUSE	12	1 m
+mouse	MM_CTX_ARRANGE_RMOUSE	13	1 m
+mouse	MM_CTX_ARRANGE_RMOUSE	14	1 m
+mouse	MM_CTX_ARRANGE_RMOUSE	15	1 m
+mouse	MM_CTX_TRACK	0	7 m
+mouse	MM_CTX_TRACK	1	14 m
+mouse	MM_CTX_TRACK	2	1 m
+mouse	MM_CTX_TRACK	3	2 m
+mouse	MM_CTX_TRACK	4	7 m
+mouse	MM_CTX_TRACK	5	7 m
+mouse	MM_CTX_TRACK	6	16 m
+mouse	MM_CTX_TRACK	7	17 m
+mouse	MM_CTX_TRACK	8	7 m
+mouse	MM_CTX_TRACK	9	7 m
+mouse	MM_CTX_TRACK	10	7 m
+mouse	MM_CTX_TRACK	11	7 m
+mouse	MM_CTX_TRACK	12	7 m
+mouse	MM_CTX_TRACK	13	7 m
+mouse	MM_CTX_TRACK	14	7 m
+mouse	MM_CTX_TRACK	15	7 m
+mouse	MM_CTX_TRACK_CLK	0	1 m
+mouse	MM_CTX_TRACK_CLK	1	5 m
+mouse	MM_CTX_TRACK_CLK	2	2 m
+mouse	MM_CTX_TRACK_CLK	3	6 m
+mouse	MM_CTX_TRACK_CLK	4	3 m
+mouse	MM_CTX_TRACK_CLK	5	1 m
+mouse	MM_CTX_TRACK_CLK	6	4 m
+mouse	MM_CTX_TRACK_CLK	7	1 m
+mouse	MM_CTX_TRACK_CLK	8	1 m
+mouse	MM_CTX_TRACK_CLK	9	1 m
+mouse	MM_CTX_TRACK_CLK	10	1 m
+mouse	MM_CTX_TRACK_CLK	11	1 m
+mouse	MM_CTX_TRACK_CLK	12	1 m
+mouse	MM_CTX_TRACK_CLK	13	1 m
+mouse	MM_CTX_TRACK_CLK	14	1 m
+mouse	MM_CTX_TRACK_CLK	15	1 m
+mouse	MM_CTX_ITEM	0	13 m
+mouse	MM_CTX_ITEM	1	14 m
+mouse	MM_CTX_ITEM	2	2 m
+mouse	MM_CTX_ITEM	3	5 m
+mouse	MM_CTX_ITEM	4	3 m
+mouse	MM_CTX_ITEM	5	12 m
+mouse	MM_CTX_ITEM	6	7 m
+mouse	MM_CTX_ITEM	7	39 m
+mouse	MM_CTX_ITEM	8	13 m
+mouse	MM_CTX_ITEM	9	13 m
+mouse	MM_CTX_ITEM	10	13 m
+mouse	MM_CTX_ITEM	11	13 m
+mouse	MM_CTX_ITEM	12	13 m
+mouse	MM_CTX_ITEM	13	13 m
+mouse	MM_CTX_ITEM	14	13 m
+mouse	MM_CTX_ITEM	15	13 m
+mouse	MM_CTX_ITEM_CLK	0	1 m
+mouse	MM_CTX_ITEM_CLK	1	6 m
+mouse	MM_CTX_ITEM_CLK	2	4 m
+mouse	MM_CTX_ITEM_CLK	3	2 m
+mouse	MM_CTX_ITEM_CLK	4	12 m
+mouse	MM_CTX_ITEM_CLK	5	19 m
+mouse	MM_CTX_ITEM_CLK	6	15 m
+mouse	MM_CTX_ITEM_CLK	7	1 m
+mouse	MM_CTX_ITEM_CLK	8	1 m
+mouse	MM_CTX_ITEM_CLK	9	1 m
+mouse	MM_CTX_ITEM_CLK	10	1 m
+mouse	MM_CTX_ITEM_CLK	11	1 m
+mouse	MM_CTX_ITEM_CLK	12	1 m
+mouse	MM_CTX_ITEM_CLK	13	1 m
+mouse	MM_CTX_ITEM_CLK	14	1 m
+mouse	MM_CTX_ITEM_CLK	15	1 m
+mouse	MM_CTX_ITEM_DBLCLK	0	6 m
+mouse	MM_CTX_ITEM_DBLCLK	1	2 m
+mouse	MM_CTX_ITEM_DBLCLK	2	3 m
+mouse	MM_CTX_ITEM_DBLCLK	3	6 m
+mouse	MM_CTX_ITEM_DBLCLK	4	1 m
+mouse	MM_CTX_ITEM_DBLCLK	5	7 m
+mouse	MM_CTX_ITEM_DBLCLK	6	8 m
+mouse	MM_CTX_ITEM_DBLCLK	7	6 m
+mouse	MM_CTX_ITEM_DBLCLK	8	6 m
+mouse	MM_CTX_ITEM_DBLCLK	9	6 m
+mouse	MM_CTX_ITEM_DBLCLK	10	6 m
+mouse	MM_CTX_ITEM_DBLCLK	11	6 m
+mouse	MM_CTX_ITEM_DBLCLK	12	6 m
+mouse	MM_CTX_ITEM_DBLCLK	13	6 m
+mouse	MM_CTX_ITEM_DBLCLK	14	6 m
+mouse	MM_CTX_ITEM_DBLCLK	15	6 m
+mouse	MM_CTX_ITEMLOWER	0	13 m
+mouse	MM_CTX_ITEMLOWER	1	14 m
+mouse	MM_CTX_ITEMLOWER	2	2 m
+mouse	MM_CTX_ITEMLOWER	3	5 m
+mouse	MM_CTX_ITEMLOWER	4	3 m
+mouse	MM_CTX_ITEMLOWER	5	12 m
+mouse	MM_CTX_ITEMLOWER	6	7 m
+mouse	MM_CTX_ITEMLOWER	7	39 m
+mouse	MM_CTX_ITEMLOWER	8	13 m
+mouse	MM_CTX_ITEMLOWER	9	13 m
+mouse	MM_CTX_ITEMLOWER	10	13 m
+mouse	MM_CTX_ITEMLOWER	11	13 m
+mouse	MM_CTX_ITEMLOWER	12	13 m
+mouse	MM_CTX_ITEMLOWER	13	13 m
+mouse	MM_CTX_ITEMLOWER	14	13 m
+mouse	MM_CTX_ITEMLOWER	15	13 m
+mouse	MM_CTX_ITEMLOWER_CLK	0	1 m
+mouse	MM_CTX_ITEMLOWER_CLK	1	6 m
+mouse	MM_CTX_ITEMLOWER_CLK	2	4 m
+mouse	MM_CTX_ITEMLOWER_CLK	3	2 m
+mouse	MM_CTX_ITEMLOWER_CLK	4	12 m
+mouse	MM_CTX_ITEMLOWER_CLK	5	19 m
+mouse	MM_CTX_ITEMLOWER_CLK	6	15 m
+mouse	MM_CTX_ITEMLOWER_CLK	7	1 m
+mouse	MM_CTX_ITEMLOWER_CLK	8	1 m
+mouse	MM_CTX_ITEMLOWER_CLK	9	1 m
+mouse	MM_CTX_ITEMLOWER_CLK	10	1 m
+mouse	MM_CTX_ITEMLOWER_CLK	11	1 m
+mouse	MM_CTX_ITEMLOWER_CLK	12	1 m
+mouse	MM_CTX_ITEMLOWER_CLK	13	1 m
+mouse	MM_CTX_ITEMLOWER_CLK	14	1 m
+mouse	MM_CTX_ITEMLOWER_CLK	15	1 m
+mouse	MM_CTX_ITEMLOWER_DBLCLK	0	6 m
+mouse	MM_CTX_ITEMLOWER_DBLCLK	1	2 m
+mouse	MM_CTX_ITEMLOWER_DBLCLK	2	3 m
+mouse	MM_CTX_ITEMLOWER_DBLCLK	3	6 m
+mouse	MM_CTX_ITEMLOWER_DBLCLK	4	1 m
+mouse	MM_CTX_ITEMLOWER_DBLCLK	5	7 m
+mouse	MM_CTX_ITEMLOWER_DBLCLK	6	8 m
+mouse	MM_CTX_ITEMLOWER_DBLCLK	7	6 m
+mouse	MM_CTX_ITEMLOWER_DBLCLK	8	6 m
+mouse	MM_CTX_ITEMLOWER_DBLCLK	9	6 m
+mouse	MM_CTX_ITEMLOWER_DBLCLK	10	6 m
+mouse	MM_CTX_ITEMLOWER_DBLCLK	11	6 m
+mouse	MM_CTX_ITEMLOWER_DBLCLK	12	6 m
+mouse	MM_CTX_ITEMLOWER_DBLCLK	13	6 m
+mouse	MM_CTX_ITEMLOWER_DBLCLK	14	6 m
+mouse	MM_CTX_ITEMLOWER_DBLCLK	15	6 m
+mouse	MM_CTX_ITEMEDGE	0	9 m
+mouse	MM_CTX_ITEMEDGE	1	11 m
+mouse	MM_CTX_ITEMEDGE	2	5 m
+mouse	MM_CTX_ITEMEDGE	3	7 m
+mouse	MM_CTX_ITEMEDGE	4	10 m
+mouse	MM_CTX_ITEMEDGE	5	12 m
+mouse	MM_CTX_ITEMEDGE	6	6 m
+mouse	MM_CTX_ITEMEDGE	7	8 m
+mouse	MM_CTX_ITEMEDGE	8	9 m
+mouse	MM_CTX_ITEMEDGE	9	9 m
+mouse	MM_CTX_ITEMEDGE	10	9 m
+mouse	MM_CTX_ITEMEDGE	11	9 m
+mouse	MM_CTX_ITEMEDGE	12	9 m
+mouse	MM_CTX_ITEMEDGE	13	9 m
+mouse	MM_CTX_ITEMEDGE	14	9 m
+mouse	MM_CTX_ITEMEDGE	15	9 m
+mouse	MM_CTX_ITEMEDGE_DBLCLK	0	0
+mouse	MM_CTX_ITEMEDGE_DBLCLK	1	0
+mouse	MM_CTX_ITEMEDGE_DBLCLK	2	0
+mouse	MM_CTX_ITEMEDGE_DBLCLK	3	0
+mouse	MM_CTX_ITEMEDGE_DBLCLK	4	0
+mouse	MM_CTX_ITEMEDGE_DBLCLK	5	0
+mouse	MM_CTX_ITEMEDGE_DBLCLK	6	0
+mouse	MM_CTX_ITEMEDGE_DBLCLK	7	0
+mouse	MM_CTX_ITEMEDGE_DBLCLK	8	0
+mouse	MM_CTX_ITEMEDGE_DBLCLK	9	0
+mouse	MM_CTX_ITEMEDGE_DBLCLK	10	0
+mouse	MM_CTX_ITEMEDGE_DBLCLK	11	0
+mouse	MM_CTX_ITEMEDGE_DBLCLK	12	0
+mouse	MM_CTX_ITEMEDGE_DBLCLK	13	0
+mouse	MM_CTX_ITEMEDGE_DBLCLK	14	0
+mouse	MM_CTX_ITEMEDGE_DBLCLK	15	0
+mouse	MM_CTX_ITEMFADE	0	1 m
+mouse	MM_CTX_ITEMFADE	1	2 m
+mouse	MM_CTX_ITEMFADE	2	5 m
+mouse	MM_CTX_ITEMFADE	3	6 m
+mouse	MM_CTX_ITEMFADE	4	3 m
+mouse	MM_CTX_ITEMFADE	5	4 m
+mouse	MM_CTX_ITEMFADE	6	9 m
+mouse	MM_CTX_ITEMFADE	7	8 m
+mouse	MM_CTX_ITEMFADE	8	1 m
+mouse	MM_CTX_ITEMFADE	9	1 m
+mouse	MM_CTX_ITEMFADE	10	1 m
+mouse	MM_CTX_ITEMFADE	11	1 m
+mouse	MM_CTX_ITEMFADE	12	1 m
+mouse	MM_CTX_ITEMFADE	13	1 m
+mouse	MM_CTX_ITEMFADE	14	1 m
+mouse	MM_CTX_ITEMFADE	15	1 m
+mouse	MM_CTX_ITEMFADE_CLK	0	0
+mouse	MM_CTX_ITEMFADE_CLK	1	0
+mouse	MM_CTX_ITEMFADE_CLK	2	3 m
+mouse	MM_CTX_ITEMFADE_CLK	3	4 m
+mouse	MM_CTX_ITEMFADE_CLK	4	1 m
+mouse	MM_CTX_ITEMFADE_CLK	5	0
+mouse	MM_CTX_ITEMFADE_CLK	6	0
+mouse	MM_CTX_ITEMFADE_CLK	7	0
+mouse	MM_CTX_ITEMFADE_CLK	8	0
+mouse	MM_CTX_ITEMFADE_CLK	9	0
+mouse	MM_CTX_ITEMFADE_CLK	10	0
+mouse	MM_CTX_ITEMFADE_CLK	11	0
+mouse	MM_CTX_ITEMFADE_CLK	12	0
+mouse	MM_CTX_ITEMFADE_CLK	13	0
+mouse	MM_CTX_ITEMFADE_CLK	14	0
+mouse	MM_CTX_ITEMFADE_CLK	15	0
+mouse	MM_CTX_ITEMFADE_DBLCLK	0	2 m
+mouse	MM_CTX_ITEMFADE_DBLCLK	1	2 m
+mouse	MM_CTX_ITEMFADE_DBLCLK	2	2 m
+mouse	MM_CTX_ITEMFADE_DBLCLK	3	2 m
+mouse	MM_CTX_ITEMFADE_DBLCLK	4	2 m
+mouse	MM_CTX_ITEMFADE_DBLCLK	5	2 m
+mouse	MM_CTX_ITEMFADE_DBLCLK	6	2 m
+mouse	MM_CTX_ITEMFADE_DBLCLK	7	2 m
+mouse	MM_CTX_ITEMFADE_DBLCLK	8	2 m
+mouse	MM_CTX_ITEMFADE_DBLCLK	9	2 m
+mouse	MM_CTX_ITEMFADE_DBLCLK	10	2 m
+mouse	MM_CTX_ITEMFADE_DBLCLK	11	2 m
+mouse	MM_CTX_ITEMFADE_DBLCLK	12	2 m
+mouse	MM_CTX_ITEMFADE_DBLCLK	13	2 m
+mouse	MM_CTX_ITEMFADE_DBLCLK	14	2 m
+mouse	MM_CTX_ITEMFADE_DBLCLK	15	2 m
+mouse	MM_CTX_CROSSFADE	0	14 m
+mouse	MM_CTX_CROSSFADE	1	1 m
+mouse	MM_CTX_CROSSFADE	2	9 m
+mouse	MM_CTX_CROSSFADE	3	2 m
+mouse	MM_CTX_CROSSFADE	4	12 m
+mouse	MM_CTX_CROSSFADE	5	4 m
+mouse	MM_CTX_CROSSFADE	6	14 m
+mouse	MM_CTX_CROSSFADE	7	5 m
+mouse	MM_CTX_CROSSFADE	8	14 m
+mouse	MM_CTX_CROSSFADE	9	14 m
+mouse	MM_CTX_CROSSFADE	10	14 m
+mouse	MM_CTX_CROSSFADE	11	14 m
+mouse	MM_CTX_CROSSFADE	12	14 m
+mouse	MM_CTX_CROSSFADE	13	14 m
+mouse	MM_CTX_CROSSFADE	14	14 m
+mouse	MM_CTX_CROSSFADE	15	14 m
+mouse	MM_CTX_CROSSFADE_CLK	0	0
+mouse	MM_CTX_CROSSFADE_CLK	1	0
+mouse	MM_CTX_CROSSFADE_CLK	2	1 m
+mouse	MM_CTX_CROSSFADE_CLK	3	2 m
+mouse	MM_CTX_CROSSFADE_CLK	4	6 m
+mouse	MM_CTX_CROSSFADE_CLK	5	0
+mouse	MM_CTX_CROSSFADE_CLK	6	0
+mouse	MM_CTX_CROSSFADE_CLK	7	0
+mouse	MM_CTX_CROSSFADE_CLK	8	0
+mouse	MM_CTX_CROSSFADE_CLK	9	0
+mouse	MM_CTX_CROSSFADE_CLK	10	0
+mouse	MM_CTX_CROSSFADE_CLK	11	0
+mouse	MM_CTX_CROSSFADE_CLK	12	0
+mouse	MM_CTX_CROSSFADE_CLK	13	0
+mouse	MM_CTX_CROSSFADE_CLK	14	0
+mouse	MM_CTX_CROSSFADE_CLK	15	0
+mouse	MM_CTX_CROSSFADE_DBLCLK	0	1 m
+mouse	MM_CTX_CROSSFADE_DBLCLK	1	1 m
+mouse	MM_CTX_CROSSFADE_DBLCLK	2	1 m
+mouse	MM_CTX_CROSSFADE_DBLCLK	3	1 m
+mouse	MM_CTX_CROSSFADE_DBLCLK	4	2 m
+mouse	MM_CTX_CROSSFADE_DBLCLK	5	1 m
+mouse	MM_CTX_CROSSFADE_DBLCLK	6	1 m
+mouse	MM_CTX_CROSSFADE_DBLCLK	7	1 m
+mouse	MM_CTX_CROSSFADE_DBLCLK	8	1 m
+mouse	MM_CTX_CROSSFADE_DBLCLK	9	1 m
+mouse	MM_CTX_CROSSFADE_DBLCLK	10	1 m
+mouse	MM_CTX_CROSSFADE_DBLCLK	11	1 m
+mouse	MM_CTX_CROSSFADE_DBLCLK	12	1 m
+mouse	MM_CTX_CROSSFADE_DBLCLK	13	1 m
+mouse	MM_CTX_CROSSFADE_DBLCLK	14	1 m
+mouse	MM_CTX_CROSSFADE_DBLCLK	15	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER	0	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER	1	2 m
+mouse	MM_CTX_ITEMSTRETCHMARKER	2	3 m
+mouse	MM_CTX_ITEMSTRETCHMARKER	3	4 m
+mouse	MM_CTX_ITEMSTRETCHMARKER	4	5 m
+mouse	MM_CTX_ITEMSTRETCHMARKER	5	7 m
+mouse	MM_CTX_ITEMSTRETCHMARKER	6	6 m
+mouse	MM_CTX_ITEMSTRETCHMARKER	7	8 m
+mouse	MM_CTX_ITEMSTRETCHMARKER	8	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER	9	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER	10	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER	11	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER	12	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER	13	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER	14	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER	15	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER_DBLCLK	0	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER_DBLCLK	1	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER_DBLCLK	2	2 m
+mouse	MM_CTX_ITEMSTRETCHMARKER_DBLCLK	3	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER_DBLCLK	4	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER_DBLCLK	5	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER_DBLCLK	6	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER_DBLCLK	7	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER_DBLCLK	8	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER_DBLCLK	9	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER_DBLCLK	10	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER_DBLCLK	11	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER_DBLCLK	12	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER_DBLCLK	13	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER_DBLCLK	14	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKER_DBLCLK	15	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKERRATE	0	7 m
+mouse	MM_CTX_ITEMSTRETCHMARKERRATE	1	1 m
+mouse	MM_CTX_ITEMSTRETCHMARKERRATE	2	3 m
+mouse	MM_CTX_ITEMSTRETCHMARKERRATE	3	5 m
+mouse	MM_CTX_ITEMSTRETCHMARKERRATE	4	8 m
+mouse	MM_CTX_ITEMSTRETCHMARKERRATE	5	2 m
+mouse	MM_CTX_ITEMSTRETCHMARKERRATE	6	4 m
+mouse	MM_CTX_ITEMSTRETCHMARKERRATE	7	6 m
+mouse	MM_CTX_ITEMSTRETCHMARKERRATE	8	7 m
+mouse	MM_CTX_ITEMSTRETCHMARKERRATE	9	7 m
+mouse	MM_CTX_ITEMSTRETCHMARKERRATE	10	7 m
+mouse	MM_CTX_ITEMSTRETCHMARKERRATE	11	7 m
+mouse	MM_CTX_ITEMSTRETCHMARKERRATE	12	7 m
+mouse	MM_CTX_ITEMSTRETCHMARKERRATE	13	7 m
+mouse	MM_CTX_ITEMSTRETCHMARKERRATE	14	7 m
+mouse	MM_CTX_ITEMSTRETCHMARKERRATE	15	7 m
+mouse	MM_CTX_ENVSEG	0	1 m
+mouse	MM_CTX_ENVSEG	1	2 m
+mouse	MM_CTX_ENVSEG	2	4 m
+mouse	MM_CTX_ENVSEG	3	7 m
+mouse	MM_CTX_ENVSEG	4	6 m
+mouse	MM_CTX_ENVSEG	5	8 m
+mouse	MM_CTX_ENVSEG	6	5 m
+mouse	MM_CTX_ENVSEG	7	1 m
+mouse	MM_CTX_ENVSEG	8	1 m
+mouse	MM_CTX_ENVSEG	9	1 m
+mouse	MM_CTX_ENVSEG	10	1 m
+mouse	MM_CTX_ENVSEG	11	1 m
+mouse	MM_CTX_ENVSEG	12	1 m
+mouse	MM_CTX_ENVSEG	13	1 m
+mouse	MM_CTX_ENVSEG	14	1 m
+mouse	MM_CTX_ENVSEG	15	1 m
+mouse	MM_CTX_ENVSEG_DBLCLK	0	0
+mouse	MM_CTX_ENVSEG_DBLCLK	1	0
+mouse	MM_CTX_ENVSEG_DBLCLK	2	0
+mouse	MM_CTX_ENVSEG_DBLCLK	3	0
+mouse	MM_CTX_ENVSEG_DBLCLK	4	1 m
+mouse	MM_CTX_ENVSEG_DBLCLK	5	0
+mouse	MM_CTX_ENVSEG_DBLCLK	6	0
+mouse	MM_CTX_ENVSEG_DBLCLK	7	0
+mouse	MM_CTX_ENVSEG_DBLCLK	8	0
+mouse	MM_CTX_ENVSEG_DBLCLK	9	0
+mouse	MM_CTX_ENVSEG_DBLCLK	10	0
+mouse	MM_CTX_ENVSEG_DBLCLK	11	0
+mouse	MM_CTX_ENVSEG_DBLCLK	12	0
+mouse	MM_CTX_ENVSEG_DBLCLK	13	0
+mouse	MM_CTX_ENVSEG_DBLCLK	14	0
+mouse	MM_CTX_ENVSEG_DBLCLK	15	0
+mouse	MM_CTX_ENVPT	0	1 m
+mouse	MM_CTX_ENVPT	1	2 m
+mouse	MM_CTX_ENVPT	2	3 m
+mouse	MM_CTX_ENVPT	3	6 m
+mouse	MM_CTX_ENVPT	4	4 m
+mouse	MM_CTX_ENVPT	5	14 m
+mouse	MM_CTX_ENVPT	6	5 m
+mouse	MM_CTX_ENVPT	7	9 m
+mouse	MM_CTX_ENVPT	8	1 m
+mouse	MM_CTX_ENVPT	9	1 m
+mouse	MM_CTX_ENVPT	10	1 m
+mouse	MM_CTX_ENVPT	11	1 m
+mouse	MM_CTX_ENVPT	12	1 m
+mouse	MM_CTX_ENVPT	13	1 m
+mouse	MM_CTX_ENVPT	14	1 m
+mouse	MM_CTX_ENVPT	15	1 m
+mouse	MM_CTX_ENVPT_DBLCLK	0	1 m
+mouse	MM_CTX_ENVPT_DBLCLK	1	1 m
+mouse	MM_CTX_ENVPT_DBLCLK	2	2 m
+mouse	MM_CTX_ENVPT_DBLCLK	3	1 m
+mouse	MM_CTX_ENVPT_DBLCLK	4	1 m
+mouse	MM_CTX_ENVPT_DBLCLK	5	1 m
+mouse	MM_CTX_ENVPT_DBLCLK	6	1 m
+mouse	MM_CTX_ENVPT_DBLCLK	7	1 m
+mouse	MM_CTX_ENVPT_DBLCLK	8	1 m
+mouse	MM_CTX_ENVPT_DBLCLK	9	1 m
+mouse	MM_CTX_ENVPT_DBLCLK	10	1 m
+mouse	MM_CTX_ENVPT_DBLCLK	11	1 m
+mouse	MM_CTX_ENVPT_DBLCLK	12	1 m
+mouse	MM_CTX_ENVPT_DBLCLK	13	1 m
+mouse	MM_CTX_ENVPT_DBLCLK	14	1 m
+mouse	MM_CTX_ENVPT_DBLCLK	15	1 m
+mouse	MM_CTX_ENVLANE	0	0
+mouse	MM_CTX_ENVLANE	1	1 m
+mouse	MM_CTX_ENVLANE	2	3 m
+mouse	MM_CTX_ENVLANE	3	0
+mouse	MM_CTX_ENVLANE	4	5 m
+mouse	MM_CTX_ENVLANE	5	6 m
+mouse	MM_CTX_ENVLANE	6	0
+mouse	MM_CTX_ENVLANE	7	0
+mouse	MM_CTX_ENVLANE	8	0
+mouse	MM_CTX_ENVLANE	9	0
+mouse	MM_CTX_ENVLANE	10	0
+mouse	MM_CTX_ENVLANE	11	0
+mouse	MM_CTX_ENVLANE	12	0
+mouse	MM_CTX_ENVLANE	13	0
+mouse	MM_CTX_ENVLANE	14	0
+mouse	MM_CTX_ENVLANE	15	0
+mouse	MM_CTX_ENVLANE_DBLCLK	0	0
+mouse	MM_CTX_ENVLANE_DBLCLK	1	0
+mouse	MM_CTX_ENVLANE_DBLCLK	2	0
+mouse	MM_CTX_ENVLANE_DBLCLK	3	0
+mouse	MM_CTX_ENVLANE_DBLCLK	4	0
+mouse	MM_CTX_ENVLANE_DBLCLK	5	0
+mouse	MM_CTX_ENVLANE_DBLCLK	6	0
+mouse	MM_CTX_ENVLANE_DBLCLK	7	0
+mouse	MM_CTX_ENVLANE_DBLCLK	8	0
+mouse	MM_CTX_ENVLANE_DBLCLK	9	0
+mouse	MM_CTX_ENVLANE_DBLCLK	10	0
+mouse	MM_CTX_ENVLANE_DBLCLK	11	0
+mouse	MM_CTX_ENVLANE_DBLCLK	12	0
+mouse	MM_CTX_ENVLANE_DBLCLK	13	0
+mouse	MM_CTX_ENVLANE_DBLCLK	14	0
+mouse	MM_CTX_ENVLANE_DBLCLK	15	0
+mouse	MM_CTX_ENVCP_DBLCLK	0	1 m
+mouse	MM_CTX_ENVCP_DBLCLK	1	1 m
+mouse	MM_CTX_ENVCP_DBLCLK	2	1 m
+mouse	MM_CTX_ENVCP_DBLCLK	3	1 m
+mouse	MM_CTX_ENVCP_DBLCLK	4	1 m
+mouse	MM_CTX_ENVCP_DBLCLK	5	1 m
+mouse	MM_CTX_ENVCP_DBLCLK	6	1 m
+mouse	MM_CTX_ENVCP_DBLCLK	7	1 m
+mouse	MM_CTX_ENVCP_DBLCLK	8	1 m
+mouse	MM_CTX_ENVCP_DBLCLK	9	1 m
+mouse	MM_CTX_ENVCP_DBLCLK	10	1 m
+mouse	MM_CTX_ENVCP_DBLCLK	11	1 m
+mouse	MM_CTX_ENVCP_DBLCLK	12	1 m
+mouse	MM_CTX_ENVCP_DBLCLK	13	1 m
+mouse	MM_CTX_ENVCP_DBLCLK	14	1 m
+mouse	MM_CTX_ENVCP_DBLCLK	15	1 m
+mouse	MM_CTX_RULER	0	1 m
+mouse	MM_CTX_RULER	1	3 m
+mouse	MM_CTX_RULER	2	2 m
+mouse	MM_CTX_RULER	3	4 m
+mouse	MM_CTX_RULER	4	5 m
+mouse	MM_CTX_RULER	5	7 m
+mouse	MM_CTX_RULER	6	6 m
+mouse	MM_CTX_RULER	7	8 m
+mouse	MM_CTX_RULER	8	1 m
+mouse	MM_CTX_RULER	9	1 m
+mouse	MM_CTX_RULER	10	1 m
+mouse	MM_CTX_RULER	11	1 m
+mouse	MM_CTX_RULER	12	1 m
+mouse	MM_CTX_RULER	13	1 m
+mouse	MM_CTX_RULER	14	1 m
+mouse	MM_CTX_RULER	15	1 m
+mouse	MM_CTX_RULER_CLK	0	1 m
+mouse	MM_CTX_RULER_CLK	1	4 m
+mouse	MM_CTX_RULER_CLK	2	2 m
+mouse	MM_CTX_RULER_CLK	3	5 m
+mouse	MM_CTX_RULER_CLK	4	6 m
+mouse	MM_CTX_RULER_CLK	5	1 m
+mouse	MM_CTX_RULER_CLK	6	3 m
+mouse	MM_CTX_RULER_CLK	7	1 m
+mouse	MM_CTX_RULER_CLK	8	1 m
+mouse	MM_CTX_RULER_CLK	9	1 m
+mouse	MM_CTX_RULER_CLK	10	1 m
+mouse	MM_CTX_RULER_CLK	11	1 m
+mouse	MM_CTX_RULER_CLK	12	1 m
+mouse	MM_CTX_RULER_CLK	13	1 m
+mouse	MM_CTX_RULER_CLK	14	1 m
+mouse	MM_CTX_RULER_CLK	15	1 m
+mouse	MM_CTX_RULER_DBLCLK	0	1 m
+mouse	MM_CTX_RULER_DBLCLK	1	1 m
+mouse	MM_CTX_RULER_DBLCLK	2	2 m
+mouse	MM_CTX_RULER_DBLCLK	3	1 m
+mouse	MM_CTX_RULER_DBLCLK	4	3 m
+mouse	MM_CTX_RULER_DBLCLK	5	1 m
+mouse	MM_CTX_RULER_DBLCLK	6	1 m
+mouse	MM_CTX_RULER_DBLCLK	7	1 m
+mouse	MM_CTX_RULER_DBLCLK	8	1 m
+mouse	MM_CTX_RULER_DBLCLK	9	1 m
+mouse	MM_CTX_RULER_DBLCLK	10	1 m
+mouse	MM_CTX_RULER_DBLCLK	11	1 m
+mouse	MM_CTX_RULER_DBLCLK	12	1 m
+mouse	MM_CTX_RULER_DBLCLK	13	1 m
+mouse	MM_CTX_RULER_DBLCLK	14	1 m
+mouse	MM_CTX_RULER_DBLCLK	15	1 m
+mouse	MM_CTX_MARKERLANES	0	1 m
+mouse	MM_CTX_MARKERLANES	1	13 m
+mouse	MM_CTX_MARKERLANES	2	2 m
+mouse	MM_CTX_MARKERLANES	3	1 m
+mouse	MM_CTX_MARKERLANES	4	11 m
+mouse	MM_CTX_MARKERLANES	5	1 m
+mouse	MM_CTX_MARKERLANES	6	1 m
+mouse	MM_CTX_MARKERLANES	7	1 m
+mouse	MM_CTX_MARKERLANES	8	1 m
+mouse	MM_CTX_MARKERLANES	9	1 m
+mouse	MM_CTX_MARKERLANES	10	1 m
+mouse	MM_CTX_MARKERLANES	11	1 m
+mouse	MM_CTX_MARKERLANES	12	1 m
+mouse	MM_CTX_MARKERLANES	13	1 m
+mouse	MM_CTX_MARKERLANES	14	1 m
+mouse	MM_CTX_MARKERLANES	15	1 m
+mouse	MM_CTX_MARKER_REGIONEDGE	0	1 m
+mouse	MM_CTX_MARKER_REGIONEDGE	1	2 m
+mouse	MM_CTX_MARKER_REGIONEDGE	2	1 m
+mouse	MM_CTX_MARKER_REGIONEDGE	3	1 m
+mouse	MM_CTX_MARKER_REGIONEDGE	4	1 m
+mouse	MM_CTX_MARKER_REGIONEDGE	5	1 m
+mouse	MM_CTX_MARKER_REGIONEDGE	6	1 m
+mouse	MM_CTX_MARKER_REGIONEDGE	7	1 m
+mouse	MM_CTX_MARKER_REGIONEDGE	8	1 m
+mouse	MM_CTX_MARKER_REGIONEDGE	9	1 m
+mouse	MM_CTX_MARKER_REGIONEDGE	10	1 m
+mouse	MM_CTX_MARKER_REGIONEDGE	11	1 m
+mouse	MM_CTX_MARKER_REGIONEDGE	12	1 m
+mouse	MM_CTX_MARKER_REGIONEDGE	13	1 m
+mouse	MM_CTX_MARKER_REGIONEDGE	14	1 m
+mouse	MM_CTX_MARKER_REGIONEDGE	15	1 m
+mouse	MM_CTX_REGION	0	1 m
+mouse	MM_CTX_REGION	1	2 m
+mouse	MM_CTX_REGION	2	3 m
+mouse	MM_CTX_REGION	3	4 m
+mouse	MM_CTX_REGION	4	5 m
+mouse	MM_CTX_REGION	5	6 m
+mouse	MM_CTX_REGION	6	7 m
+mouse	MM_CTX_REGION	7	8 m
+mouse	MM_CTX_REGION	8	1 m
+mouse	MM_CTX_REGION	9	1 m
+mouse	MM_CTX_REGION	10	1 m
+mouse	MM_CTX_REGION	11	1 m
+mouse	MM_CTX_REGION	12	1 m
+mouse	MM_CTX_REGION	13	1 m
+mouse	MM_CTX_REGION	14	1 m
+mouse	MM_CTX_REGION	15	1 m
+mouse	MM_CTX_TEMPOMARKER	0	1 m
+mouse	MM_CTX_TEMPOMARKER	1	2 m
+mouse	MM_CTX_TEMPOMARKER	2	3 m
+mouse	MM_CTX_TEMPOMARKER	3	1 m
+mouse	MM_CTX_TEMPOMARKER	4	1 m
+mouse	MM_CTX_TEMPOMARKER	5	1 m
+mouse	MM_CTX_TEMPOMARKER	6	4 m
+mouse	MM_CTX_TEMPOMARKER	7	1 m
+mouse	MM_CTX_TEMPOMARKER	8	1 m
+mouse	MM_CTX_TEMPOMARKER	9	1 m
+mouse	MM_CTX_TEMPOMARKER	10	1 m
+mouse	MM_CTX_TEMPOMARKER	11	1 m
+mouse	MM_CTX_TEMPOMARKER	12	1 m
+mouse	MM_CTX_TEMPOMARKER	13	1 m
+mouse	MM_CTX_TEMPOMARKER	14	1 m
+mouse	MM_CTX_TEMPOMARKER	15	1 m
+mouse	MM_CTX_MIDI_NOTE	0	1 m
+mouse	MM_CTX_MIDI_NOTE	1	2 m
+mouse	MM_CTX_MIDI_NOTE	2	7 m
+mouse	MM_CTX_MIDI_NOTE	3	5 m
+mouse	MM_CTX_MIDI_NOTE	4	9 m
+mouse	MM_CTX_MIDI_NOTE	5	1 m
+mouse	MM_CTX_MIDI_NOTE	6	1 m
+mouse	MM_CTX_MIDI_NOTE	7	32 m
+mouse	MM_CTX_MIDI_NOTE	8	1 m
+mouse	MM_CTX_MIDI_NOTE	9	1 m
+mouse	MM_CTX_MIDI_NOTE	10	1 m
+mouse	MM_CTX_MIDI_NOTE	11	1 m
+mouse	MM_CTX_MIDI_NOTE	12	1 m
+mouse	MM_CTX_MIDI_NOTE	13	1 m
+mouse	MM_CTX_MIDI_NOTE	14	1 m
+mouse	MM_CTX_MIDI_NOTE	15	1 m
+mouse	MM_CTX_MIDI_NOTE_CLK	0	1 m
+mouse	MM_CTX_MIDI_NOTE_CLK	1	5 m
+mouse	MM_CTX_MIDI_NOTE_CLK	2	4 m
+mouse	MM_CTX_MIDI_NOTE_CLK	3	3 m
+mouse	MM_CTX_MIDI_NOTE_CLK	4	2 m
+mouse	MM_CTX_MIDI_NOTE_CLK	5	16 m
+mouse	MM_CTX_MIDI_NOTE_CLK	6	12 m
+mouse	MM_CTX_MIDI_NOTE_CLK	7	1 m
+mouse	MM_CTX_MIDI_NOTE_CLK	8	1 m
+mouse	MM_CTX_MIDI_NOTE_CLK	9	1 m
+mouse	MM_CTX_MIDI_NOTE_CLK	10	1 m
+mouse	MM_CTX_MIDI_NOTE_CLK	11	1 m
+mouse	MM_CTX_MIDI_NOTE_CLK	12	1 m
+mouse	MM_CTX_MIDI_NOTE_CLK	13	1 m
+mouse	MM_CTX_MIDI_NOTE_CLK	14	1 m
+mouse	MM_CTX_MIDI_NOTE_CLK	15	1 m
+mouse	MM_CTX_MIDI_NOTE_DBLCLK	0	1 m
+mouse	MM_CTX_MIDI_NOTE_DBLCLK	1	2 m
+mouse	MM_CTX_MIDI_NOTE_DBLCLK	2	1 m
+mouse	MM_CTX_MIDI_NOTE_DBLCLK	3	1 m
+mouse	MM_CTX_MIDI_NOTE_DBLCLK	4	1 m
+mouse	MM_CTX_MIDI_NOTE_DBLCLK	5	1 m
+mouse	MM_CTX_MIDI_NOTE_DBLCLK	6	1 m
+mouse	MM_CTX_MIDI_NOTE_DBLCLK	7	1 m
+mouse	MM_CTX_MIDI_NOTE_DBLCLK	8	1 m
+mouse	MM_CTX_MIDI_NOTE_DBLCLK	9	1 m
+mouse	MM_CTX_MIDI_NOTE_DBLCLK	10	1 m
+mouse	MM_CTX_MIDI_NOTE_DBLCLK	11	1 m
+mouse	MM_CTX_MIDI_NOTE_DBLCLK	12	1 m
+mouse	MM_CTX_MIDI_NOTE_DBLCLK	13	1 m
+mouse	MM_CTX_MIDI_NOTE_DBLCLK	14	1 m
+mouse	MM_CTX_MIDI_NOTE_DBLCLK	15	1 m
+mouse	MM_CTX_MIDI_NOTEEDGE	0	1 m
+mouse	MM_CTX_MIDI_NOTEEDGE	1	2 m
+mouse	MM_CTX_MIDI_NOTEEDGE	2	5 m
+mouse	MM_CTX_MIDI_NOTEEDGE	3	6 m
+mouse	MM_CTX_MIDI_NOTEEDGE	4	3 m
+mouse	MM_CTX_MIDI_NOTEEDGE	5	4 m
+mouse	MM_CTX_MIDI_NOTEEDGE	6	1 m
+mouse	MM_CTX_MIDI_NOTEEDGE	7	1 m
+mouse	MM_CTX_MIDI_NOTEEDGE	8	1 m
+mouse	MM_CTX_MIDI_NOTEEDGE	9	1 m
+mouse	MM_CTX_MIDI_NOTEEDGE	10	1 m
+mouse	MM_CTX_MIDI_NOTEEDGE	11	1 m
+mouse	MM_CTX_MIDI_NOTEEDGE	12	1 m
+mouse	MM_CTX_MIDI_NOTEEDGE	13	1 m
+mouse	MM_CTX_MIDI_NOTEEDGE	14	1 m
+mouse	MM_CTX_MIDI_NOTEEDGE	15	1 m
+mouse	MM_CTX_MIDI_PIANOROLL	0	1 m
+mouse	MM_CTX_MIDI_PIANOROLL	1	2 m
+mouse	MM_CTX_MIDI_PIANOROLL	2	27 m
+mouse	MM_CTX_MIDI_PIANOROLL	3	1 m
+mouse	MM_CTX_MIDI_PIANOROLL	4	3 m
+mouse	MM_CTX_MIDI_PIANOROLL	5	21 m
+mouse	MM_CTX_MIDI_PIANOROLL	6	23 m
+mouse	MM_CTX_MIDI_PIANOROLL	7	5 m
+mouse	MM_CTX_MIDI_PIANOROLL	8	1 m
+mouse	MM_CTX_MIDI_PIANOROLL	9	1 m
+mouse	MM_CTX_MIDI_PIANOROLL	10	1 m
+mouse	MM_CTX_MIDI_PIANOROLL	11	1 m
+mouse	MM_CTX_MIDI_PIANOROLL	12	1 m
+mouse	MM_CTX_MIDI_PIANOROLL	13	1 m
+mouse	MM_CTX_MIDI_PIANOROLL	14	1 m
+mouse	MM_CTX_MIDI_PIANOROLL	15	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_CLK	0	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_CLK	1	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_CLK	2	2 m
+mouse	MM_CTX_MIDI_PIANOROLL_CLK	3	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_CLK	4	3 m
+mouse	MM_CTX_MIDI_PIANOROLL_CLK	5	5 m
+mouse	MM_CTX_MIDI_PIANOROLL_CLK	6	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_CLK	7	4 m
+mouse	MM_CTX_MIDI_PIANOROLL_CLK	8	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_CLK	9	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_CLK	10	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_CLK	11	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_CLK	12	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_CLK	13	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_CLK	14	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_CLK	15	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_DBLCLK	0	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_DBLCLK	1	2 m
+mouse	MM_CTX_MIDI_PIANOROLL_DBLCLK	2	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_DBLCLK	3	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_DBLCLK	4	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_DBLCLK	5	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_DBLCLK	6	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_DBLCLK	7	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_DBLCLK	8	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_DBLCLK	9	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_DBLCLK	10	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_DBLCLK	11	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_DBLCLK	12	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_DBLCLK	13	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_DBLCLK	14	1 m
+mouse	MM_CTX_MIDI_PIANOROLL_DBLCLK	15	1 m
+mouse	MM_CTX_MIDI_CCEVT	0	1 m
+mouse	MM_CTX_MIDI_CCEVT	1	2 m
+mouse	MM_CTX_MIDI_CCEVT	2	18 m
+mouse	MM_CTX_MIDI_CCEVT	3	4 m
+mouse	MM_CTX_MIDI_CCEVT	4	3 m
+mouse	MM_CTX_MIDI_CCEVT	5	1 m
+mouse	MM_CTX_MIDI_CCEVT	6	1 m
+mouse	MM_CTX_MIDI_CCEVT	7	1 m
+mouse	MM_CTX_MIDI_CCEVT	8	1 m
+mouse	MM_CTX_MIDI_CCEVT	9	1 m
+mouse	MM_CTX_MIDI_CCEVT	10	1 m
+mouse	MM_CTX_MIDI_CCEVT	11	1 m
+mouse	MM_CTX_MIDI_CCEVT	12	1 m
+mouse	MM_CTX_MIDI_CCEVT	13	1 m
+mouse	MM_CTX_MIDI_CCEVT	14	1 m
+mouse	MM_CTX_MIDI_CCEVT	15	1 m
+mouse	MM_CTX_MIDI_CCEVT_DBLCLK	0	1 m
+mouse	MM_CTX_MIDI_CCEVT_DBLCLK	1	2 m
+mouse	MM_CTX_MIDI_CCEVT_DBLCLK	2	1 m
+mouse	MM_CTX_MIDI_CCEVT_DBLCLK	3	1 m
+mouse	MM_CTX_MIDI_CCEVT_DBLCLK	4	1 m
+mouse	MM_CTX_MIDI_CCEVT_DBLCLK	5	1 m
+mouse	MM_CTX_MIDI_CCEVT_DBLCLK	6	1 m
+mouse	MM_CTX_MIDI_CCEVT_DBLCLK	7	1 m
+mouse	MM_CTX_MIDI_CCEVT_DBLCLK	8	1 m
+mouse	MM_CTX_MIDI_CCEVT_DBLCLK	9	1 m
+mouse	MM_CTX_MIDI_CCEVT_DBLCLK	10	1 m
+mouse	MM_CTX_MIDI_CCEVT_DBLCLK	11	1 m
+mouse	MM_CTX_MIDI_CCEVT_DBLCLK	12	1 m
+mouse	MM_CTX_MIDI_CCEVT_DBLCLK	13	1 m
+mouse	MM_CTX_MIDI_CCEVT_DBLCLK	14	1 m
+mouse	MM_CTX_MIDI_CCEVT_DBLCLK	15	1 m
+mouse	MM_CTX_MIDI_CCLANE	0	2 m
+mouse	MM_CTX_MIDI_CCLANE	1	17 m
+mouse	MM_CTX_MIDI_CCLANE	2	1 m
+mouse	MM_CTX_MIDI_CCLANE	3	4 m
+mouse	MM_CTX_MIDI_CCLANE	4	3 m
+mouse	MM_CTX_MIDI_CCLANE	5	2 m
+mouse	MM_CTX_MIDI_CCLANE	6	2 m
+mouse	MM_CTX_MIDI_CCLANE	7	2 m
+mouse	MM_CTX_MIDI_CCLANE	8	2 m
+mouse	MM_CTX_MIDI_CCLANE	9	2 m
+mouse	MM_CTX_MIDI_CCLANE	10	2 m
+mouse	MM_CTX_MIDI_CCLANE	11	2 m
+mouse	MM_CTX_MIDI_CCLANE	12	2 m
+mouse	MM_CTX_MIDI_CCLANE	13	2 m
+mouse	MM_CTX_MIDI_CCLANE	14	2 m
+mouse	MM_CTX_MIDI_CCLANE	15	2 m
+mouse	MM_CTX_MIDI_CCLANE_DBLCLK	0	1 m
+mouse	MM_CTX_MIDI_CCLANE_DBLCLK	1	2 m
+mouse	MM_CTX_MIDI_CCLANE_DBLCLK	2	1 m
+mouse	MM_CTX_MIDI_CCLANE_DBLCLK	3	1 m
+mouse	MM_CTX_MIDI_CCLANE_DBLCLK	4	1 m
+mouse	MM_CTX_MIDI_CCLANE_DBLCLK	5	1 m
+mouse	MM_CTX_MIDI_CCLANE_DBLCLK	6	1 m
+mouse	MM_CTX_MIDI_CCLANE_DBLCLK	7	1 m
+mouse	MM_CTX_MIDI_CCLANE_DBLCLK	8	1 m
+mouse	MM_CTX_MIDI_CCLANE_DBLCLK	9	1 m
+mouse	MM_CTX_MIDI_CCLANE_DBLCLK	10	1 m
+mouse	MM_CTX_MIDI_CCLANE_DBLCLK	11	1 m
+mouse	MM_CTX_MIDI_CCLANE_DBLCLK	12	1 m
+mouse	MM_CTX_MIDI_CCLANE_DBLCLK	13	1 m
+mouse	MM_CTX_MIDI_CCLANE_DBLCLK	14	1 m
+mouse	MM_CTX_MIDI_CCLANE_DBLCLK	15	1 m
+mouse	MM_CTX_MIDI_CCSEG	0	1 m
+mouse	MM_CTX_MIDI_CCSEG	1	2 m
+mouse	MM_CTX_MIDI_CCSEG	2	4 m
+mouse	MM_CTX_MIDI_CCSEG	3	6 m
+mouse	MM_CTX_MIDI_CCSEG	4	7 m
+mouse	MM_CTX_MIDI_CCSEG	5	1 m
+mouse	MM_CTX_MIDI_CCSEG	6	1 m
+mouse	MM_CTX_MIDI_CCSEG	7	1 m
+mouse	MM_CTX_MIDI_CCSEG	8	1 m
+mouse	MM_CTX_MIDI_CCSEG	9	1 m
+mouse	MM_CTX_MIDI_CCSEG	10	1 m
+mouse	MM_CTX_MIDI_CCSEG	11	1 m
+mouse	MM_CTX_MIDI_CCSEG	12	1 m
+mouse	MM_CTX_MIDI_CCSEG	13	1 m
+mouse	MM_CTX_MIDI_CCSEG	14	1 m
+mouse	MM_CTX_MIDI_CCSEG	15	1 m
+mouse	MM_CTX_MIDI_CCSEG_DBLCLK	0	0
+mouse	MM_CTX_MIDI_CCSEG_DBLCLK	1	0
+mouse	MM_CTX_MIDI_CCSEG_DBLCLK	2	0
+mouse	MM_CTX_MIDI_CCSEG_DBLCLK	3	0
+mouse	MM_CTX_MIDI_CCSEG_DBLCLK	4	1 m
+mouse	MM_CTX_MIDI_CCSEG_DBLCLK	5	0
+mouse	MM_CTX_MIDI_CCSEG_DBLCLK	6	0
+mouse	MM_CTX_MIDI_CCSEG_DBLCLK	7	0
+mouse	MM_CTX_MIDI_CCSEG_DBLCLK	8	0
+mouse	MM_CTX_MIDI_CCSEG_DBLCLK	9	0
+mouse	MM_CTX_MIDI_CCSEG_DBLCLK	10	0
+mouse	MM_CTX_MIDI_CCSEG_DBLCLK	11	0
+mouse	MM_CTX_MIDI_CCSEG_DBLCLK	12	0
+mouse	MM_CTX_MIDI_CCSEG_DBLCLK	13	0
+mouse	MM_CTX_MIDI_CCSEG_DBLCLK	14	0
+mouse	MM_CTX_MIDI_CCSEG_DBLCLK	15	0
+mouse	MM_CTX_MIDI_RULER	0	1 m
+mouse	MM_CTX_MIDI_RULER	1	3 m
+mouse	MM_CTX_MIDI_RULER	2	2 m
+mouse	MM_CTX_MIDI_RULER	3	4 m
+mouse	MM_CTX_MIDI_RULER	4	5 m
+mouse	MM_CTX_MIDI_RULER	5	7 m
+mouse	MM_CTX_MIDI_RULER	6	6 m
+mouse	MM_CTX_MIDI_RULER	7	8 m
+mouse	MM_CTX_MIDI_RULER	8	1 m
+mouse	MM_CTX_MIDI_RULER	9	1 m
+mouse	MM_CTX_MIDI_RULER	10	1 m
+mouse	MM_CTX_MIDI_RULER	11	1 m
+mouse	MM_CTX_MIDI_RULER	12	1 m
+mouse	MM_CTX_MIDI_RULER	13	1 m
+mouse	MM_CTX_MIDI_RULER	14	1 m
+mouse	MM_CTX_MIDI_RULER	15	1 m
+mouse	MM_CTX_MIDI_RULER_CLK	0	1 m
+mouse	MM_CTX_MIDI_RULER_CLK	1	3 m
+mouse	MM_CTX_MIDI_RULER_CLK	2	2 m
+mouse	MM_CTX_MIDI_RULER_CLK	3	1 m
+mouse	MM_CTX_MIDI_RULER_CLK	4	4 m
+mouse	MM_CTX_MIDI_RULER_CLK	5	1 m
+mouse	MM_CTX_MIDI_RULER_CLK	6	1 m
+mouse	MM_CTX_MIDI_RULER_CLK	7	1 m
+mouse	MM_CTX_MIDI_RULER_CLK	8	1 m
+mouse	MM_CTX_MIDI_RULER_CLK	9	1 m
+mouse	MM_CTX_MIDI_RULER_CLK	10	1 m
+mouse	MM_CTX_MIDI_RULER_CLK	11	1 m
+mouse	MM_CTX_MIDI_RULER_CLK	12	1 m
+mouse	MM_CTX_MIDI_RULER_CLK	13	1 m
+mouse	MM_CTX_MIDI_RULER_CLK	14	1 m
+mouse	MM_CTX_MIDI_RULER_CLK	15	1 m
+mouse	MM_CTX_MIDI_RULER_DBLCLK	0	1 m
+mouse	MM_CTX_MIDI_RULER_DBLCLK	1	1 m
+mouse	MM_CTX_MIDI_RULER_DBLCLK	2	1 m
+mouse	MM_CTX_MIDI_RULER_DBLCLK	3	1 m
+mouse	MM_CTX_MIDI_RULER_DBLCLK	4	1 m
+mouse	MM_CTX_MIDI_RULER_DBLCLK	5	1 m
+mouse	MM_CTX_MIDI_RULER_DBLCLK	6	1 m
+mouse	MM_CTX_MIDI_RULER_DBLCLK	7	1 m
+mouse	MM_CTX_MIDI_RULER_DBLCLK	8	1 m
+mouse	MM_CTX_MIDI_RULER_DBLCLK	9	1 m
+mouse	MM_CTX_MIDI_RULER_DBLCLK	10	1 m
+mouse	MM_CTX_MIDI_RULER_DBLCLK	11	1 m
+mouse	MM_CTX_MIDI_RULER_DBLCLK	12	1 m
+mouse	MM_CTX_MIDI_RULER_DBLCLK	13	1 m
+mouse	MM_CTX_MIDI_RULER_DBLCLK	14	1 m
+mouse	MM_CTX_MIDI_RULER_DBLCLK	15	1 m
+mouse	MM_CTX_MIDI_MARKERLANES	0	1 m
+mouse	MM_CTX_MIDI_MARKERLANES	1	1 m
+mouse	MM_CTX_MIDI_MARKERLANES	2	2 m
+mouse	MM_CTX_MIDI_MARKERLANES	3	1 m
+mouse	MM_CTX_MIDI_MARKERLANES	4	1 m
+mouse	MM_CTX_MIDI_MARKERLANES	5	1 m
+mouse	MM_CTX_MIDI_MARKERLANES	6	1 m
+mouse	MM_CTX_MIDI_MARKERLANES	7	1 m
+mouse	MM_CTX_MIDI_MARKERLANES	8	1 m
+mouse	MM_CTX_MIDI_MARKERLANES	9	1 m
+mouse	MM_CTX_MIDI_MARKERLANES	10	1 m
+mouse	MM_CTX_MIDI_MARKERLANES	11	1 m
+mouse	MM_CTX_MIDI_MARKERLANES	12	1 m
+mouse	MM_CTX_MIDI_MARKERLANES	13	1 m
+mouse	MM_CTX_MIDI_MARKERLANES	14	1 m
+mouse	MM_CTX_MIDI_MARKERLANES	15	1 m
+mouse	MM_CTX_MIDI_ENDPTR	0	1 m
+mouse	MM_CTX_MIDI_ENDPTR	1	2 m
+mouse	MM_CTX_MIDI_ENDPTR	2	1 m
+mouse	MM_CTX_MIDI_ENDPTR	3	1 m
+mouse	MM_CTX_MIDI_ENDPTR	4	3 m
+mouse	MM_CTX_MIDI_ENDPTR	5	4 m
+mouse	MM_CTX_MIDI_ENDPTR	6	1 m
+mouse	MM_CTX_MIDI_ENDPTR	7	1 m
+mouse	MM_CTX_MIDI_ENDPTR	8	1 m
+mouse	MM_CTX_MIDI_ENDPTR	9	1 m
+mouse	MM_CTX_MIDI_ENDPTR	10	1 m
+mouse	MM_CTX_MIDI_ENDPTR	11	1 m
+mouse	MM_CTX_MIDI_ENDPTR	12	1 m
+mouse	MM_CTX_MIDI_ENDPTR	13	1 m
+mouse	MM_CTX_MIDI_ENDPTR	14	1 m
+mouse	MM_CTX_MIDI_ENDPTR	15	1 m

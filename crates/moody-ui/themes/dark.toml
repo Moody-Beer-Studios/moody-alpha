@@ -1,0 +1,101 @@
+# Moody's dark theme. A theme is this one file: colours as "#rrggbb", or "#rrggbbaa"
+# with transparency. Your own themes go in the themes folder next to settings.toml, as
+# <name>.toml, and are chosen with the theme setting. They only have to list what they
+# change; the rest comes from `base` ("dark" or "light"; "dark" when left out).
+name = "dark"
+
+# Surfaces: the canvas behind the lanes, the bars and header panels, and the lanes.
+bg = "#13141a"
+panel = "#242933"
+# What opens over the panels: the header's fx and io lists.
+raise = "#1b1c24"
+lane = "#151920"
+line = "#10141b"
+# A selected line of a list.
+selected = "#2d303e"
+
+# Text: normal, secondary, and what is switched off or only a hint.
+text = "#f4f6fb"
+dim = "#c5cfdd"
+faint = "#a6b3c5"
+
+# Amber marks the playhead, the selection and what is active. Red is for recording.
+accent = "#f4b63f"
+muted = "#e06c5a"
+solo = "#e3bd55"
+armed = "#ff7985"
+
+# The zone of an item that lights up under the pointer.
+lit = "#f4b63f96"
+# Bar and grid lines in the lanes, and what dims the window behind the palette.
+bar_line = "#8795ae30"
+beat_line = "#8795ae15"
+scrim = "#0000006e"
+
+# How much of the text colour is mixed into waveforms, from 0 to 1. Bright track colours
+# on a pale lane need some.
+# Crossfades: the overlap of two items on one lane, tinted, with the fade curves drawn in it.
+crossfade = "#8fd3ff"
+
+# Level meters on track headers: the bar, the part of it from -6 dB up, the mark for a
+# sample at 0 dBFS, and the empty scale behind the bar.
+meter = "#67dfa7"
+meter_hot = "#f2c14e"
+clip = "#e5484d"
+meter_back = "#29303b"
+
+# The mixer: a strip's surface, the groove a fader or pan runs in, and the fader's cap.
+strip = "#1f2129"
+groove = "#0c0d11"
+cap = "#c9ccd8"
+
+# A frozen track: its snowflake and its marks, and the stripes over its items.
+frozen = "#8fc8ff"
+frozen_hatch = "#66beff20"
+
+# Buttons: what one stands on at rest, under the pointer, and while it is pressed. One
+# that is on is filled with its own colour (mute, solo, armed) or tinted with the accent.
+button = "#3c4554"
+button_hover = "#485265"
+button_press = "#546073"
+# The line around a lettered button (M S R) at rest, and what a group of a header's
+# buttons rests on (the fx with its dot, the io, the automation with its mode).
+button_edge = "#546073"
+button_faint = "#ffffff0d"
+# M, S and R while on: the letter's colour, and what each is filled with. `armed` above
+# stays the ink of what is armed (an input, a notice).
+on_ink = "#19141b"
+mute_fill = "#ff986a"
+solo_fill = "#ffda69"
+arm_fill = "#ff6677"
+
+# A track's header when it is selected, and a folder's; what a selected track's lane is
+# washed with.
+header_selected = "#303e50"
+header_folder = "#303744"
+lane_selected = "#527caa19"
+
+# A header's level block: its ground, and the line around it.
+level_back = "#10151c"
+level_edge = "#808da24d"
+# A rail's peak-hold line; the fader's bar at rest and while pointed at or held, and its halo.
+level_peak = "#c3e6dc"
+level_handle = "#ffffff"
+level_handle_lit = "#ffcb6b"
+level_halo = "#10151cb3"
+
+# The editor's piano: its white and black keys, the name of a C on a white key, and of a
+# root of the key in force.
+piano_white = "#cdcdcd"
+piano_black = "#262626"
+piano_ink = "#464646"
+piano_root = "#141414"
+
+# A Modular's control cables and ports, and its MIDI ones.
+control = "#3fb6c9"
+midi = "#b07ad8"
+
+wave_ink = 0.12
+
+# Colours of new tracks, in the order they are handed out.
+tracks = ["#f0876a", "#6aa9f2", "#eec16a", "#b49bf6", "#56c7b6", "#e889b6"]

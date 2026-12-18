@@ -1,0 +1,41 @@
+name: Something is wrong
+description: Moody crashed, did the wrong thing, or sounds wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. A crash can also be sent from inside Moody: it offers to at the next start.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what Moody did instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      description: The steps, if you know them. A small project that shows it helps a lot.
+  - type: input
+    id: version
+    attributes:
+      label: Moody version
+      description: In About Moody, or on the first line of the log.
+      placeholder: 0.1.0-alpha.1
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: macOS, Windows or Linux, with its version, and the audio device you use.
+      placeholder: macOS 15.2, MacBook Air M2, Line 6 Helix
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Help → Show Moody's logs opens the folder. Drop moody.log here, or paste the end of it.

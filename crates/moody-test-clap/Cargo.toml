@@ -1,0 +1,19 @@
+[package]
+name = "moody-test-clap"
+description = "A small CLAP plug-in that Moody's plug-in host is tested against"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+clap-sys.workspace = true
+
+# The test editors' views. All three are in the build already, through winit.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2.workspace = true
+objc2-app-kit = { workspace = true, features = ["objc2-core-foundation", "NSBox", "NSColor", "NSResponder", "NSView"] }
+objc2-foundation = { workspace = true, features = ["NSGeometry"] }

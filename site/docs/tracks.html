@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracks, folders and fx · Moody docs</title>
+<link rel="icon" href="../img/moon.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="docs">
+<nav>
+<a class="wordmark" href="../"><img class="moon" src="../img/moon.svg" alt=""><svg class="word" viewBox="-13 -85 746 264" aria-label="moody"><path d="M0 100V31A31 31 0 0 1 62 31V100M62 31A31 31 0 0 1 124 31V100M176 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M322 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M468 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M568 -72V100M628 0V54A46 46 0 0 0 720 54M720 0V126A40 40 0 0 1 680 166H646" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<ol>
+<li><a href="start.html">Install and first start</a></li>
+<li><a href="recording.html">Recording, takes and comping</a></li>
+<li><a href="editing.html">Editing items</a></li>
+<li><a href="midi.html">MIDI, the Editor and drums</a></li>
+<li><a href="tracks.html" aria-current="page">Tracks, folders and fx</a></li>
+<li><a href="automation.html">Automation</a></li>
+<li><a href="mixing.html">Mixing and rendering</a></li>
+<li><a href="keys.html">Keys and the pointer</a></li>
+<li><a href="reaper.html">Coming from REAPER</a></li>
+<li><a href="settings.html">Settings, logs and reports</a></li>
+</ol>
+<a class="home" href="./">All the docs</a>
+</nav>
+<main>
+<h1>Tracks, folders and fx</h1>
+<p class="lead">There is one kind of track. It can hold audio, MIDI and other tracks. A track with tracks inside it is their bus.</p>
+
+<h2>The track header</h2>
+<figure><img src="../img/headers.png" alt="Four track headers: the Drums folder, then Kick, Snare and Overheads inside it, each with M S R, a pan knob, a level and a second line of buttons" width="494" height="578"><figcaption>A drum folder and three of its tracks.</figcaption></figure>
+<p>The first line has the name, <kbd>M</kbd> (mute), <kbd>S</kbd> (solo) and <kbd>R</kbd> (arm), the pan knob, and the level: drag it for the volume, double-click for 0 dB. The second line has the fx chain, its on-off dot, the inputs and outputs, automation, and on a folder the switch that edits its tracks as one. The header gets narrower or wider if you drag its right edge, and a track taller or lower if you drag its bottom edge; what does not fit wraps or is left for the right-click menu.</p>
+<p>Right-click a header for everything else you can do to that track.</p>
+
+<h2>Adding and arranging tracks</h2>
+<ul>
+<li><kbd>⌘T</kbd> adds a track; double-clicking under the last track does too.</li>
+<li>Drag a header up or down to reorder. Let go on the middle of another header to put the track inside it: that track is now a folder.</li>
+<li>Click a folder's triangle to fold it. A folded folder still shows where its tracks play, and you can select and edit what is in it from its own row.</li>
+<li><kbd>⇧⌘D</kbd> duplicates a track's set-up without its items. <em>Save track preset…</em> keeps a set-up (its fx and their settings, input, sends, colour) to start other tracks from, in this song or another.</li>
+<li><kbd>⌃H</kbd> hides the selected tracks; they keep playing. <kbd>⌃0</kbd> shows them all. A <em>visibility set</em> (<kbd>⌥⌘V</kbd> to save one) is a named choice of tracks to show, recalled with <kbd>⌃1</kbd> to <kbd>⌃9</kbd>: the drums alone, the vocals, the live rig.</li>
+</ul>
+
+<h2>Routing</h2>
+<p>A track's children are summed into it, and its fx and level apply to the sum: that is the whole bus idea. For a reverb everyone shares, make a track, put the reverb on it, and send to it from the others: the arrows in a header open its inputs and outputs, where <em>Add a send</em> picks the track and the level. A track can also play to other outputs of your interface than the master's, for a click in the drummer's headphones.</p>
+
+<h2>Effects</h2>
+<p>The fx button in a header opens that track's chain. Each line has its on-off dot; click a name to open its window; <em>replace</em> swaps an effect for another in the same place. <em>Add fx</em> opens the palette on every effect Moody has and every plug-in it found; type a few letters.</p>
+<figure><img src="../img/fx-list.png" alt="The Vocal track's fx list, open under its header: EQ, Compressor and Limiter, each built-in, and Add fx" width="518" height="380"><figcaption>The vocal's chain.</figcaption></figure>
+<p>Moody's own effects: EQ, compressor, limiter, gate, saturation, overdrive, distortion and fuzz; reverbs (room, shimmer, plate, spring, gated, reverse, convolution, cloud); delays (plain, tape echo, pitch, reverse, multi-tap, granular, stutter); chorus, flanger, phaser, vibrato and tremolo; for guitar an amp that loads <code>.nam</code> captures, a cabinet that loads impulse responses, wah, octaver and a pedal board, where effects and plug-ins are wired as a graph; and a tuner, an analyser and a loudness meter.</p>
+
+<h2>Plug-ins</h2>
+<p>Moody hosts CLAP and VST3 plug-ins. They are found in the background at the start, so the window never waits for a scan. Each plug-in runs in a helper process of its own: if one crashes, Moody and your song carry on. A plug-in that is not installed on this computer keeps its settings in the song and lets the sound through until it is back. <kbd>V</kbd> shows and hides the windows of the selected tracks' effects.</p>
+
+<h2>Freezing</h2>
+<p>Right-click a header and choose <em>Freeze track</em> to render it through its effects in the background and unload its plug-ins, which frees the computer for the rest. The level, pan and sends still work. A snowflake before the name says the track is frozen; click it to unfreeze. A folder freezes with everything inside it.</p>
+<p class="next"><a href="midi.html">← MIDI, the Editor and drums</a><a href="automation.html">Automation →</a></p>
+</main>
+</div>
+</body>
+</html>

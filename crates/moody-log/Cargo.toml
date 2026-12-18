@@ -1,0 +1,16 @@
+[package]
+name = "moody-log"
+description = "Moody's log file: what happened in a run, kept for when something goes wrong"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+log = { workspace = true, features = ["std"] }
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -1,0 +1,81 @@
+[package]
+name = "moody-plugins"
+description = "Moody's plug-in host: scans CLAP and VST3 bundles out of process and hosts them as effects"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "moody-scan"
+path = "src/bin/moody-scan.rs"
+
+[[bin]]
+name = "moody-host"
+path = "src/bin/moody-host.rs"
+
+[dependencies]
+moody-core.workspace = true
+moody-dsp.workspace = true
+moody-engine.workspace = true
+moody-model.workspace = true
+clap-sys.workspace = true
+libloading.workspace = true
+log.workspace = true
+rtrb.workspace = true
+vst3.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+# Editor windows, and the run loop of a helper that hosts a plug-in. All three are in the build
+# already, through winit; libc (in the build too) is for the helper's shared memory.
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2.workspace = true
+objc2-app-kit = { workspace = true, features = [
+    "objc2-core-foundation",
+    "NSApplication",
+    "NSAttributedString",
+    "NSBezierPath",
+    "NSBitmapImageRep",
+    "NSButton",
+    "NSColor",
+    "NSColorSpace",
+    "NSControl",
+    "NSEvent",
+    "NSFont",
+    "NSGraphics",
+    "NSGraphicsContext",
+    "NSImageRep",
+    "NSMenu",
+    "NSMenuItem",
+    "NSPanel",
+    "NSResponder",
+    "NSRunningApplication",
+    "NSStringDrawing",
+    "NSTrackingArea",
+    "NSView",
+    "NSWindow",
+] }
+objc2-foundation = { workspace = true, features = [
+    "NSArray",
+    "NSAttributedString",
+    "NSData",
+    "NSDate",
+    "NSDictionary",
+    "NSGeometry",
+    "NSNotification",
+    "NSRunLoop",
+    "NSString",
+] }
+
+# AppKit runs on the main thread only, which libtest does not run tests on.
+[[test]]
+name = "editor"
+harness = false
+
+[dev-dependencies]
+assert_no_alloc.workspace = true
+tempfile.workspace = true

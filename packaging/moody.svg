@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Written by tools/icon.py: change the drawing there, not here. -->
+  <defs>
+    <linearGradient id="ground" x1="0" y1="100.0" x2="0" y2="924.0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#262a3a"/><stop offset="1" stop-color="#121319"/>
+    </linearGradient>
+    <linearGradient id="lit" x1="0" y1="222.0" x2="0" y2="812.0" gradientUnits="userSpaceOnUse">
+      <stop offset="0.15" stop-color="#f7c25a"/><stop offset="1" stop-color="#f0876a"/>
+    </linearGradient>
+    <linearGradient id="piece" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7c25a"/><stop offset="1" stop-color="#f0876a"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="100.0" x2="0" y2="220.0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+    <mask id="unlit"><rect width="1024" height="1024" fill="#fff"/><circle cx="650.8235294117646" cy="434.5735294117647" r="268.9705882352941" fill="#000"/></mask>
+    <clipPath id="shade"><circle cx="650.8235294117646" cy="434.5735294117647" r="268.9705882352941"/></clipPath>
+    <symbol id="bars" viewBox="0 0 1024 1024">
+    <rect x="225.0" y="394.1" width="37.5" height="245.8" rx="18.8"/>
+    <rect x="278.7" y="314.5" width="37.5" height="404.9" rx="18.8"/>
+    <rect x="332.3" y="269.7" width="37.5" height="494.5" rx="18.8"/>
+    <rect x="386.0" y="242.2" width="37.5" height="549.6" rx="18.8"/>
+    <rect x="439.6" y="226.9" width="37.5" height="580.2" rx="18.8"/>
+    <rect x="493.2" y="222.0" width="37.5" height="590.0" rx="18.8"/>
+    <rect x="546.9" y="226.9" width="37.5" height="580.2" rx="18.8"/>
+    <rect x="600.5" y="242.2" width="37.5" height="549.6" rx="18.8"/>
+    <rect x="654.1" y="269.7" width="37.5" height="494.5" rx="18.8"/>
+    <rect x="707.8" y="314.5" width="37.5" height="404.9" rx="18.8"/>
+    <rect x="761.4" y="394.1" width="37.5" height="245.8" rx="18.8"/>
+    </symbol>
+  </defs>
+  <rect x="100.0" y="100.0" width="824.0" height="824.0" rx="185.0" fill="url(#ground)" filter="url(#shadow)"/>
+  <rect x="102.0" y="102.0" width="820.0" height="820.0" rx="183.0" fill="none"
+        stroke="url(#rim)" stroke-width="4"/>
+  <rect x="225.0" y="394.1" width="37.5" height="245.8" rx="18.8" fill="url(#lit)"/>
+  <rect x="278.7" y="314.5" width="37.5" height="404.9" rx="18.8" fill="url(#lit)"/>
+  <rect x="332.3" y="269.7" width="37.5" height="494.5" rx="18.8" fill="url(#lit)"/>
+  <rect x="386.0" y="242.2" width="37.5" height="75.8" rx="18.8" fill="url(#lit)"/>
+  <rect x="386.0" y="334.1" width="37.5" height="201.0" rx="18.8" fill="#343849"/>
+  <rect x="386.0" y="551.2" width="37.5" height="240.6" rx="18.8" fill="url(#lit)"/>
+  <rect x="439.6" y="226.9" width="37.5" height="387.5" rx="18.8" fill="#343849"/>
+  <rect x="439.6" y="630.5" width="37.5" height="176.6" rx="18.8" fill="url(#lit)"/>
+  <rect x="493.2" y="222.0" width="37.5" height="434.9" rx="18.8" fill="#343849"/>
+  <rect x="493.2" y="673.0" width="37.5" height="139.0" rx="18.8" fill="url(#lit)"/>
+  <rect x="546.9" y="226.9" width="37.5" height="454.7" rx="18.8" fill="#343849"/>
+  <rect x="546.9" y="697.7" width="37.5" height="109.3" rx="18.8" fill="url(#lit)"/>
+  <rect x="600.5" y="242.2" width="37.5" height="451.4" rx="18.8" fill="#343849"/>
+  <rect x="600.5" y="709.7" width="37.5" height="82.1" rx="18.8" fill="url(#lit)"/>
+  <rect x="654.1" y="269.7" width="37.5" height="424.8" rx="18.8" fill="#343849"/>
+  <rect x="654.1" y="710.7" width="37.5" height="53.6" rx="18.8" fill="url(#lit)"/>
+  <rect x="707.8" y="314.5" width="37.5" height="404.9" rx="18.8" fill="#343849"/>
+  <rect x="761.4" y="394.1" width="37.5" height="245.8" rx="18.8" fill="#343849"/>
+</svg>

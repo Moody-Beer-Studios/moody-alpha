@@ -1,0 +1,201 @@
+{
+  "format": 6,
+  "record_rate": null,
+  "sources": [
+    {
+      "id": "01a1d766-0d84-7299-b09d-1ae8a377bb0e",
+      "path": "audio/take.wav",
+      "hash": "abc",
+      "rate": 48000,
+      "channels": 2,
+      "frames": 480000
+    }
+  ],
+  "tempo": {
+    "points": [
+      {
+        "beat": 0.0,
+        "bpm": 120.0,
+        "ramp": false
+      },
+      {
+        "beat": 8.0,
+        "bpm": 90.0,
+        "ramp": false
+      }
+    ],
+    "signatures": [
+      {
+        "bar": 0,
+        "beats_per_bar": 4,
+        "beat_unit": 4
+      },
+      {
+        "bar": 3,
+        "beats_per_bar": 3,
+        "beat_unit": 4
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "01a1d766-0d84-7299-b09d-1af60b37ca14",
+      "name": "Verse",
+      "start": 0.0,
+      "len": 4.0
+    },
+    {
+      "id": "01a1d766-0d84-7299-b09d-1af7c3f7ca7e",
+      "name": "Drop",
+      "start": 2.0,
+      "len": 0.0
+    }
+  ],
+  "tracks": [
+    {
+      "id": "01a1d766-0d84-7299-b09d-1ae9bcba9b4c",
+      "name": "Drums",
+      "gain_db": 0.0,
+      "pan": 0.0,
+      "mute": false,
+      "solo": false,
+      "armed": false,
+      "fx": [
+        {
+          "id": "01a1d766-0d84-7299-b09d-1aeba3724548",
+          "kind": {
+            "builtin": {
+              "name": "eq"
+            }
+          }
+        }
+      ],
+      "lanes": [
+        {
+          "id": "01a1d766-0d84-7299-b09d-1aea1ace833a",
+          "name": "Take 1",
+          "items": []
+        }
+      ],
+      "children": [
+        {
+          "id": "01a1d766-0d84-7299-b09d-1aec2d3d8db4",
+          "name": "Kick",
+          "gain_db": -3.0,
+          "pan": 0.2,
+          "mute": false,
+          "solo": false,
+          "armed": false,
+          "phase": true,
+          "sends": [
+            {
+              "id": "01a1d766-0d84-7299-b09d-1af2a6aadf89",
+              "to": "01a1d766-0d84-7299-b09d-1aefa3b0e7dd",
+              "gain_db": -6.0
+            }
+          ],
+          "lanes": [
+            {
+              "id": "01a1d766-0d84-7299-b09d-1aed4bd3e4e8",
+              "name": "Take 1",
+              "items": [
+                {
+                  "id": "01a1d766-0d84-7299-b09d-1aeeab23f0f9",
+                  "start": 0.5,
+                  "len": 3.0,
+                  "content": {
+                    "audio": {
+                      "source": "01a1d766-0d84-7299-b09d-1ae8a377bb0e",
+                      "offset": 1.0
+                    }
+                  },
+                  "gain_db": -2.0,
+                  "fade_in": {
+                    "len": 0.1,
+                    "shape": "linear"
+                  },
+                  "fade_out": {
+                    "len": 0.0,
+                    "shape": "equal_power"
+                  },
+                  "mute": false,
+                  "name": "Hit",
+                  "timebase": "musical"
+                }
+              ]
+            }
+          ],
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "01a1d766-0d84-7299-b09d-1aefa3b0e7dd",
+      "name": "Verb",
+      "gain_db": 0.0,
+      "pan": 0.0,
+      "mute": false,
+      "solo": false,
+      "armed": false,
+      "fx": [
+        {
+          "id": "01a1d766-0d84-7299-b09d-1af12760f815",
+          "kind": {
+            "builtin": {
+              "name": "reverb"
+            }
+          }
+        }
+      ],
+      "lanes": [
+        {
+          "id": "01a1d766-0d84-7299-b09d-1af00d409a1f",
+          "name": "Take 1",
+          "items": []
+        }
+      ],
+      "children": []
+    },
+    {
+      "id": "01a1d766-0d84-7299-b09d-1af31e911435",
+      "name": "Click",
+      "gain_db": 0.0,
+      "pan": 0.0,
+      "mute": false,
+      "solo": false,
+      "armed": false,
+      "lanes": [
+        {
+          "id": "01a1d766-0d84-7299-b09d-1af410f09d4e",
+          "name": "Take 1",
+          "items": [
+            {
+              "id": "01a1d766-0d84-7299-b09d-1af56716646b",
+              "start": 0.0,
+              "len": 8.0,
+              "content": {
+                "click": {
+                  "subdivision": 1,
+                  "accents": [],
+                  "sound": "beep"
+                }
+              },
+              "gain_db": 0.0,
+              "fade_in": {
+                "len": 0.0,
+                "shape": "equal_power"
+              },
+              "fade_out": {
+                "len": 0.0,
+                "shape": "equal_power"
+              },
+              "mute": false,
+              "timebase": "musical"
+            }
+          ]
+        }
+      ],
+      "children": []
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+ReaComp	Threshold	-4.4
+ReaComp	Ratio	5.95
+ReaComp	Attack	20.0
+ReaComp	Release	250
+ReaComp	Hipass	200
+ReaComp	Knee	6.0
+ReaComp	Auto Make Up Gain	1
+ReaGate	Threshold	-14.0
+ReaGate	Attack	5
+ReaGate	Release	150
+ReaGate	Hold	100
+ReaGate	Lowpass	10000
+ReaGate	Hipass	200
+ReaGate	Noise level	-28.0
+ReaGate	Hysteresis	-3.1
+ReaLimit	Threshold	-6.00
+ReaLimit	Ceiling	-1.20
+ReaLimit	Release	18.0
+ReaEQ	Gain-Low Shelf	4.1
+ReaEQ	Freq-Band 2	619.3
+ReaEQ	Gain-Band 2	-3.1
+ReaEQ	BW-Band 2	1.20
+ReaDelay	Wet	-4.4
+ReaDelay	Dry	-1.9
+ReaDelay	1: Length (musical)	3.00
+ReaDelay	1: Feedback	-4.4
+ReaDelay	1: Lowpass	8000
+ReaDelay	1: Hipass	200
+ReaVerbate	Wet	-1.9
+ReaVerbate	Dry	-0.9
+ReaVerbate	Room size	71
+ReaVerbate	Dampening	30
+ReaVerbate	Width	0.60
+ReaVerbate	Delay	50
+ReaVerbate	Lowpass	10000
+ReaVerbate	Hipass	200

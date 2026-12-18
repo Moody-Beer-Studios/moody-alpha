@@ -1,0 +1,40 @@
+[package]
+name = "moody-engine"
+description = "Moody's audio engine: compiles a project into a plan and plays or renders it"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+moody-analysis.workspace = true
+moody-dsp.workspace = true
+moody-model.workspace = true
+assert_no_alloc.workspace = true
+cpal.workspace = true
+hound.workspace = true
+memmap2.workspace = true
+midir.workspace = true
+rtrb.workspace = true
+serde.workspace = true
+# The key a frozen file is checked against.
+serde_json.workspace = true
+toml.workspace = true
+flacenc.workspace = true
+rusty_mp3.workspace = true
+
+# A render runs at a lower priority than the audio and the window.
+[target.'cfg(target_os = "macos")'.dependencies]
+libc.workspace = true
+# The sound of MPEG-4 files (AAC), through the system's decoder (`decode/apple.rs`). In the
+# build already, through cpal; Zlib, Apache-2.0 or MIT.
+objc2-audio-toolbox = { workspace = true, features = ["AudioFile", "ExtendedAudioFile", "objc2-core-foundation", "objc2-core-audio-types"] }
+objc2-core-audio-types = { workspace = true, features = ["CoreAudioBaseTypes"] }
+objc2-core-foundation = { workspace = true, features = ["CFURL"] }
+
+[dev-dependencies]
+moody-core.workspace = true
+serde_json.workspace = true
+claxon.workspace = true
+tempfile.workspace = true
+image.workspace = true

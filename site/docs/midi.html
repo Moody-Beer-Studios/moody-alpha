@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIDI, the Editor and drums · Moody docs</title>
+<link rel="icon" href="../img/moon.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="docs">
+<nav>
+<a class="wordmark" href="../"><img class="moon" src="../img/moon.svg" alt=""><svg class="word" viewBox="-13 -85 746 264" aria-label="moody"><path d="M0 100V31A31 31 0 0 1 62 31V100M62 31A31 31 0 0 1 124 31V100M176 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M322 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M468 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M568 -72V100M628 0V54A46 46 0 0 0 720 54M720 0V126A40 40 0 0 1 680 166H646" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<ol>
+<li><a href="start.html">Install and first start</a></li>
+<li><a href="recording.html">Recording, takes and comping</a></li>
+<li><a href="editing.html">Editing items</a></li>
+<li><a href="midi.html" aria-current="page">MIDI, the Editor and drums</a></li>
+<li><a href="tracks.html">Tracks, folders and fx</a></li>
+<li><a href="automation.html">Automation</a></li>
+<li><a href="mixing.html">Mixing and rendering</a></li>
+<li><a href="keys.html">Keys and the pointer</a></li>
+<li><a href="reaper.html">Coming from REAPER</a></li>
+<li><a href="settings.html">Settings, logs and reports</a></li>
+</ol>
+<a class="home" href="./">All the docs</a>
+</nav>
+<main>
+<h1>MIDI, the Editor and drums</h1>
+<p class="lead">A MIDI track is a track like any other, with an instrument on it. Notes are edited in the Editor, under the tracks.</p>
+
+<h2>An instrument track</h2>
+<p><em>Add instrument track…</em> (Track menu, or the palette) offers Moody's own instruments and the plug-in instruments it found. Moody comes with:</p>
+<ul>
+<li><strong>Piano:</strong> a modelled grand, its keys lit as they ring, with pedals and presets.</li>
+<li><strong>Drum machine:</strong> pads of synthesized kits (Moody, Boom, Punch, Tick) or your own samples dropped on them, with choke groups.</li>
+<li><strong>Sampler:</strong> one sound played across the keys, with start, end, loop, an envelope, a filter and glide.</li>
+<li><strong>Modular:</strong> a patchable synth of oscillators, filters, envelopes, LFOs and a sequencer, cabled on a board.</li>
+</ul>
+<p>The track records from a MIDI input like an audio track does from an audio one: select it, press <kbd>R</kbd>, play.</p>
+
+<h2>Making and opening items</h2>
+<p><kbd>⌥</kbd>-click on an empty part of a MIDI track to make an empty item a bar long, or <kbd>⌥</kbd>-drag to make it as long as you drag. Double-click a MIDI item to open it in the Editor (<kbd>⌘2</kbd> shows and hides the Editor).</p>
+<figure class="wide"><img src="../img/editor.png" alt="The Editor open on a MIDI item: a piano roll of chords, the velocity lane under it, and buttons for Piano roll, Drum grid, Trackpad, Key, channels, grid and Quantize" width="2160" height="817"><figcaption>The Editor on a keys part: the piano roll, with velocities under it.</figcaption></figure>
+<p>Across the top of the Editor you choose how it shows the notes (Piano roll, Drum grid or Trackpad), the key, the MIDI channel, the grid, and Quantize with its strength.</p>
+
+<h2>Notes</h2>
+<ul>
+<li><kbd>⌥</kbd>-click or <kbd>⌥</kbd>-drag in an empty place draws a note; <kbd>⌥</kbd>-click on a note deletes it.</li>
+<li>Drag a note to move it, its ends to make it longer or shorter. <kbd>⌥</kbd>-drag copies.</li>
+<li><kbd>↑</kbd> <kbd>↓</kbd> move the selected notes a semitone, with <kbd>⇧</kbd> an octave. <kbd>←</kbd> <kbd>→</kbd> nudge them by the grid.</li>
+<li><kbd>⌥↑</kbd> <kbd>⌥↓</kbd> raise and lower the velocity, with <kbd>⇧</kbd> by 10. The velocity lane under the notes takes drags too.</li>
+<li><kbd>Q</kbd> quantizes to the Editor's grid.</li>
+<li><kbd>⇧</kbd>-drag on the start or end of a selected note strums the selection, like a hand across strings.</li>
+<li><kbd>I</kbd> inserts a note at the playhead; <em>Step</em> turns on step input from a keyboard.</li>
+</ul>
+<p>The Editor follows you to the next or previous MIDI item on the track with <kbd>⌥N</kbd> and <kbd>⌥⇧N</kbd>. Notes of neighbouring items show faintly and can be edited in place.</p>
+
+<h2>Drums</h2>
+<p>On a drum track the <em>Drum grid</em> shows a row per drum instead of a keyboard, named by the track's drum map (a Drum machine's pads are its map). <kbd>⌥</kbd>-click draws a hit, <kbd>⌥</kbd>-click on one takes it away.</p>
+<p><strong>Drums that follow</strong> (Editor › Drums that follow) writes a drum part that follows another track: point it at the bass or the rhythm guitar and it makes hits from where that track plays, section by section. You can loosen it, leave drums out, move the fills, swing it, ask for another take, and keep it as plain notes once you like it.</p>
+
+<h2>Playing on the trackpad</h2>
+<p>On a Mac the trackpad can be an instrument. In the Editor's <em>Trackpad</em> view, fingers on the trackpad play drum pads, or on a melodic track notes in the song's key; how hard a finger lands sets the velocity. It is new, and I'd like to hear how it works on other trackpads than mine.</p>
+
+<h2>Controllers and MIDI files</h2>
+<p>Lanes under the notes show velocity, any CC, pitch bend or pressure (Editor › Lanes). Controller events are drawn and erased the same way as notes, with <kbd>⌥</kbd>. MIDI files come in by a drop or File › Import…, which asks whether to keep the file's tempo; File › Export MIDI writes them out.</p>
+<p class="next"><a href="editing.html">← Editing items</a><a href="tracks.html">Tracks, folders and fx →</a></p>
+</main>
+</div>
+</body>
+</html>

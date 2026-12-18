@@ -1,0 +1,16 @@
+[package]
+name = "moody-reaper"
+description = "Reaper's project files (.rpp): read and written without loss, for import and export"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+moody-model.workspace = true
+
+[dev-dependencies]
+# The built-ins' parameters, to check that what the import sets is theirs.
+moody-dsp.workspace = true
+# Reads the fixtures' media, as the engine does. In the build already.
+hound.workspace = true

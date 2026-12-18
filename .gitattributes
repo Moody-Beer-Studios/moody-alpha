@@ -1,0 +1,14 @@
+# One line ending everywhere: a Windows checkout otherwise turns files that tests read
+# byte for byte (pre-m4.json) into CRLF.
+* text=auto eol=lf
+# Reaper project fixtures are read byte for byte, and one is written on Windows, with CRLF.
+*.rpp -text
+# What stays out of the public repository: tools/publish.sh copies a release with `git
+# archive`, which leaves these out. Notes, the design workflow and the spikes are private.
+CLAUDE.md export-ignore
+THOUGHTS.md export-ignore
+docs/OBSERVATIONS.md export-ignore
+docs/CODE-QUALITY-REVIEW-*.md export-ignore
+docs/design/ export-ignore
+spikes/ export-ignore
+tools/design-pull.sh export-ignore

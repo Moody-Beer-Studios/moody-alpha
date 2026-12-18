@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Moody
+Comment=Record, arrange and mix music
+Exec=moody %F
+Icon=moody
+Terminal=false
+Categories=AudioVideo;Audio;Recorder;Sequencer;
+Keywords=DAW;audio;recording;MIDI;mixing;

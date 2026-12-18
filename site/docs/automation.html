@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automation · Moody docs</title>
+<link rel="icon" href="../img/moon.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="docs">
+<nav>
+<a class="wordmark" href="../"><img class="moon" src="../img/moon.svg" alt=""><svg class="word" viewBox="-13 -85 746 264" aria-label="moody"><path d="M0 100V31A31 31 0 0 1 62 31V100M62 31A31 31 0 0 1 124 31V100M176 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M322 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M468 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M568 -72V100M628 0V54A46 46 0 0 0 720 54M720 0V126A40 40 0 0 1 680 166H646" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<ol>
+<li><a href="start.html">Install and first start</a></li>
+<li><a href="recording.html">Recording, takes and comping</a></li>
+<li><a href="editing.html">Editing items</a></li>
+<li><a href="midi.html">MIDI, the Editor and drums</a></li>
+<li><a href="tracks.html">Tracks, folders and fx</a></li>
+<li><a href="automation.html" aria-current="page">Automation</a></li>
+<li><a href="mixing.html">Mixing and rendering</a></li>
+<li><a href="keys.html">Keys and the pointer</a></li>
+<li><a href="reaper.html">Coming from REAPER</a></li>
+<li><a href="settings.html">Settings, logs and reports</a></li>
+</ol>
+<a class="home" href="./">All the docs</a>
+</nav>
+<main>
+<h1>Automation</h1>
+<p class="lead">Any value that moves over the song, the volume of a vocal, a pan, an effect's setting, is a row of points under its track.</p>
+<figure class="wide"><img src="../img/automation.png" alt="A vocal track with its Gain automation row under it: a line of points that rises into the chorus and dips after" width="2160" height="181"><figcaption>The vocal's level, automated.</figcaption></figure>
+
+<h2>Showing it</h2>
+<p><kbd>A</kbd> shows and hides the automation of the selected tracks. The automation button in a header does the same for one track; under its rows, <em>+ Add automation</em> picks what to automate: the track's level or pan, a send, or any value of its effects. Each row has its own header with its on-off dot, the value at the playhead, and a cross to hide it.</p>
+
+<h2>Drawing and editing</h2>
+<ul>
+<li><kbd>⌥</kbd>-click on the row adds a point; <kbd>⌥</kbd>-click on a point deletes it.</li>
+<li>Drag a point to move it. Drag the line between two points to lift or lower that stretch.</li>
+<li>Drag a rubber band to select several points. Selected points move, copy and delete together, and handles let you tilt or scale them as a group.</li>
+<li>Type a value: with points selected, the value in the row's header takes a number.</li>
+<li>With a time range drawn, <kbd>⇧⌥</kbd>-drag inside it on an automation row moves what is in the range.</li>
+</ul>
+<p>Moving items along a track takes their automation with them (Settings › Timeline › <em>Automation follows items</em>).</p>
+
+<h2>Recording moves</h2>
+<p>A track's automation mode is in its header, beside the automation button: a click steps it through off, read, touch and latch. <em>Read</em> plays the points back. <em>Touch</em> and <em>latch</em> write what you do to the track's values while it plays. The <kbd>W</kbd> on a row switches the track between reading and writing.</p>
+<p class="next"><a href="tracks.html">← Tracks, folders and fx</a><a href="mixing.html">Mixing and rendering →</a></p>
+</main>
+</div>
+</body>
+</html>

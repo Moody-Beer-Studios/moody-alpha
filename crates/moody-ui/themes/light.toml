@@ -1,0 +1,83 @@
+# Moody's light theme: the same tokens as the dark one (see dark.toml for what each is),
+# with quiet cool-grey chrome, an amber accent dark enough to read on white, and red only
+# for recording.
+name = "light"
+
+bg = "#e9e8e4"
+panel = "#f7f8fa"
+raise = "#ffffff"
+lane = "#e2e5e9"
+line = "#bfc6cf"
+selected = "#e3e1da"
+
+text = "#171c24"
+dim = "#394658"
+faint = "#526073"
+
+accent = "#b86e00"
+muted = "#c0402c"
+solo = "#98690a"
+armed = "#b32638"
+
+lit = "#b86e0096"
+bar_line = "#8795ae30"
+beat_line = "#8795ae15"
+scrim = "#00000050"
+
+# Crossfades: the overlap of two items on one lane, tinted, with the fade curves drawn in it.
+crossfade = "#0a74b8"
+
+# Level meters on track headers: the bar, the part of it from -6 dB up, the mark for a
+# sample at 0 dBFS, and the empty scale behind the bar.
+meter = "#107553"
+meter_hot = "#d99a1c"
+clip = "#d93a40"
+meter_back = "#a6b4c3"
+
+# The mixer: a strip's surface, the groove a fader or pan runs in, and the fader's cap.
+strip = "#fbfaf8"
+groove = "#d9d7d0"
+cap = "#4b4f5d"
+
+# A frozen track: its snowflake and its marks, and the stripes over its items.
+frozen = "#2f78c4"
+frozen_hatch = "#66beff20"
+
+# Buttons: what one stands on at rest, under the pointer, and while it is pressed. One
+# that is on is filled with its own colour (mute, solo, armed) or tinted with the accent.
+button = "#dce1e8"
+button_hover = "#cfd6df"
+button_press = "#bec7d3"
+button_edge = "#bec7d3"
+button_faint = "#0000000c"
+on_ink = "#19141b"
+mute_fill = "#ff986a"
+solo_fill = "#ffda69"
+arm_fill = "#ff6677"
+
+header_selected = "#e2ecf8"
+header_folder = "#e3e7ed"
+lane_selected = "#b5d4fb42"
+
+level_back = "#c1ccd7"
+level_edge = "#808da24d"
+# A rail's peak-hold line; the fader's bar at rest and while pointed at or held, and its halo.
+level_peak = "#293642"
+level_handle = "#ffffff"
+level_handle_lit = "#ffcb6b"
+level_halo = "#10151cb3"
+
+# The editor's piano: its white and black keys, the name of a C on a white key, and of a
+# root of the key in force.
+piano_white = "#fafafa"
+piano_black = "#3c3c3c"
+piano_ink = "#464646"
+piano_root = "#141414"
+
+# A Modular's control cables and ports, and its MIDI ones.
+control = "#1f8a9c"
+midi = "#8a4fbf"
+
+wave_ink = 0.24
+
+tracks = ["#d8603f", "#3f82d6", "#ad7512", "#7556be", "#1f9d8c", "#cf5c92"]

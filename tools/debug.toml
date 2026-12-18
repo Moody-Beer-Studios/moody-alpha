@@ -1,0 +1,20 @@
+# The dev profile for a debugger: nothing optimised and full debug info, so every frame and
+# variable is there to step through. Slower to run, and the dependencies build once more.
+#
+#   cargo test --config tools/debug.toml -p moody-engine --test it render::
+#   cargo run --config tools/debug.toml
+#   tools/check.sh --debug
+[profile.dev]
+debug = true
+
+[profile.dev.package."*"]
+opt-level = 0
+
+[profile.dev.package.moody-dsp]
+opt-level = 0
+
+[profile.dev.package.moody-engine]
+opt-level = 0
+
+[profile.dev.package.moody-analysis]
+opt-level = 0

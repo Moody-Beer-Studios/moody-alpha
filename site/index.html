@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moody: record, arrange and mix music</title>
+<meta name="description" content="Moody is a DAW I make for myself and my bands: it opens on an empty idea that is already saving itself, keeps every take, and mixes the song in the same window. Free, for macOS, Windows and Linux.">
+<link rel="icon" href="img/moon.svg">
+<link rel="stylesheet" href="style.css">
+<style>
+/* The landing page. The window itself is the picture: it runs off the right edge as a
+   timeline does, and the numbers on it are where the notes under it are about. Amber only
+   on the numbers, as the app lights only what is playing or selected. */
+.top, .text, .notes, .foot { max-width: 68rem; margin: 0 auto; padding: 0 max(1.25rem, env(safe-area-inset-left)); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1.4rem; }
+.top nav { display: flex; gap: 1.4rem; font-size: 0.9375rem; }
+.top nav a { color: var(--haze); text-decoration: none; }
+.top nav a:hover { color: var(--mist); }
+
+.hero { max-width: 68rem; margin: 0 auto; padding: 4.5rem max(1.25rem, env(safe-area-inset-left)) 2.2rem; }
+.hero h1 { font-size: clamp(3.6rem, 12vw, 8.5rem); line-height: 0.9; margin: 0 0 1.6rem; font-weight: 500; letter-spacing: -0.03em; }
+.hero h1 kbd {
+  font: inherit; font-family: var(--display);
+  display: inline-block; min-width: 0; padding: 0 0.12em 0.04em;
+  border: 0.035em solid var(--shade); border-bottom-width: 0.08em; border-radius: 0.12em;
+  background: var(--dusk); line-height: 1;
+}
+.hero p { font-size: 1.25rem; line-height: 1.55; max-width: 34rem; color: #d7d9e2; margin: 0; }
+.hero .get { margin-top: 1.6rem; font-size: 1rem; color: var(--haze); }
+.hero .get a { color: var(--mist); }
+.get-it td:nth-child(2) code { white-space: nowrap; }
+.get-it table { display: block; overflow-x: auto; }
+
+/* The window, from the text's left edge to past the right edge of the page. */
+.shot {
+  margin: 1.5rem 0 0 max(1.25rem, calc((100vw - 68rem) / 2 + 1.25rem));
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.shot .frame { position: relative; width: max(100%, 62rem); }
+.shot img { display: block; width: 100%; height: auto; border-radius: 8px 0 0 8px; border: 1px solid var(--line); border-right: 0; }
+.mark {
+  position: absolute; transform: translate(-50%, -50%);
+  width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--amber); color: var(--night);
+  font: 500 0.875rem/1 var(--mono);
+  box-shadow: 0 0 0 3px var(--night);
+  text-decoration: none;
+}
+.mark:hover, .mark.lit { background: var(--mist); }
+
+.notes ol { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1.4rem 2.4rem; }
+.notes li { display: grid; grid-template-columns: 1.7rem 1fr; gap: 0.8rem; color: #d7d9e2; }
+.notes li::before {
+  content: attr(data-n);
+  width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--amber); color: var(--amber); font: 500 0.875rem/1 var(--mono);
+}
+.notes li.lit::before { background: var(--amber); color: var(--night); }
+
+.text { margin-top: 5.5rem; display: grid; grid-template-columns: minmax(0, 38rem) minmax(0, 1fr); gap: 3rem; }
+.text h2 { font-size: 1.9rem; margin: 0 0 1rem; }
+.text p { margin: 0 0 1rem; color: #d7d9e2; }
+.text .sign { font-family: var(--display); font-size: 1.25rem; color: var(--mist); }
+.text aside { font-size: 0.9375rem; color: var(--haze); border-left: 1px solid var(--line); padding-left: 1.5rem; align-self: start; }
+.text aside p { color: var(--haze); }
+.text aside .mono { font-family: var(--mono); color: var(--mist); font-size: 0.875rem; }
+
+.get-it { margin-top: 4.5rem; }
+.get-it table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
+.get-it th { text-align: left; color: var(--haze); font-weight: 500; font-size: 0.8125rem; border-bottom: 1px solid var(--shade); padding: 0.4rem 1rem 0.4rem 0; }
+.get-it td { border-bottom: 1px solid var(--line); padding: 0.55rem 1rem 0.55rem 0; vertical-align: top; }
+.get-it td:first-child { white-space: nowrap; }
+
+.foot { margin-top: 6rem; padding-bottom: 3rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; color: var(--faint); font-size: 0.875rem; border-top: 1px solid var(--line); padding-top: 1.4rem; }
+.foot a { color: var(--haze); }
+
+@media (max-width: 52rem) {
+  .text { grid-template-columns: 1fr; gap: 1rem; }
+  .text aside { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 1rem; }
+  .get-it td:first-child { white-space: normal; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="wordmark" href="./"><img class="moon" src="img/moon.svg" alt=""><svg class="word" viewBox="-13 -85 746 264" aria-label="moody"><path d="M0 100V31A31 31 0 0 1 62 31V100M62 31A31 31 0 0 1 124 31V100M176 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M322 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M468 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M568 -72V100M628 0V54A46 46 0 0 0 720 54M720 0V126A40 40 0 0 1 680 166H646" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <nav>
+    <a href="#get">Download</a>
+    <a href="docs/">Docs</a>
+    <a href="https://github.com/Moody-Beer-Studios/moody">Source</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Press <kbd>R</kbd>.</h1>
+  <p>Moody opens on an empty idea that is already saving itself, so the riff you just found is on disk before you have thought of a name for it. It is the DAW I make for myself and my bands, and it is free.</p>
+  <p class="get"><a href="#get">Download the alpha</a> for macOS, Windows or Linux.</p>
+</section>
+
+<figure class="shot" aria-label="Moody's window, with notes on parts of it">
+  <div class="frame">
+    <img src="img/window.png" width="2160" height="1350" alt="Moody's window with a song open: sections along the top, drums in a folder, a guitar with three takes in lanes, bass, vocal and keys, the master and monitor under them">
+    <a class="mark" href="#n1" data-n="1" style="left: 6.2%; top: 18.9%">1</a>
+    <a class="mark" href="#n2" data-n="2" style="left: 64.5%; top: 9.3%">2</a>
+    <a class="mark" href="#n3" data-n="3" style="left: 13.6%; top: 49.5%">3</a>
+    <a class="mark" href="#n4" data-n="4" style="left: 78%; top: 61.1%">4</a>
+    <a class="mark" href="#n5" data-n="5" style="left: 34.5%; top: 87.4%">5</a>
+    <a class="mark" href="#n6" data-n="6" style="left: 6.2%; top: 95.7%">6</a>
+    <a class="mark" href="#n7" data-n="7" style="left: 79%; top: 98.5%">7</a>
+  </div>
+</figure>
+
+<section class="notes">
+  <ol>
+    <li id="n1" data-n="1"><span>A track with tracks inside it is their bus. There is one kind of track, so no bus, aux or group tracks to choose between. This folder edits its drum mics as one, so a cut or a nudge keeps them in phase.</span></li>
+    <li id="n2" data-n="2"><span>The song's sections. <kbd>⌥[</kbd> and <kbd>⌥]</kbd> jump between them while it plays, and <kbd>⌥1</kbd> to <kbd>⌥9</kbd> go to one as soon as the one playing ends.</span></li>
+    <li id="n3" data-n="3"><span>Selecting a track arms it. Press <kbd>R</kbd> and it records, two bars of pre-roll first, and whatever you played early is kept behind the take's edge.</span></li>
+    <li id="n4" data-n="4"><span>Every take is kept, in lanes under the track. Drag along a take and it plays over the stretch you dragged; the row above shows what plays.</span></li>
+    <li id="n5" data-n="5"><span>Keys played through Moody's own modular synth. Double-click a part to open its notes in the piano roll or the drum grid, or play them on a Mac's trackpad.</span></li>
+    <li id="n6" data-n="6"><span>The monitor is only what you hear: dim it, listen in mono, swap the sides. None of it ends up in a render.</span></li>
+    <li id="n7" data-n="7"><span>Swap the audio interface with a song open. Nothing changes pitch, nothing moves.</span></li>
+  </ol>
+</section>
+
+<section class="text">
+  <div>
+    <h2>Why I made it</h2>
+    <p>I have recorded in Cubase, in Logic, and in REAPER, which my bands use. Cubase is lovely to edit in, but slow to start and too expensive to ask bandmates to buy. REAPER does nearly everything, but I spent weeks turning its settings before clicking, zooming and recording felt like something I knew.</p>
+    <p>So I started on the one I wanted to use. It opens before the idea is gone, it is quiet to look at, it is made for a trackpad, and its defaults are the ones I would have set. It records the band, keeps every take, edits guitars, vocals and MIDI drums, and mixes the song in the same window, with the plug-ins I already own.</p>
+    <p>I am putting it out because someone else might want the same thing. It is an alpha. I use it every day, and it will still surprise you now and then, so keep a copy of anything you care about.</p>
+    <p class="sign">Beer</p>
+  </div>
+  <aside>
+    <p>Moody has its own EQ, compressor, reverbs and delays of most kinds, guitar pedals, an amp that loads <span class="mono">.nam</span> captures, cabinets and a pedal board, and instruments: a modelled piano, a sampler, a drum machine and a modular synth.</p>
+    <p>It hosts CLAP and VST3 plug-ins, each in a process of its own, so one that crashes does not take the song with it.</p>
+    <p>It opens REAPER projects, and brings your REAPER keys over.</p>
+    <p><a href="docs/">The docs</a> go through it a job at a time.</p>
+  </aside>
+</section>
+
+<section class="text get-it" id="get">
+  <div>
+    <h2>Getting it</h2>
+    <table>
+      <thead><tr><th>System</th><th>Download</th><th>Then</th></tr></thead>
+      <tbody>
+        <tr><td>macOS 11 or newer</td><td><a href="https://github.com/Moody-Beer-Studios/moody/releases/latest"><code>Moody-…-macos-universal.dmg</code></a></td><td>Drag Moody to Applications.</td></tr>
+        <tr><td>Windows 10 or newer</td><td><a href="https://github.com/Moody-Beer-Studios/moody/releases/latest"><code>Moody-…-windows-x64-setup.exe</code></a></td><td>Windows warns about a new app: More info, then Run anyway.</td></tr>
+        <tr><td>Ubuntu, Debian</td><td><a href="https://github.com/Moody-Beer-Studios/moody/releases/latest"><code>moody_…_amd64.deb</code></a></td><td><code>sudo apt install ./moody_…_amd64.deb</code></td></tr>
+        <tr><td>Other Linux</td><td><a href="https://github.com/Moody-Beer-Studios/moody/releases/latest"><code>moody-…-linux-x86_64.tar.gz</code></a></td><td>Unpack into <code>~/.local</code>; <a href="docs/start.html">the docs</a> have the line.</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top: 1rem">The Mac version is the one I use every day. The Windows and Linux ones are built and tested the same way, but get less of my time. Once it runs, Moody can keep itself up to date; it asks first.</p>
+  </div>
+  <aside>
+    <p>Something broken, or something you want? <a href="https://github.com/Moody-Beer-Studios/moody/issues">Open an issue</a>. I read them all.</p>
+    <p>I am not taking pull requests for now. Moody changes fast, and I would rather hear what you need than merge code I then have to rework.</p>
+    <p>Moody sends nothing unless you ask it to. A crash report goes out only when you press Send, and you see what is in it first.</p>
+  </aside>
+</section>
+
+<footer class="foot">
+  <span>Moody is free software under the <a href="https://github.com/Moody-Beer-Studios/moody/blob/main/LICENSE">GNU GPL, version 3 or later</a>.</span>
+  <span>Moody Beer Studios</span>
+</footer>
+
+<script>
+// A number on the window and its note light together.
+for (const mark of document.querySelectorAll('.mark')) {
+  const note = document.getElementById('n' + mark.dataset.n);
+  const lit = on => { mark.classList.toggle('lit', on); note.classList.toggle('lit', on); };
+  for (const el of [mark, note]) {
+    el.addEventListener('mouseenter', () => lit(true));
+    el.addEventListener('mouseleave', () => lit(false));
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{{#each crates}}@crate {{package.name}} {{package.version}} {{{license}}}
+{{/each}}{{#each licenses}}@licence {{id}} {{{name}}}
+{{#each used_by}}@by {{crate.name}} {{crate.version}} {{{crate.repository}}}
+{{/each}}@text
+{{{text}}}
+@end
+{{/each}}

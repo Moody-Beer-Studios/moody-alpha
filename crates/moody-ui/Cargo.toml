@@ -1,0 +1,58 @@
+[package]
+name = "moody-ui"
+description = "Moody's window: timeline, track headers, transport"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+moody-analysis.workspace = true
+moody-assistant.workspace = true
+moody-core.workspace = true
+moody-dsp.workspace = true
+moody-engine.workspace = true
+moody-log.workspace = true
+moody-report.workspace = true
+moody-update.workspace = true
+moody-model.workspace = true
+moody-plugins.workspace = true
+serde_json.workspace = true
+toml_edit.workspace = true
+log.workspace = true
+png.workspace = true
+eframe.workspace = true
+
+[dev-dependencies]
+moody-engine.workspace = true
+egui_kittest.workspace = true
+egui_system_font_provider.workspace = true
+image.workspace = true
+# Asks the test plug-in how many instances it has. In the build already, for hosting.
+libloading.workspace = true
+
+# A touchpad's pinch (`pinch.rs`). In the build already, through winit.
+[target.'cfg(target_os = "linux")'.dependencies]
+raw-window-handle.workspace = true
+wayland-backend.workspace = true
+wayland-client.workspace = true
+wayland-protocols.workspace = true
+x11rb.workspace = true
+libc.workspace = true
+
+# The menu bar. All four are in the build already, through winit.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2.workspace = true
+block2.workspace = true
+objc2-app-kit = { workspace = true, features = ["block2", "NSApplication", "NSEvent", "NSMenu", "NSMenuItem", "NSGraphics", "NSGraphicsContext", "NSResponder", "NSView", "NSWindow", "NSPanel", "NSSavePanel", "NSOpenPanel"] }
+objc2-foundation = { workspace = true, features = ["NSGeometry", "NSString", "NSURL", "NSArray"] }
+
+# AppKit runs on the main thread only, which libtest does not run tests on.
+[[test]]
+name = "editors"
+harness = false
+
+# The beat video's storyboard: its plug-ins want the main thread. Does nothing unless asked.
+[[test]]
+name = "beat"
+harness = false

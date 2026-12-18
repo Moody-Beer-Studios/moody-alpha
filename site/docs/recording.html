@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recording, takes and comping · Moody docs</title>
+<link rel="icon" href="../img/moon.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="docs">
+<nav>
+<a class="wordmark" href="../"><img class="moon" src="../img/moon.svg" alt=""><svg class="word" viewBox="-13 -85 746 264" aria-label="moody"><path d="M0 100V31A31 31 0 0 1 62 31V100M62 31A31 31 0 0 1 124 31V100M176 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M322 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M468 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M568 -72V100M628 0V54A46 46 0 0 0 720 54M720 0V126A40 40 0 0 1 680 166H646" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<ol>
+<li><a href="start.html">Install and first start</a></li>
+<li><a href="recording.html" aria-current="page">Recording, takes and comping</a></li>
+<li><a href="editing.html">Editing items</a></li>
+<li><a href="midi.html">MIDI, the Editor and drums</a></li>
+<li><a href="tracks.html">Tracks, folders and fx</a></li>
+<li><a href="automation.html">Automation</a></li>
+<li><a href="mixing.html">Mixing and rendering</a></li>
+<li><a href="keys.html">Keys and the pointer</a></li>
+<li><a href="reaper.html">Coming from REAPER</a></li>
+<li><a href="settings.html">Settings, logs and reports</a></li>
+</ol>
+<a class="home" href="./">All the docs</a>
+</nav>
+<main>
+<h1>Recording, takes and comping</h1>
+<p class="lead">Select a track and press <kbd>R</kbd>. Every take is kept, and you choose the best parts of them afterwards.</p>
+
+<h2>Arming</h2>
+<p>Selecting a track arms it: click its header, press <kbd>R</kbd>, and it records. Select another and that one is armed instead. To record several tracks at once, select them all, or press the <kbd>R</kbd> in a header: a track armed that way stays armed wherever the selection goes. (If you would rather arm only by hand, turn off <em>Arm the selected tracks</em> in Settings › Recording.)</p>
+<p>Each track records from its own input, chosen in the track's input and output list (the arrows in its header). A folder edited as one arms all of its tracks together, which is what you want for a drum kit on several mics.</p>
+
+<h2>Pre-roll, punch and loop</h2>
+<ul>
+<li><strong>Pre-roll.</strong> Recording from a standstill runs in two bars first. The input is kept from the moment the transport starts, hidden behind the take's left edge: drag the edge out if you played a pickup early. The same goes for a few seconds after the end. <em>Pre-roll bars</em> in Settings › Recording changes the length, 0 turns it off.</li>
+<li><strong>Punch.</strong> Draw a time range (a drag in the lower half of the ruler) and press <kbd>R</kbd>: Moody plays in from before the range, records from its start to its end, and plays on after it. There is no separate punch button: the range is the punch.</li>
+<li><strong>Loop.</strong> With a range drawn, press <kbd>L</kbd> to loop it, then <kbd>R</kbd>: every pass round the loop becomes a take, until you stop.</li>
+<li><strong>Stopping.</strong> <kbd>Space</kbd> stops and puts the playhead back where you started, ready for the next go. <kbd>Return</kbd> stops where you are.</li>
+</ul>
+
+<h2>Hearing yourself</h2>
+<p>Hearing a track's input through Moody is each track's own switch, the headphones that show in its header while it is armed, and it is off until you turn it on. Many people listen to their interface's direct output instead, and a laptop's microphone next to its speakers would howl the moment a track was armed. With the switch on you hear the input while stopped and from the punch-in on, where the old take goes quiet (Settings › Recording › <em>Input monitoring</em> can make it always).</p>
+
+<h2>Capture: the take you didn't record</h2>
+<p>An armed track keeps the last five minutes of its input, whether you are recording or not. Played something good while just running through the song? <em>Capture what was played</em> (<kbd>⇧R</kbd>) puts it on the track, where it was played against the song. The status line says how much a capture would bring back.</p>
+
+<h2>Takes and lanes</h2>
+<p>Record over something and the new take plays where it lies; what was there is kept underneath. Press <kbd>T</kbd> to open the selected track's lanes and see every take.</p>
+<figure class="wide"><img src="../img/takes.png" alt="A guitar track with its lanes open: Take 1 across the song, Takes 2 and 3 over the chorus, Take 3 playing there" width="2160" height="303"><figcaption>Three takes of the chorus. The track's own row, at the top, shows what plays.</figcaption></figure>
+<ul>
+<li><strong>Choose a stretch:</strong> drag sideways along a take, and that take plays over the stretch you dragged. Do it again on another take for the next line. Afterwards an <kbd>⌥</kbd>-click on any take's piece there switches that stretch over to it.</li>
+<li><strong>Choose a whole take:</strong> <kbd>⌥</kbd>-click it in its lane, and it plays over its whole length.</li>
+<li><strong>Move a cut:</strong> in the track's own row, the line between two pieces is a handle. Drag it to move the cut; <kbd>⌥</kbd>-drag away from it to make a crossfade.</li>
+<li><strong>Hear one take:</strong> the <kbd>S</kbd> in a lane's header plays that lane alone.</li>
+<li><strong>Tidy up:</strong> <em>Flatten items</em> (<kbd>⇧F</kbd>) makes one new item of what the selection plays. <em>Clean up lanes</em> deletes what does not play and packs the rest onto as few lanes as it fits. Nothing else deletes a take.</li>
+</ul>
+<p>Every piece is an ordinary item: you can trim it, move it, fade it and change its level like any other, and it can always be trimmed back out over what was recorded. MIDI takes work the same way.</p>
+<p class="next"><a href="start.html">← Install and first start</a><a href="editing.html">Editing items →</a></p>
+</main>
+</div>
+</body>
+</html>

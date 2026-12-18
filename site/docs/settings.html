@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings, logs and reports · Moody docs</title>
+<link rel="icon" href="../img/moon.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="docs">
+<nav>
+<a class="wordmark" href="../"><img class="moon" src="../img/moon.svg" alt=""><svg class="word" viewBox="-13 -85 746 264" aria-label="moody"><path d="M0 100V31A31 31 0 0 1 62 31V100M62 31A31 31 0 0 1 124 31V100M176 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M322 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M468 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M568 -72V100M628 0V54A46 46 0 0 0 720 54M720 0V126A40 40 0 0 1 680 166H646" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<ol>
+<li><a href="start.html">Install and first start</a></li>
+<li><a href="recording.html">Recording, takes and comping</a></li>
+<li><a href="editing.html">Editing items</a></li>
+<li><a href="midi.html">MIDI, the Editor and drums</a></li>
+<li><a href="tracks.html">Tracks, folders and fx</a></li>
+<li><a href="automation.html">Automation</a></li>
+<li><a href="mixing.html">Mixing and rendering</a></li>
+<li><a href="keys.html">Keys and the pointer</a></li>
+<li><a href="reaper.html">Coming from REAPER</a></li>
+<li><a href="settings.html" aria-current="page">Settings, logs and reports</a></li>
+</ol>
+<a class="home" href="./">All the docs</a>
+</nav>
+<main>
+<h1>Settings, logs and reports</h1>
+<p class="lead">Moody should feel right before you open the settings. When you do, every setting can be searched, and all of them are plain text files you can read, copy and share.</p>
+
+<h2>Settings</h2>
+<p><kbd>⌘,</kbd> opens Settings. Type in the box at the top to find any setting, device or key by a word in it. Each line says what it does and the name it has in the file. <kbd>⌘R</kbd> on a line puts the default back.</p>
+<p>Your settings are kept in <code>settings.toml</code>; what belongs to this computer (the audio devices, the recent projects) in <code>settings.json</code>; your keys in <code>keymap.toml</code>. They are in</p>
+<ul>
+<li>macOS: <code>~/Library/Application Support/Moody</code></li>
+<li>Windows and Linux: <code>.config/moody</code> in your home folder</li>
+</ul>
+<p>Help › <em>Edit settings</em> and <em>Edit key bindings</em> open the files. Moody reads them again as soon as they change, and a line it does not understand is reported in the status line with its line number, never silently dropped.</p>
+
+<h2>Themes</h2>
+<p>Moody comes with a dark and a light theme: View › <em>Switch between dark and light theme</em>, or the <em>Theme</em> setting. A theme is a small TOML file of colours. Put your own in the <code>themes</code> folder beside the settings, name it in the setting, and change any colour of the built-in one it starts from.</p>
+
+<h2>Layouts</h2>
+<p>A layout is which panel is open, how tall, and what is shown. The <em>Layout</em> button in the status line saves the current one under a name and brings it back.</p>
+
+<h2>When something goes wrong</h2>
+<p>Each run of Moody writes a log, and keeps the four before it. Help › <em>Show Moody's logs</em> opens the folder:</p>
+<ul>
+<li>macOS: <code>~/Library/Logs/Moody</code></li>
+<li>Windows: <code>%LOCALAPPDATA%\Moody\Logs</code></li>
+<li>Linux: <code>~/.local/state/moody</code></li>
+</ul>
+<p>If Moody crashes, the next start opens a window with the report: what happened, where in the code. You can add what you were doing and an address if you'd like an answer, then <em>Send</em> it to me, or <em>Don't send</em> it. Help › <em>Send feedback…</em> opens the same window any time, for a problem or an idea, with the log and a picture of the window if you tick them. The <em>Crash reports</em> setting can send them without asking, or never keep any.</p>
+<p>Nothing leaves your computer unless you press Send. Reports go to a crash-report service in the EU, for me to read.</p>
+<p>You can also open an <a href="https://github.com/Moody-Beer-Studios/moody/issues">issue on GitHub</a>. The bug form asks for the version, your system and the steps; the log helps a lot.</p>
+<p class="next"><a href="reaper.html">← Coming from REAPER</a><span></span></p>
+</main>
+</div>
+</body>
+</html>

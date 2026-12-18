@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and first start · Moody docs</title>
+<link rel="icon" href="../img/moon.svg">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="docs">
+<nav>
+<a class="wordmark" href="../"><img class="moon" src="../img/moon.svg" alt=""><svg class="word" viewBox="-13 -85 746 264" aria-label="moody"><path d="M0 100V31A31 31 0 0 1 62 31V100M62 31A31 31 0 0 1 124 31V100M176 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M322 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M468 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0M568 -72V100M628 0V54A46 46 0 0 0 720 54M720 0V126A40 40 0 0 1 680 166H646" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<ol>
+<li><a href="start.html" aria-current="page">Install and first start</a></li>
+<li><a href="recording.html">Recording, takes and comping</a></li>
+<li><a href="editing.html">Editing items</a></li>
+<li><a href="midi.html">MIDI, the Editor and drums</a></li>
+<li><a href="tracks.html">Tracks, folders and fx</a></li>
+<li><a href="automation.html">Automation</a></li>
+<li><a href="mixing.html">Mixing and rendering</a></li>
+<li><a href="keys.html">Keys and the pointer</a></li>
+<li><a href="reaper.html">Coming from REAPER</a></li>
+<li><a href="settings.html">Settings, logs and reports</a></li>
+</ol>
+<a class="home" href="./">All the docs</a>
+</nav>
+<main>
+<h1>Install and first start</h1>
+<p class="lead">Moody opens on an empty idea that is already saving itself. Press <kbd>R</kbd> and you are recording.</p>
+
+<h2>Getting it</h2>
+<p>Download the file for your system from the <a href="https://github.com/Moody-Beer-Studios/moody/releases/latest">latest release</a>.</p>
+<table>
+<thead><tr><th>System</th><th>File</th><th>To install</th></tr></thead>
+<tbody>
+<tr><td>macOS 11 or newer, Apple silicon or Intel</td><td><code>Moody-…-macos-universal.dmg</code></td><td>Open it and drag Moody to Applications.</td></tr>
+<tr><td>Windows 10 or newer, 64-bit</td><td><code>Moody-…-windows-x64-setup.exe</code></td><td>Run it. Windows says it protected your PC, because the installer is new to it: More info, then Run anyway.</td></tr>
+<tr><td>Ubuntu, Debian</td><td><code>moody_…_amd64.deb</code> or <code>_arm64.deb</code></td><td><code>sudo apt install ./moody_…_amd64.deb</code></td></tr>
+<tr><td>Other Linux</td><td><code>moody-…-linux-x86_64.tar.gz</code> or <code>-aarch64</code></td><td><code>tar -xzf moody-….tar.gz --strip-components=1 -C ~/.local</code>, then run <code>moody</code>.</td></tr>
+</tbody>
+</table>
+<p>On Linux Moody needs ALSA (through PipeWire, the <code>pipewire-alsa</code> package) and a desktop with Vulkan or OpenGL. The Mac version is the one I use every day; the Windows and Linux builds are made and tested the same way but get less of my time.</p>
+
+<h2>The first start</h2>
+<p>There is no splash screen and no project dialog. Moody opens a new idea, a project with no name yet, which saves itself into <code>~/Music/Moody/Ideas</code> in a folder named after the date and time. Name it later with <kbd>⌘S</kbd>, or never.</p>
+<figure class="wide"><img src="../img/window.png" alt="Moody's window with a song open: sections at the top, the drums in a folder, guitars with three takes, bass, vocal and keys" width="2160" height="1350"><figcaption>A song open in Moody: the top bar, the sections, signature and tempo lanes, then the tracks, and the master and monitor pinned under them.</figcaption></figure>
+<p>The window is one piece. Along the top are the transport, the position, the tempo and signature, and the snap. Under it are the song's own lanes (sections, signature, tempo), then the tracks: headers on the left, what they play on the right. The lower part of the window holds one panel at a time when you open one: the Mixer (<kbd>⌘1</kbd>), the Editor (<kbd>⌘2</kbd>), Render (<kbd>⌘3</kbd>) or Arrangements (<kbd>⌘4</kbd>). The status line at the bottom says what the last action did and what device is playing.</p>
+
+<h2>The audio device</h2>
+<p>Moody plays through the system's default output until you choose another. Open Settings with <kbd>⌘,</kbd> and go to <em>Audio</em>, or click the device's name at the right of the status line. There you choose the output and the input, the sample rate and the buffer size; each is remembered for that device.</p>
+<figure><img src="../img/settings.png" alt="The settings window open on Audio: the device playing, its load, and the output, input, sample rate, buffer and latency lines" width="2160" height="1350"><figcaption>Settings, on Audio.</figcaption></figure>
+<p>You can change the device, or its rate, with a song open. Nothing changes pitch and nothing moves. If the device goes away (a cable pulled), playback stops where it was, the song stays open, and Moody picks the device up again when it is back. It never starts playing by itself.</p>
+<p>Once, with an interface, measure the round trip so recordings land where you played them: <em>Measure round-trip latency</em> (<kbd>⇧⌘L</kbd>). It plays short bursts of noise and needs a cable from an output to an input, or a microphone near the speakers.</p>
+
+<h2>Projects</h2>
+<p>A project is a folder: the song's document, its recordings in <code>audio/</code>, and Moody's own state in <code>.moody/</code>. Moody never writes files next to audio you brought in from elsewhere.</p>
+<ul>
+<li><kbd>⌘N</kbd> starts a new idea, <kbd>⌘O</kbd> opens a project, <kbd>⇧⌘O</kbd> lists the recent ones.</li>
+<li><kbd>⌘S</kbd> on an idea asks where to keep it and moves the whole folder there. After that, Moody saves as you go.</li>
+<li><kbd>⌥⌘S</kbd> saves the project as the next numbered copy beside it, and carries on in the copy; the one before stays as it was.</li>
+<li>Drop audio or MIDI files on the window, or use File › Import…, to bring them in.</li>
+</ul>
+<p>What Moody does at a start without a project is a setting (Settings › Files): a new idea (the default), the project you had open last, the recent projects, or a template.</p>
+
+<h2>Templates</h2>
+<p>A template is a project kept to start others from: your usual drum mics in a folder, an amp on the guitar, a reverb return. File › Templates › <em>Save as template…</em> keeps the open project as one, with or without its items, and with or without its song (tempo, sections, key). Once there is a template, <kbd>⌘N</kbd> asks what to start from, with Empty at the top, and you tick the tracks you want. Track › Tracks from › <em>Import tracks…</em> brings tracks from a template or any other project into the one that is open. Templates live in <code>~/Music/Moody/Templates</code>.</p>
+
+<h2>Updates</h2>
+<p>On the first start Moody asks whether it may check for new versions. If you say yes, it asks GitHub at most once a day, downloads a new version in the background and tells you in the window; it installs when you restart. After an update, a window says what changed; Help › <em>What’s changed</em> shows it again. Settings › Updates turns any of this off.</p>
+<p class="next"><a href="./">← The docs</a><a href="recording.html">Recording, takes and comping →</a></p>
+</main>
+</div>
+</body>
+</html>

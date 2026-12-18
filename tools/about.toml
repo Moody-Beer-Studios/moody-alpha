@@ -1,0 +1,31 @@
+# cargo-about: which licence of a crate is taken and from which crates, for the notices
+# `tools/licences.sh` writes. The same list as deny.toml's, in the order of preference: a
+# crate under "MIT OR Apache-2.0" is taken under the first one listed.
+accepted = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "BSD-2-Clause",
+    "BSD-1-Clause",
+    "ISC",
+    "Zlib",
+    "BSL-1.0",
+    "Unicode-3.0",
+    "MIT-0",
+    "0BSD",
+    "Unlicense",
+    "CC0-1.0",
+    "OFL-1.1",
+    "Ubuntu-font-1.0",
+]
+targets = [
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu",
+]
+# What only the tests use does not ship.
+ignore-dev-dependencies = true
+# Moody's own crates.
+private = { ignore = true }

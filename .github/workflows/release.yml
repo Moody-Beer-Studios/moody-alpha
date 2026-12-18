@@ -1,0 +1,195 @@
+# Builds Moody's packages for macOS, Windows and Linux.
+#
+# - A tag `vX.Y.Z` (the version in Cargo.toml) makes a draft GitHub Release with all of them
+#   and their checksums, to look at and publish by hand. One with a suffix (`v0.2.0-rc.1`)
+#   is marked a pre-release.
+# - A manual run from a branch is a dry run: the same builds, kept as the run's artifacts, and no
+#   release. Pushes to branches start nothing.
+#
+# The macOS app is signed and notarised when the Apple secrets are set (docs/RELEASING.md),
+# else signed ad hoc. Windows is not signed. The files Moody's updater downloads get an
+# ed25519 signature beside them (`.sig`), made with the secret UPDATE_SIGNING_KEY, without
+# which no release is made. The release's notes are the version's part of CHANGELOG.md.
+
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: never
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - id: version
+        name: The version, and the tag that asks for it
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 |
+              python3 -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"] == "moody"))')
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "v$version" ]]; then
+              echo "::error::the tag is $GITHUB_REF_NAME but Cargo.toml says $version"
+              exit 1
+          fi
+
+  package:
+    name: ${{ matrix.name }}
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS, id: macos, os: macos-15 }
+          - { name: Windows, id: windows, os: windows-latest }
+          # The oldest Ubuntu supported: its glibc (2.35) is the least the binary asks for.
+          - { name: Linux, id: linux-x86_64, os: ubuntu-22.04 }
+          # Built on ARM, not cross-compiled: Asahi Linux on Apple silicon, Raspberry Pi OS.
+          - { name: Linux ARM, id: linux-aarch64, os: ubuntu-22.04-arm }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          key: release
+
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libasound2-dev
+
+      - name: Inno Setup
+        if: runner.os == 'Windows'
+        run: choco install innosetup --no-progress -y
+
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          # A release is signed or not made at all.
+          if [[ "$GITHUB_REF" == refs/tags/* && -z "$APPLE_CERTIFICATE" ]]; then
+              echo "::error::a release needs the Apple secrets (docs/RELEASING.md)"
+              exit 1
+          fi
+          packaging/macos/package.sh
+
+      # Crash reports (crates/moody-report) name only functions without the debug info, which
+      # stays out of the app: Sentry gets it here. Skipped until the token is set.
+      - name: Debug info to Sentry (macOS)
+        if: runner.os == 'macOS'
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          # The org token names the region; the organisation and project are named here.
+          SENTRY_ORG: moody-beer-studios
+          SENTRY_PROJECT: moody
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+              echo "no SENTRY_AUTH_TOKEN: the debug info is not sent (docs/RELEASING.md)"
+              exit 0
+          fi
+          curl -sSfL https://sentry.io/get-cli/ | SENTRY_CLI_VERSION=2.46.0 INSTALL_DIR="$RUNNER_TEMP" bash
+          "$RUNNER_TEMP/sentry-cli" debug-files upload \
+              target/aarch64-apple-darwin/release/moody.dSYM target/x86_64-apple-darwin/release/moody.dSYM
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        run: packaging/windows/package.sh
+
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        run: packaging/linux/package.sh
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: moody-${{ needs.version.outputs.version }}-${{ matrix.id }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Draft release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [version, package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      # Each file the updater downloads, signed with the key whose public half the app holds
+      # (crates/moody-update/src/key.hex): an update signed with another is never installed.
+      - name: Sign the updates
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          if [ -z "$UPDATE_SIGNING_KEY" ]; then
+              echo "::error::a release needs the secret UPDATE_SIGNING_KEY (docs/RELEASING.md)"
+              exit 1
+          fi
+          key="$RUNNER_TEMP/update.pk8"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$UPDATE_SIGNING_KEY" | base64 -d >"$key"
+          cargo build --release --locked -p moody-update --bin moody-sign
+          public=$(target/release/moody-sign public "$key")
+          if [ "$public" != "$(tr -d '[:space:]' <crates/moody-update/src/key.hex)" ]; then
+              echo "::error::UPDATE_SIGNING_KEY is not the key in crates/moody-update/src/key.hex"
+              exit 1
+          fi
+          shopt -s nullglob
+          files=(dist/*.app.tar.gz dist/*-setup.exe dist/moody-*-linux-*.tar.gz)
+          [ ${#files[@]} -eq 4 ] || { echo "::error::expected 4 update files, found: ${files[*]}"; exit 1; }
+          target/release/moody-sign "$key" "${files[@]}"
+          ls -l dist/*.sig
+      - name: Notes from CHANGELOG.md
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          # The version's section: from its heading to the next version's, without the heading.
+          awk -v v="$VERSION" '/^## / { on = ($2 == v); next } on' CHANGELOG.md >"$RUNNER_TEMP/notes.md"
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+              echo "::error::CHANGELOG.md has no section ## $VERSION"
+              exit 1
+          fi
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum -- * | tee SHA256SUMS.txt
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          prerelease=()
+          [[ "$VERSION" == *-* ]] && prerelease=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --draft \
+              --verify-tag --title "Moody $VERSION" --notes-file "$RUNNER_TEMP/notes.md" "${prerelease[@]}"

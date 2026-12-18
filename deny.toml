@@ -1,0 +1,55 @@
+# What may come into the build (cargo-deny; `tools/check.sh` runs `cargo deny check
+# licenses sources`). The licences allowed are those a closed-source Moody could ship under:
+# the most limiting choice, kept until it is decided how Moody is released (ROADMAP, "Open
+# decisions"). Each asks only that its notice goes with Moody: `tools/licences.sh` writes
+# them all for the About window.
+#
+# A crate under anything else fails the check: decide then, not after it is in. Copyleft
+# (GPL, LGPL, AGPL) is not here; MPL-2.0 (file by file) neither, until it is asked for.
+
+[graph]
+# Every platform Moody builds for: a crate only Windows or Linux pulls in counts too.
+targets = [
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu",
+]
+all-features = false
+no-default-features = false
+
+[licenses]
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-1-Clause",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "0BSD",
+    "ISC",
+    "Zlib",
+    "BSL-1.0",
+    "Unicode-3.0",
+    "Unlicense",
+    "CC0-1.0",
+    # egui's built-in fonts: free to ship with software, the font files' notice kept.
+    "OFL-1.1",
+    "Ubuntu-font-1.0",
+]
+confidence-threshold = 0.9
+
+# Moody's own crates are not published (`publish = false`) and are not checked: their
+# licence is Moody's to choose.
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "allow"
+wildcards = "allow"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
