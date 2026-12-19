@@ -1,6 +1,6 @@
 # Moody
 
-Moody is a DAW I am making mostly for myself: for recording ideas, writing songs with my bands, and
+Moody is a DAW I am ~~making~~ generating mostly for myself: for recording ideas, writing songs with my bands, and
 recording and editing guitar, bass, vocals and MIDI.
 
 The main idea here is to create a DAW that won't get in your way, is predictable, and it
