@@ -1,12 +1,12 @@
 //! Recording. The input callback pushes samples into a ring; a worker thread writes them
 //! to WAV files and works out where on the timeline they belong (ARCHITECTURE §7).
 //!
-//! Placement uses callback timestamps, not arrival times. The output callback reports
-//! "the buffer handed over at time S starts at transport position P". A sound in that
-//! buffer comes back in the input buffer handed over at S + round trip, so the first frame
-//! of an input buffer handed over at T belongs at the position the output had at
-//! T − round trip. The round trip is the two device latencies unless a measured one is
-//! given; neither depends on the buffer size.
+//! Placement uses the buffers' timestamps, not arrival times. The output callback reports
+//! "the buffer stamped S starts at transport position P". A sound in that buffer comes back
+//! in the input buffer stamped S + round trip, so the first frame of an input buffer stamped
+//! T belongs at the position the output had at T − round trip. The round trip is the two
+//! device latencies (`device.rs`) unless a measured one is given. On macOS a stamp is when
+//! the device plays or took the buffer, so neither depends on the buffer size.
 
 use crate::Error;
 use crate::capture::{Capture, CaptureSpec, Piece};

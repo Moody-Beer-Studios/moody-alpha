@@ -48,51 +48,8 @@ impl std::fmt::Debug for Workgroup {
 #[cfg(target_os = "macos")]
 mod mac {
     use super::Workgroup;
+    use crate::coreaudio;
     use std::ffi::{CString, c_char, c_void};
-
-    #[repr(C)]
-    struct Address {
-        selector: u32,
-        scope: u32,
-        element: u32,
-    }
-
-    const fn four(code: &[u8; 4]) -> u32 {
-        u32::from_be_bytes(*code)
-    }
-
-    const SYSTEM_OBJECT: u32 = 1;
-    const GLOBAL: u32 = four(b"glob");
-    const MAIN: u32 = 0;
-    /// `kAudioHardwarePropertyTranslateUIDToDevice`.
-    const UID_TO_DEVICE: u32 = four(b"uidd");
-    /// `kAudioDevicePropertyIOThreadOSWorkgroup`.
-    const IO_WORKGROUP: u32 = four(b"oswg");
-    const UTF8: u32 = 0x0800_0100;
-
-    #[link(name = "CoreAudio", kind = "framework")]
-    unsafe extern "C" {
-        fn AudioObjectGetPropertyData(
-            object: u32,
-            address: *const Address,
-            qualifier_size: u32,
-            qualifier: *const c_void,
-            size: *mut u32,
-            data: *mut c_void,
-        ) -> i32;
-    }
-
-    #[link(name = "CoreFoundation", kind = "framework")]
-    unsafe extern "C" {
-        fn CFStringCreateWithBytes(
-            allocator: *const c_void,
-            bytes: *const u8,
-            len: isize,
-            encoding: u32,
-            external: u8,
-        ) -> *const c_void;
-        fn CFRelease(object: *const c_void);
-    }
 
     unsafe extern "C" {
         fn os_retain(object: *mut c_void) -> *mut c_void;
@@ -107,52 +64,9 @@ mod mac {
         /// The IO workgroup of the audio device with this CoreAudio UID: the one its IO
         /// thread is in while it runs. Asks CoreAudio; opens nothing.
         pub(crate) fn of_device(uid: &str) -> Option<Workgroup> {
-            // SAFETY: CoreAudio's property calls with the sizes of what they are given; the
-            // string made here is released here.
-            unsafe {
-                let name = CFStringCreateWithBytes(std::ptr::null(), uid.as_ptr(), uid.len() as isize, UTF8, 0);
-                if name.is_null() {
-                    return None;
-                }
-                let address = Address { selector: UID_TO_DEVICE, scope: GLOBAL, element: MAIN };
-                let (mut device, mut size) = (0u32, size_of::<u32>() as u32);
-                let qualifier = &name as *const *const c_void as *const c_void;
-                let status = AudioObjectGetPropertyData(
-                    SYSTEM_OBJECT,
-                    &address,
-                    size_of::<*const c_void>() as u32,
-                    qualifier,
-                    &mut size,
-                    &mut device as *mut u32 as *mut c_void,
-                );
-                CFRelease(name);
-                if status != 0 || device == 0 {
-                    return None;
-                }
-                Workgroup::of_device_id(device)
-            }
-        }
-
-        /// The IO workgroup of a CoreAudio device.
-        pub(crate) fn of_device_id(device: u32) -> Option<Workgroup> {
-            let address = Address { selector: IO_WORKGROUP, scope: GLOBAL, element: MAIN };
-            let (mut group, mut size) = (std::ptr::null_mut::<c_void>(), size_of::<*mut c_void>() as u32);
-            // SAFETY: the property gives one object pointer, with a reference that is the
-            // caller's.
-            unsafe {
-                let status = AudioObjectGetPropertyData(
-                    device,
-                    &address,
-                    0,
-                    std::ptr::null(),
-                    &mut size,
-                    &mut group as *mut _ as *mut c_void,
-                );
-                if status != 0 {
-                    return None;
-                }
-                Workgroup::from_retained(group)
-            }
+            let group = coreaudio::io_workgroup(coreaudio::device(uid)?)?;
+            // SAFETY: the reference is given to its caller.
+            unsafe { Workgroup::from_retained(group) }
         }
 
         /// A workgroup that belongs to no device, as an app makes one for audio threads of

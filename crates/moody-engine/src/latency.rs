@@ -1,6 +1,6 @@
 //! Measuring the round trip from output to input (B-7): play a known signal, record it
-//! with no compensation, and find how late it comes back. What the devices report is not
-//! to be trusted (see the M0 sound spike).
+//! with no compensation, and find how late it comes back. Until then
+//! a recording is placed by what the devices report, which a driver may have wrong.
 
 use crate::media::{Audio, Media};
 use moody_model::{Item, Op, Parent, Project, Source, SourceId, Track, TrackSlot};

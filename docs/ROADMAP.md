@@ -73,7 +73,8 @@ tested (`cargo test` at the repository root):
   back. The round trip is stored per pair of devices and rates in the settings file
   (`~/Library/Application Support/Moody/settings.json`) and used to place every recording
   from then on (B-7). Until a pair has been measured, the latency the devices report is
-  used, which the sound spike showed to be off by milliseconds.
+  used. (Since 2026-12-22 that is the device's and its stream's on macOS, within 0.7 ms on
+  a MacBook's speakers and headphones; before, cpal's figure put such takes 26 to 30 ms late.)
 
 Recording work still open: the transport cannot be moved while recording (it can loop:
 loop recording, R-6, came with takes as lanes). Input monitoring, the waveform while

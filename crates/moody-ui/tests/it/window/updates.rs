@@ -234,6 +234,18 @@ fn the_about_window_shows_every_versions_notes_over_the_components() {
     rig.click(layout.news.center(), NONE);
     rig.frame(vec![], NONE);
     assert!(rig.app.about_layout().unwrap().news_shown);
+    assert!(said(&rig, &format!("Moody {}", moody_update::running())), "the running version's come first");
+    // The first version's are the last, below what fits.
+    let wheel = egui::Event::MouseWheel {
+        unit: egui::MouseWheelUnit::Point,
+        delta: egui::vec2(0.0, -100_000.0),
+        modifiers: NONE,
+        phase: egui::TouchPhase::Move,
+        source: egui::MouseWheelSource::Wheel,
+    };
+    let text = rig.app.about_layout().unwrap().text.center();
+    rig.frame(vec![egui::Event::PointerMoved(text), wheel], NONE);
+    rig.wait(0.5);
     assert!(said(&rig, "Moody 0.1.0-alpha.1"));
     // Typing filters the components and shows the first found.
     rig.text("serde");

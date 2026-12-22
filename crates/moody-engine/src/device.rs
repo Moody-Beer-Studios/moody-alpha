@@ -121,11 +121,40 @@ impl Stats {
     }
 }
 
-/// How long a buffer of `frames` lasts. cpal's capture and playback times are the callback
-/// time with one buffer and the device latency added; taking the buffer off again leaves
-/// the latency, which does not change with the buffer size (see the M0 sound spike).
-fn buffer_ns(frames: usize, rate: u32) -> u64 {
+/// How long `frames` last.
+fn frames_ns(frames: usize, rate: u32) -> u64 {
     frames as u64 * 1_000_000_000 / rate.max(1) as u64
+}
+
+/// The device's own latency, from the stamp of a buffer (`callback_ns`) to the sound: what
+/// CoreAudio says of the device and its stream (`coreaudio::latency`). cpal's own figure
+/// leaves the stream's out, which on a MacBook's microphone is all of its 30 ms, and adds
+/// the safety offset, which the stamp has already. `None` where only cpal can tell.
+fn device_latency_ns(device: &cpal::Device, output: bool, rate: u32) -> Option<u64> {
+    #[cfg(target_os = "macos")]
+    {
+        let id = crate::coreaudio::device(device.id().ok()?.id())?;
+        Some(frames_ns(crate::coreaudio::latency(id, output)? as usize, rate))
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = (device, output, rate);
+        None
+    }
+}
+
+/// What a callback uses for the latency: `device_latency_ns`, known once its stream is
+/// built (which may set the device's rate) and before it plays.
+#[derive(Default)]
+struct Latency(std::sync::OnceLock<Option<u64>>);
+
+impl Latency {
+    /// `by_cpal` is cpal's time between the callback and the sound: one buffer and what it
+    /// takes the latency to be.
+    fn ns(&self, by_cpal: Duration, frames: usize, rate: u32) -> u64 {
+        let told = self.0.get().copied().flatten();
+        told.unwrap_or_else(|| (by_cpal.as_nanos() as u64).saturating_sub(frames_ns(frames, rate)))
+    }
 }
 
 /// Hands the processor back to the main thread when the stream that owned it is dropped.
@@ -165,12 +194,14 @@ impl Output {
         let channels = (config.channels as usize).max(1);
         let cb_stats = stats.clone();
         let rate = config.sample_rate;
+        let latency = Arc::new(Latency::default());
+        let told = latency.clone();
         let data = move |out: &mut [f32], info: &cpal::OutputCallbackInfo| {
             let started = Instant::now();
             if let Some(p) = owned.processor.as_mut() {
                 let ts = info.timestamp();
-                let ahead = ts.playback.duration_since(ts.callback).as_nanos() as u64;
-                p.stamp(callback_ns(ts.callback), ahead.saturating_sub(buffer_ns(out.len() / channels, rate)));
+                let ahead = ts.playback.duration_since(ts.callback);
+                p.stamp(callback_ns(ts.callback), told.ns(ahead, out.len() / channels, rate));
                 p.process(out, channels);
             }
             cb_stats.count((out.len() / channels) as u64, started.elapsed().as_nanos() as u64);
@@ -183,7 +214,10 @@ impl Output {
                 stats.lose();
             }
         };
-        let built = device.build_output_stream(config, data, on_error, None).and_then(|s| s.play().map(|_| s));
+        let built = device.build_output_stream(config, data, on_error, None).and_then(|s| {
+            let _ = latency.0.set(device_latency_ns(device, true, rate));
+            s.play().map(|_| s)
+        });
         match built {
             Ok(stream) => Ok(Self { stream, home, rate: config.sample_rate, channels: config.channels }),
             Err(e) => Err((home.recv_timeout(Duration::from_secs(2)).ok(), Error::from_display(e))),
@@ -219,10 +253,11 @@ impl Input {
         let config = default.config();
         let (rate, channels) = (config.sample_rate, config.channels);
         let (mut feed, monitor) = make(rate, channels);
+        let latency = Arc::new(Latency::default());
+        let told = latency.clone();
         let data = move |input: &[f32], info: &cpal::InputCallbackInfo| {
             let ts = info.timestamp();
-            let behind = ts.callback.duration_since(ts.capture).as_nanos() as u64;
-            let latency = behind.saturating_sub(buffer_ns(input.len() / channels as usize, rate));
+            let latency = told.ns(ts.callback.duration_since(ts.capture), input.len() / channels as usize, rate);
             assert_no_alloc(|| feed.push(input, callback_ns(ts.callback), latency));
         };
         let lost = Arc::new(AtomicBool::new(false));
@@ -232,8 +267,29 @@ impl Input {
                 flag.store(true, Relaxed);
             }
         };
-        let stream = device.build_input_stream(config, data, on_error, None).and_then(|s| s.play().map(|_| s));
+        let stream = device.build_input_stream(config, data, on_error, None).and_then(|s| {
+            let _ = latency.0.set(device_latency_ns(device, false, rate));
+            s.play().map(|_| s)
+        });
         let stream = stream.map_err(Error::from_display)?;
         Ok((Self { _stream: stream, lost, rate, channels }, monitor))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_latency_the_system_tells_is_used_as_it_is_and_cpals_less_its_buffer() {
+        let by_cpal = Duration::from_nanos(frames_ns(512 + 114, 48_000));
+        let latency = Latency::default();
+        assert!(latency.ns(by_cpal, 512, 48_000).abs_diff(frames_ns(114, 48_000)) <= 1, "nothing told yet");
+        latency.0.set(Some(frames_ns(1439, 48_000))).unwrap();
+        assert_eq!(latency.ns(by_cpal, 512, 48_000), frames_ns(1439, 48_000));
+        assert_eq!(latency.ns(by_cpal, 128, 48_000), frames_ns(1439, 48_000), "whatever the buffer");
+        let untold = Latency::default();
+        untold.0.set(None).unwrap();
+        assert!(untold.ns(by_cpal, 512, 48_000).abs_diff(frames_ns(114, 48_000)) <= 1);
     }
 }

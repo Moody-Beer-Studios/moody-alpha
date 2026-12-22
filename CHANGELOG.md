@@ -3,12 +3,13 @@
 Each release of Moody, newest first. Moody shows the part since your last version after an
 update.
 
-## 0.1.0-alpha.2
+## 0.1.0-alpha.3
 
-Stretching sounds better, rendering can do more, and a REAPER project opens straight from Open….
+Stretching sounds better, rendering can do more, and REAPER projects open from inside Moody.
 
 One thing to know before you update: anything you stretched or transposed in the first alpha
-may sound a little different, because the stretching itself changed.
+may sound a little different, because the stretching itself changed. (There is no alpha.2: a fix
+came in just before it went out.)
 
 ### New
 
@@ -31,6 +32,9 @@ may sound a little different, because the stretching itself changed.
 
 ### Fixed
 
+- On a Mac, recordings land where you played them, also when you never measured the round-trip
+  latency. With a MacBook's own microphone they used to land almost 30 ms late. Recorded MIDI
+  shifts by a few milliseconds too. What you already recorded stays where it is.
 - An audio file outside the project's folder that another program changes while Moody plays it
   can no longer crash Moody.
 - A file louder than +20 LUFS no longer measures as silent.

@@ -6,6 +6,8 @@ mod ahead;
 mod auto;
 mod capture;
 mod click;
+#[cfg(target_os = "macos")]
+mod coreaudio;
 pub mod decode;
 mod device;
 mod devices;
