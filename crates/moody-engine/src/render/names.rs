@@ -164,8 +164,9 @@ pub fn today() -> String {
     #[cfg(target_os = "macos")]
     {
         let t = secs as libc::time_t;
-        // SAFETY: localtime_r writes the struct it is given and reads `t`.
+        // SAFETY: a `tm` is plain integers (and a pointer that may be null), so zeroes are one.
         let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+        // SAFETY: localtime_r writes the struct it is given and reads `t`.
         if !unsafe { libc::localtime_r(&t, &mut tm) }.is_null() {
             return format!("{:04}-{:02}-{:02}", tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday);
         }

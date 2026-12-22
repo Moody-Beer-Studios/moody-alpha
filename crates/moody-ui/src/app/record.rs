@@ -391,7 +391,7 @@ impl App {
                 channels: take.channels,
                 frames: take.frames,
             };
-            self.loader.load(source.id, take.path.clone(), hash);
+            self.loader.load(source.id, take.path.clone(), hash, self.store.as_ref().map(Store::dir));
             notes.push(take_level(take.peak));
             notes.push(format!("round trip {:.1} ms", take.round_trip * 1e3));
             if let Some(wave) = waves.iter_mut().find(|w| w.track == *track) {
@@ -472,7 +472,7 @@ impl App {
                 channels: captured.channels,
                 frames: captured.frames,
             };
-            self.loader.load(source.id, captured.path.clone(), hash);
+            self.loader.load(source.id, captured.path.clone(), hash, self.store.as_ref().map(Store::dir));
             let len = captured.frames as f64 / captured.rate as f64;
             secs += len;
             let (track, start) = (captured.track, captured.start);

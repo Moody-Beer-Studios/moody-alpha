@@ -303,6 +303,8 @@ impl Theme {
         v.extreme_bg_color = self.bg;
         v.faint_bg_color = self.lane;
         v.window_stroke = Stroke::new(1.0, self.line);
+        // egui's own falls 6 to the right and 10 down, too far off a tooltip.
+        v.popup_shadow = crate::kit::menu::SHADOW;
         v.hyperlink_color = self.accent;
         v.warn_fg_color = self.accent;
         v.error_fg_color = self.armed;

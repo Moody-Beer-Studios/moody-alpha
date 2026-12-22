@@ -135,6 +135,17 @@ pub(crate) fn plan(cache: &mut TuneCache, media: &Media, item: &Item, audio: &Ar
     tune
 }
 
+/// The shifted sound of each channel of `audio` through `tune` over source frames `from..to`,
+/// as it is played: what a stretch that makes sound of its own (`Vocoder`) is made from.
+pub(crate) fn shifted(tune: &Tune, audio: &Audio, from: usize, to: usize) -> Vec<Vec<f32>> {
+    let channel = |data: &[f32]| {
+        let mut hint = 0;
+        let read = |n: usize| tune.read(&tune.grains.taps(n as f64, &mut hint), n as f64, data, None);
+        (from..to.max(from)).map(read).collect()
+    };
+    audio.channels.iter().map(|c| channel(c)).collect()
+}
+
 /// The shifted sound of `audio` through `tune`, its channels summed, over source frames
 /// `from..to`: what the stretcher lines its grains up on when the item is warped too. Read
 /// between samples on a line: it only guides, and is not heard.

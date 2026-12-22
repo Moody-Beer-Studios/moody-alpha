@@ -25,6 +25,7 @@ impl Scene {
     /// An overlap of up to a quarter of a second is a crossfade, as in the spike.
     fn new(test: &str, until: f64) -> Self {
         let mut rig = Rig::open_with_files(test, vec![], None, Some("crossfade_max = 0.25\n"));
+        rig.app.empty_idea();
         for name in ["Part", "Double"] {
             rig.app.session_mut().run("track.add", json!({ "name": name })).unwrap();
         }

@@ -30,6 +30,7 @@ mod press;
 mod ties;
 mod window;
 pub use board::{BoardLayout, BoardView, NodeBox};
+pub(crate) use draw::draw_name_ground;
 pub(crate) use ties::LEARN;
 pub use window::FxWindowLayout;
 pub(crate) use window::{OPEN_WINDOW, TOGGLE_WINDOWS};

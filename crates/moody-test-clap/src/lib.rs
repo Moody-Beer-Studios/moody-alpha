@@ -399,6 +399,7 @@ unsafe extern "C" fn factory_create(
     dawdle();
     // SAFETY: the host passes a nul-terminated id.
     let id = unsafe { CStr::from_ptr(id) };
+    // SAFETY: the descriptors' ids are C string literals.
     let Some(index) = DESCRIPTORS[..offered()].iter().position(|d| unsafe { CStr::from_ptr(d.id) } == id) else {
         return std::ptr::null();
     };
@@ -475,6 +476,7 @@ unsafe extern "C" fn factory_create(
 /// # Safety
 /// `p` must come from `factory_create` and not be destroyed.
 unsafe fn this<'a>(p: *const clap_plugin) -> &'a mut Plugin {
+    // SAFETY: as the caller says.
     unsafe { &mut *((*p).plugin_data as *mut Plugin) }
 }
 
@@ -790,6 +792,7 @@ unsafe extern "C" fn plugin_process(p: *const clap_plugin, process: *const clap_
 /// # Safety
 /// `process` is the host's, valid for the call, with a stereo output.
 unsafe fn synth(plugin: &mut Plugin, process: &clap_process, frames: usize) {
+    // SAFETY: as the caller says.
     unsafe {
         if let Some(t) = process.transport.as_ref() {
             let beats = t.song_pos_beats as f64 / clap_sys::fixedpoint::CLAP_BEATTIME_FACTOR as f64;
@@ -890,6 +893,7 @@ unsafe extern "C" fn synth_value(p: *const clap_plugin, id: u32, out: *mut f64) 
         bad(Bad::Param);
         return false;
     };
+    // SAFETY: as above.
     unsafe { *out = f64::from_bits(value.load(Ordering::Relaxed)) };
     true
 }
@@ -1124,8 +1128,8 @@ unsafe extern "C" fn params_value(p: *const clap_plugin, id: u32, out: *mut f64)
 }
 
 unsafe extern "C" fn params_to_text(p: *const clap_plugin, id: u32, value: f64, out: *mut c_char, capacity: u32) -> bool {
-    // SAFETY: called by the host on a live plug-in.
     let index = id.wrapping_sub(EXTRA_BASE);
+    // SAFETY: called by the host on a live plug-in.
     if !has_param(unsafe { this(p) }, id) || capacity == 0 {
         bad(Bad::Param);
         return false;
@@ -1144,6 +1148,7 @@ unsafe extern "C" fn params_from_text(p: *const clap_plugin, id: u32, text: *con
     let text = unsafe { CStr::from_ptr(text) }.to_string_lossy();
     match text.trim().parse::<f64>() {
         Ok(v) if id == PARAM_GAIN => {
+            // SAFETY: as above.
             unsafe { *out = v };
             true
         }

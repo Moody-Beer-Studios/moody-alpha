@@ -99,6 +99,7 @@ mod mac {
             title_bar: false,
             assistant: None,
             reports: None,
+            updates: None,
         };
         let mut rig = Rig::with_app(test, App::new(options));
         let deadline = Instant::now() + std::time::Duration::from_secs(10);

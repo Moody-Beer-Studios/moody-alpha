@@ -637,3 +637,24 @@ fn a_track_that_hears_a_modular_hears_nothing_from_the_midi_ports() {
     let midi = MidiIn { track: Some(TrackId::new()), ..MidiIn::default() };
     assert!(!midi.hears("Keys", 0));
 }
+
+#[test]
+fn a_stem_without_its_fx_still_plays_through_its_instrument() {
+    let mut song = Song::new();
+    song.item(Clip::new(vec![Note::new(0, PPQ, 69, 127)], vec![]), 1.0, 1.0);
+    let mut props = song.project.track(song.track).unwrap().props.clone();
+    let params = std::collections::BTreeMap::from([("gain".to_string(), -12.0)]);
+    props.fx.push(FxSlot::new(FxKind::Builtin { name: "utility".into(), params }));
+    Op::SetTrack { id: song.track, props }.apply(&mut song.project).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let mut job = moody_engine::freeze::job(&song.project, song.track, SourceId::new(), dir.path(), RATE, &Media::new()).unwrap();
+    // The track's stem, not the mix of it alone that a freeze writes.
+    job.files[0].source = render::Source::Track(song.track);
+    let wet = run_job(&job, song.heard.clone()).remove(0);
+    job.settings.stem_fx = false;
+    let dry = run_job(&job, song.heard.clone()).remove(0);
+    let peak = |x: &[f32]| x.iter().fold(0.0f32, |m, s| m.max(s.abs()));
+    assert!((peak(&dry) - 0.25).abs() < 1e-3, "the instrument plays, the gain after it does not: {}", peak(&dry));
+    assert!((peak(&wet) / peak(&dry) - moody_dsp::db_to_gain(-12.0) as f32).abs() < 1e-3);
+    assert_eq!(onset(&dry, 0), onset(&wet, 0), "in time");
+}

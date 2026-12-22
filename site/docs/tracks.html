@@ -30,7 +30,7 @@
 <p class="lead">There is one kind of track. It can hold audio, MIDI and other tracks. A track with tracks inside it is their bus.</p>
 
 <h2>The track header</h2>
-<figure><img src="../img/headers.png" alt="Four track headers: the Drums folder, then Kick, Snare and Overheads inside it, each with M S R, a pan knob, a level and a second line of buttons" width="494" height="578"><figcaption>A drum folder and three of its tracks.</figcaption></figure>
+<figure class="live" data-demo="headers" data-h="412"><img src="../img/headers.png" alt="Four track headers: the Drums folder, then Kick, Snare and Overheads inside it, each with M S R, a pan knob, a level and a second line of buttons" width="494" height="578"><figcaption>A drum folder and three of its tracks.</figcaption></figure>
 <p>The first line has the name, <kbd>M</kbd> (mute), <kbd>S</kbd> (solo) and <kbd>R</kbd> (arm), the pan knob, and the level: drag it for the volume, double-click for 0 dB. The second line has the fx chain, its on-off dot, the inputs and outputs, automation, and on a folder the switch that edits its tracks as one. The header gets narrower or wider if you drag its right edge, and a track taller or lower if you drag its bottom edge; what does not fit wraps or is left for the right-click menu.</p>
 <p>Right-click a header for everything else you can do to that track.</p>
 
@@ -48,7 +48,7 @@
 
 <h2>Effects</h2>
 <p>The fx button in a header opens that track's chain. Each line has its on-off dot; click a name to open its window; <em>replace</em> swaps an effect for another in the same place. <em>Add fx</em> opens the palette on every effect Moody has and every plug-in it found; type a few letters.</p>
-<figure><img src="../img/fx-list.png" alt="The Vocal track's fx list, open under its header: EQ, Compressor and Limiter, each built-in, and Add fx" width="518" height="380"><figcaption>The vocal's chain.</figcaption></figure>
+<figure class="live" data-demo="fx" data-h="400"><img src="../img/fx-list.png" alt="The Vocal track's fx list, open under its header: EQ, Compressor and Limiter, each built-in, and Add fx" width="518" height="380"><figcaption>The vocal's chain.</figcaption></figure>
 <p>Moody's own effects: EQ, compressor, limiter, gate, saturation, overdrive, distortion and fuzz; reverbs (room, shimmer, plate, spring, gated, reverse, convolution, cloud); delays (plain, tape echo, pitch, reverse, multi-tap, granular, stutter); chorus, flanger, phaser, vibrato and tremolo; for guitar an amp that loads <code>.nam</code> captures, a cabinet that loads impulse responses, wah, octaver and a pedal board, where effects and plug-ins are wired as a graph; and a tuner, an analyser and a loudness meter.</p>
 
 <h2>Plug-ins</h2>
@@ -59,5 +59,6 @@
 <p class="next"><a href="midi.html">← MIDI, the Editor and drums</a><a href="automation.html">Automation →</a></p>
 </main>
 </div>
+<script src="live.js" defer></script>
 </body>
 </html>

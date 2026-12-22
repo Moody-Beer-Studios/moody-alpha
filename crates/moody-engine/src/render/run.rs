@@ -10,7 +10,7 @@
 use super::encode::{self, Spec};
 use super::{FileKind, Planned, Settings, Source, TAIL_CAP};
 use crate::media::Media;
-use crate::plan::{KernelCache, Plan, compile_in};
+use crate::plan::{KernelCache, Plan, compile_dry, compile_in};
 use crate::pool::{Pool, Threads};
 use crate::processor::{MAX_BLOCK, Processor, Tap};
 use crate::rack::Rack;
@@ -55,7 +55,36 @@ impl Job {
     pub fn compile(&self, rack: &mut Rack) -> Plan {
         let mut kernels = KernelCache::default();
         let project = self.heard();
-        compile_in(&project, &self.media, self.rate as f64, Quality::Offline, &mut kernels, rack)
+        let mut plan = compile_in(&project, &self.media, self.rate as f64, Quality::Offline, &mut kernels, rack);
+        let dry = self.dry_tracks();
+        if !dry.is_empty() {
+            // The same instances: the passes run one after another, never both at once.
+            let rate = self.rate as f64;
+            plan.dry = Some(Arc::new(compile_dry(&project, &self.media, rate, Quality::Offline, &mut kernels, rack, &dry)));
+        }
+        plan
+    }
+
+    /// The tracks a job without the stems' fx runs dry: each stem's and every track under
+    /// it. None when the stems keep their fx.
+    fn dry_tracks(&self) -> Vec<TrackId> {
+        if self.settings.stem_fx {
+            return Vec::new();
+        }
+        let flat = self.project.tracks_flat();
+        let mut out = Vec::new();
+        for file in self.files.iter().filter(|f| !f.is_midi()) {
+            let Source::Track(id) = file.source else { continue };
+            let Some(at) = flat.iter().position(|(t, _)| t.id == id) else { continue };
+            let depth = flat[at].1;
+            let under = flat[at + 1..].iter().take_while(|(_, d)| *d > depth).map(|(t, _)| t.id);
+            for id in std::iter::once(id).chain(under) {
+                if !out.contains(&id) {
+                    out.push(id);
+                }
+            }
+        }
+        out
     }
 
     /// The tracks whose sound reaches a file of the job, when that is not all of them: a
@@ -136,6 +165,58 @@ pub struct Reading {
     pub true_peak: f64,
 }
 
+/// How many columns a file's waveform has (`Wave`), whatever its length.
+pub const COLUMNS: usize = 300;
+
+/// A file's waveform as the window draws it: the highest sample of each of `COLUMNS` equal
+/// stretches of it (a mono file's one channel, a stereo file's louder), gathered as it is
+/// written. A column at 1 or over holds a sample at or over full scale: it clipped.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Wave {
+    pub columns: Vec<f32>,
+    /// How long the file is, seconds.
+    pub secs: f64,
+    /// How much of it is written, from 0 to 1: the columns past it are still to come.
+    pub reached: f64,
+}
+
+/// A stretch of a file that clipped, seconds from its start.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Clip {
+    pub from: f64,
+    pub to: f64,
+}
+
+impl Wave {
+    fn new(secs: f64) -> Wave {
+        Wave { columns: vec![0.0; COLUMNS], secs, reached: 0.0 }
+    }
+
+    /// The stretches that clipped: runs of columns at full scale or over.
+    pub fn clips(&self) -> Vec<Clip> {
+        let mut out: Vec<Clip> = Vec::new();
+        let at = |c: usize| c as f64 * self.secs / self.columns.len().max(1) as f64;
+        let mut run: Option<usize> = None;
+        for (c, &peak) in self.columns.iter().chain([&0.0]).enumerate() {
+            match (peak >= 1.0, run) {
+                (true, None) => run = Some(c),
+                (false, Some(first)) => {
+                    out.push(Clip { from: at(first), to: at(c) });
+                    run = None;
+                }
+                _ => {}
+            }
+        }
+        out
+    }
+
+    /// The waveform after a gain of `db`.
+    fn scaled(&self, db: f64) -> Wave {
+        let g = moody_dsp::db_to_gain(db);
+        Wave { columns: self.columns.iter().map(|c| c * g).collect(), ..*self }
+    }
+}
+
 /// How a file of a job ended.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FileResult {
@@ -146,12 +227,16 @@ pub struct FileResult {
     pub outcome: Outcome,
     /// How loud it is, once written.
     pub reading: Option<Reading>,
+    /// Its waveform, once written.
+    pub wave: Option<Wave>,
+    /// The gain normalizing gave it, dB.
+    pub gain: Option<f64>,
 }
 
 impl FileResult {
     /// A file that was not written.
     pub fn not_written(name: String, path: PathBuf, outcome: Outcome) -> FileResult {
-        FileResult { name, path, outcome, reading: None }
+        FileResult { name, path, outcome, reading: None, wave: None, gain: None }
     }
 }
 
@@ -165,6 +250,11 @@ pub struct Progress {
     /// The rate the frames are at, and when the first pass began: for `speed`.
     rate: AtomicU64,
     began: std::sync::OnceLock<std::time::Instant>,
+    ended: std::sync::OnceLock<std::time::Instant>,
+    /// Each file's waveform so far, by its place in the job, as the pass writes it.
+    waves: std::sync::Mutex<Vec<Option<Wave>>>,
+    /// Bringing the files of a pass to the normalize target.
+    normalizing: AtomicBool,
 }
 
 impl Progress {
@@ -183,14 +273,25 @@ impl Progress {
     /// written to every file count, so a pass of a master and three stems counts four times.
     pub fn speed(&self) -> Option<f64> {
         let began = self.began.get()?;
-        let secs = began.elapsed().as_secs_f64();
+        let secs = self.elapsed().unwrap_or_else(|| began.elapsed()).as_secs_f64();
         let rate = self.rate.load(Relaxed);
         (secs > 0.0 && rate > 0).then(|| self.frames.load(Relaxed) as f64 / rate as f64 / secs)
     }
 
-    /// Seconds since the first pass began.
+    /// Seconds since the first pass began, until the last file ended.
     pub fn elapsed(&self) -> Option<std::time::Duration> {
-        self.began.get().map(|b| b.elapsed())
+        let began = self.began.get()?;
+        Some(self.ended.get().map_or_else(|| began.elapsed(), |e| e.duration_since(*began)))
+    }
+
+    /// The waveform of the file at `n` as far as it is written; none before its pass.
+    pub fn wave(&self, n: usize) -> Option<Wave> {
+        self.waves.lock().ok()?.get(n).cloned().flatten()
+    }
+
+    /// Whether it is bringing files to the normalize target.
+    pub fn normalizing(&self) -> bool {
+        self.normalizing.load(Relaxed)
     }
 
     pub fn cancel(&self) {
@@ -280,12 +381,20 @@ pub fn run_on(
     progress.total.store(lengths.iter().sum::<usize>() as u64, Relaxed);
     progress.rate.store(job.rate as u64, Relaxed);
     let _ = progress.began.set(std::time::Instant::now());
-    let (mut processor, _control) = Processor::new(plan.clone());
+    if let Ok(mut waves) = progress.waves.lock() {
+        *waves = vec![None; job.files.len()];
+    }
+    let (mut wet, _control) = Processor::new(plan.clone());
+    // Stems without their fx run from a plan of their own, in which those are bypassed.
+    let mut dry = plan.dry.as_ref().map(|dry| Processor::new(dry.clone()));
     let pool = Pool::new(threads);
     if let Some(pool) = &pool {
         pool.set_parallel_from(std::time::Duration::ZERO);
     }
-    processor.set_pool(pool.as_ref().map(Pool::workers));
+    wet.set_pool(pool.as_ref().map(Pool::workers));
+    if let Some((dry, _)) = &mut dry {
+        dry.set_pool(pool.as_ref().map(Pool::workers));
+    }
     let spec = Spec {
         format: job.settings.format,
         depth: job.settings.depth_for_format(),
@@ -296,6 +405,9 @@ pub fn run_on(
         bitrate: job.settings.bitrate,
     };
     let through = job.settings.through_master;
+    // Normalized files are written as float first, then brought to the target from there.
+    let normalizing = job.settings.normalize != super::Normalize::Off;
+    let float_spec = Spec { format: super::Format::Wav, depth: super::Depth::Float32, dither: false, ..spec };
     let mut done = vec![false; job.files.len()];
     for (n, file) in job.files.iter().enumerate() {
         if std::mem::replace(&mut done[n], true) {
@@ -330,11 +442,14 @@ pub fn run_on(
             _ => {
                 let joins = |f: &Planned| {
                     let range = f.from.to_bits() == file.from.to_bits() && f.to.to_bits() == file.to.to_bits();
-                    let mix = match output(plan, f.source) {
-                        Some(None) => true,
-                        Some(Some(_)) => !through,
-                        None => false,
-                    };
+                    // A stem without its fx cannot share a pass with the master, which hears them.
+                    let alike = job.settings.stem_fx || output(plan, f.source).map(|o| o.is_none()) == Some(out.is_none());
+                    let mix = alike
+                        && match output(plan, f.source) {
+                            Some(None) => true,
+                            Some(Some(_)) => !through,
+                            None => false,
+                        };
                     range && f.route == file.route && mix && !matches!(f.kind, FileKind::Midi { .. })
                 };
                 let shared: Vec<usize> = (n + 1..job.files.len()).filter(|&m| !done[m] && joins(&job.files[m])).collect();
@@ -351,6 +466,12 @@ pub fn run_on(
                 }
             }
         }
+        // A pass of stems without their fx runs the dry plan, whose latencies are its own.
+        let dry_pass = plan.dry.is_some() && out.is_some();
+        let plan = match &plan.dry {
+            Some(dry) if dry_pass => dry,
+            _ => plan,
+        };
         // Each file's own: where its sound is, and how much of the pass comes before it.
         let mut members = Vec::new();
         for &m in &pass.files {
@@ -373,22 +494,49 @@ pub fn run_on(
                 n: m,
                 sound,
                 skip: latency,
-                part: partial(&file.path),
-                spec: Spec { seed: file.seed(), ..spec },
+                part: if normalizing { float_part(&file.path) } else { partial(&file.path) },
+                spec: if normalizing { float_spec } else { Spec { seed: file.seed(), ..spec } },
             });
         }
         let len = lengths[n];
+        let processor = match dry.as_mut().filter(|_| dry_pass) {
+            Some(dry) => &mut dry.0,
+            None => &mut wet,
+        };
         processor.start_render_stems(pass.from, pass.to, pass.tap, &pass.stems);
         processor.start_route(pass.route);
         processor.warm(WARM, BLOCK);
-        for (m, outcome) in render_pass(&mut processor, &members, len, progress, &spoiled) {
+        let mut ended = render_pass(processor, &members, len, job.rate, progress, &spoiled);
+        // Normalized: each file's gain, or one for the pass, then the file made from its float.
+        let mut gains = vec![None; ended.len()];
+        if normalizing {
+            let target = job.settings.normalize;
+            let each: Vec<Option<f64>> = ended.iter().map(|(_, o)| o.as_ref().ok().and_then(|r| target.gain(*r))).collect();
+            let shared = each.iter().flatten().copied().reduce(f64::min);
+            gains = if job.settings.normalize_each { each } else { each.iter().map(|g| g.and(shared)).collect() };
+            progress.normalizing.store(true, Relaxed);
+            for ((m, outcome), gain) in ended.iter_mut().zip(&gains) {
+                let file = &job.files[*m];
+                if outcome.is_ok() {
+                    let spec = Spec { seed: file.seed(), ..spec };
+                    *outcome = rescale(&float_part(&file.path), &partial(&file.path), spec, gain.unwrap_or(0.0), progress);
+                }
+                let _ = std::fs::remove_file(float_part(&file.path));
+            }
+            progress.normalizing.store(false, Relaxed);
+        }
+        for ((m, outcome), gain) in ended.into_iter().zip(gains) {
             let file = &job.files[m];
             let part = partial(&file.path);
             let outcome = match outcome {
                 Ok(reading) => match settle(&part, &file.path, &file.base) {
                     Ok(path) => {
                         let name = path.file_name().map_or_else(|| file.name.clone(), |n| n.to_string_lossy().into_owned());
-                        report(m, FileResult { name, path, outcome: Outcome::Wrote, reading: Some(reading) });
+                        let wave = progress.wave(m).map(|w| w.scaled(gain.unwrap_or(0.0)));
+                        if let (Some(wave), Ok(mut waves)) = (&wave, progress.waves.lock()) {
+                            waves[m] = Some(wave.clone());
+                        }
+                        report(m, FileResult { name, path, outcome: Outcome::Wrote, reading: Some(reading), wave, gain });
                         continue;
                     }
                     Err(e) => Outcome::Failed(format!("{}: {e}", file.path.display())),
@@ -398,6 +546,41 @@ pub fn run_on(
             let _ = std::fs::remove_file(&part);
             report(m, FileResult::not_written(file.name.clone(), file.path.clone(), outcome));
         }
+    }
+    let _ = progress.ended.set(std::time::Instant::now());
+}
+
+/// Where a normalized file is rendered to as float, beside where it goes, hidden.
+fn float_part(path: &Path) -> PathBuf {
+    let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    path.with_file_name(format!(".{name}.float.part"))
+}
+
+/// Writes `to` with `spec` from the float WAV at `from`, `db` louder: the second step of a
+/// normalized file. No plug-in runs; only the gain, the dither and the encoder.
+fn rescale(from: &Path, to: &Path, spec: Spec, db: f64, progress: &Progress) -> Result<Reading, Outcome> {
+    let failed = |e: &dyn std::fmt::Display| Outcome::Failed(format!("{}: {e}", from.display()));
+    let mut reader = hound::WavReader::open(from).map_err(|e| failed(&e))?;
+    let channels = reader.spec().channels as usize;
+    let gain = moody_dsp::db_to_gain(db);
+    let mut samples = reader.samples::<f32>();
+    let mut feed = |l: &mut [f32], r: &mut [f32]| -> Option<usize> {
+        if progress.cancelled() {
+            return None;
+        }
+        let mut n = 0;
+        while n < l.len() {
+            let Some(Ok(a)) = samples.next() else { break };
+            let b = if channels > 1 { samples.next().and_then(Result::ok).unwrap_or(a) } else { a };
+            (l[n], r[n]) = (a * gain, b * gain);
+            n += 1;
+        }
+        Some(n)
+    };
+    match encode::write(to, spec, &mut feed) {
+        Ok(Some(reading)) => Ok(reading),
+        Ok(None) => Err(Outcome::Cancelled),
+        Err(why) => Err(Outcome::Failed(why)),
     }
 }
 
@@ -454,10 +637,18 @@ fn render_pass(
     processor: &mut Processor,
     members: &[Member],
     len: usize,
+    rate: u32,
     progress: &Progress,
     spoiled: &dyn Fn() -> Option<String>,
 ) -> Vec<(usize, Result<Reading, Outcome>)> {
     let total = members.iter().map(|m| m.skip).max().unwrap_or(0) + len;
+    if let Ok(mut waves) = progress.waves.lock() {
+        for member in members {
+            if let Some(w) = waves.get_mut(member.n) {
+                *w = Some(Wave::new(len as f64 / rate as f64));
+            }
+        }
+    }
     std::thread::scope(|scope| {
         let mut writers = Vec::new();
         for member in members {
@@ -514,6 +705,7 @@ fn render_pass(
                     Sound::Stem(k) => processor.stem(k, n),
                 };
                 let (l, r) = (l[from - at..to - at].to_vec(), r[from - at..to - at].to_vec());
+                gather(progress, member, len, from - member.skip, &l, &r);
                 // A writer that stopped has said why; the others go on.
                 if tx.send(Piece::Frames(l, r)).is_ok() {
                     progress.frames.fetch_add((to - from) as u64, Relaxed);
@@ -540,6 +732,27 @@ fn render_pass(
         ended
     })
 }
+/// Adds frames `l` and `r` of a member, the first at `at` in its file of `len`, to its
+/// waveform: a column holds the highest of its frames.
+fn gather(progress: &Progress, member: &Member, len: usize, at: usize, l: &[f32], r: &[f32]) {
+    let Ok(mut waves) = progress.waves.lock() else { return };
+    let Some(Some(wave)) = waves.get_mut(member.n) else { return };
+    let mono = member.spec.channels == super::Channels::Mono;
+    let mut i = 0;
+    while i < l.len() {
+        let column = ((at + i) * COLUMNS / len.max(1)).min(COLUMNS - 1);
+        // The frames of this column within the slice.
+        let next = (((column + 1) * len).div_ceil(COLUMNS)).saturating_sub(at).clamp(i + 1, l.len());
+        let peak = l[i..next].iter().zip(&r[i..next]).fold(0.0f32, |m, (a, b)| match mono {
+            true => m.max((0.5 * (a + b)).abs()),
+            false => m.max(a.abs()).max(b.abs()),
+        });
+        wave.columns[column] = wave.columns[column].max(peak);
+        i = next;
+    }
+    wave.reached = ((at + l.len()) as f64 / len.max(1) as f64).min(1.0);
+}
+
 /// Writes a `.mid` of `file` (N-6): what its source's MIDI tracks play over its range, as a
 /// render's files are written, under a hidden name first.
 fn write_midi(job: &Job, file: &Planned, title: &str) -> FileResult {
@@ -564,7 +777,7 @@ fn write_midi(job: &Job, file: &Planned, title: &str) -> FileResult {
     match settled {
         Ok(path) => {
             let name = path.file_name().map_or_else(|| file.name.clone(), |n| n.to_string_lossy().into_owned());
-            FileResult { name, path, outcome: Outcome::Wrote, reading: None }
+            FileResult { name, path, outcome: Outcome::Wrote, reading: None, wave: None, gain: None }
         }
         Err(e) => {
             let _ = std::fs::remove_file(&part);

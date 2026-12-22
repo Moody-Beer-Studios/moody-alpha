@@ -122,3 +122,47 @@ img { max-width: 100%; height: auto; }
   .docs nav ol { columns: 2; }
 }
 main td:nth-child(2) > code { white-space: nowrap; }
+
+/* ---- the docs' live windows (docs/live.js) ------------------------------------------ */
+
+.docs main { min-width: 0; }
+.docs figure.live { margin: 1.8rem 0 2.2rem; }
+.docs figure.live [hidden] { display: none; }
+@media (min-width: 70rem) { .docs figure.live { width: min(65rem, calc(50vw + 14rem)); } }
+.live-pan { overflow-x: auto; overflow-y: hidden; border: 1px solid var(--line); border-radius: 8px 8px 0 0; background: #13151b; scrollbar-width: thin; }
+.live-box { position: relative; overflow: hidden; }
+.live-box iframe { display: block; border: 0; transform-origin: 0 0; opacity: 0; transition: opacity 0.3s; color-scheme: dark; }
+.live.ready .live-box iframe { opacity: 1; }
+.live-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 0.9rem;
+  align-items: center;
+  position: relative;
+  padding: 0.75rem 0.9rem 0.8rem;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  background: var(--dusk);
+}
+.live.mine .live-pan { border-color: var(--amber); }
+.live-bar button { font: inherit; color: var(--mist); background: none; border: 0; padding: 0; cursor: pointer; }
+.live-bar button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.live-bar .live-main { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--amber); color: var(--night); display: grid; place-items: center; }
+.live-main svg { width: 1rem; height: 1rem; fill: currentColor; }
+.docs main .live-says { margin: 0; line-height: 1.45; color: var(--mist); }
+.live-side { display: flex; gap: 0.4rem; align-items: center; }
+.live-bar .live-btn { min-height: 2.1rem; padding: 0 0.75rem; font-size: 0.875rem; border: 1px solid var(--shade); border-radius: 6px; white-space: nowrap; }
+.live-bar .live-btn:hover { border-color: var(--faint); }
+.live-bar .live-key { min-width: 2.1rem; padding: 0 0.4rem; }
+.live-bar .live-btn.lit { background: var(--amber); border-color: var(--amber); color: var(--night); }
+.live-dots { position: absolute; left: 0; right: 0; top: -1px; display: flex; gap: 2px; }
+.live-dots button { flex: 1; height: 13px; position: relative; }
+.live-dots button::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--shade); }
+.live-dots button:hover::before { height: 5px; }
+.live-dots button.past::before { background: #8a6a2c; }
+.live-dots button[aria-current]::before { background: var(--amber); }
+@media (max-width: 40rem) {
+  .live-bar { grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem 0.8rem; align-items: start; }
+  .live-side { grid-column: 1 / -1; flex-wrap: wrap; }
+}

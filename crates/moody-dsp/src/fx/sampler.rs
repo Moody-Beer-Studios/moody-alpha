@@ -40,9 +40,8 @@ pub const KEEP_LENGTH: usize = 1;
 /// How long a grain of Keep length lasts, seconds: two overlap at any time.
 const GRAIN_SECS: f64 = 0.03;
 /// How far a grain may start from where the sound is to match the grain it takes over
-/// from, seconds: half the period of the lowest note kept in phase (about 80 Hz), as the
-/// stretcher's (`stretch::TOLERANCE`).
-const SLIDE_SECS: f64 = crate::stretch::TOLERANCE;
+/// from, seconds: half the period of the lowest note kept in phase (about 80 Hz).
+const SLIDE_SECS: f64 = 0.006;
 /// How much of the two grains is compared to find that start, source frames, and how
 /// sparsely.
 const MATCH_FRAMES: usize = 384;

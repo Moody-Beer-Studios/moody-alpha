@@ -11,9 +11,11 @@
 //! the same output to the bit (what keeps an edit group's mics in phase).
 //!
 //! The chain is held to the map exactly at *anchors*: the map's own points (warp markers),
-//! the attacks found in the source (so a hit is played once, where the map puts it, and is
-//! not smeared over two grains). Between two anchors the grains are spaced evenly so that
-//! one falls on each, and the chain between them depends on nothing else: any part can be
+//! the source's attacks (so a hit is played once, where the map puts it, and is not smeared
+//! over two grains), which the caller finds. After an attack the source plays on at its own
+//! speed for a moment, so that a pick or a stick is heard as it was, and the sustain after
+//! it takes up the stretch. Between two anchors the grains are spaced evenly so that one
+//! falls on each, and the chain between them depends on nothing else: any part can be
 //! planned on its own and gets the grains the whole would have there. (A point every
 //! second was tried, to bound how far back a plan looks; it put a seam in held tones.)
 //!
@@ -24,18 +26,16 @@
 
 use std::f32::consts::FRAC_PI_2;
 
-/// The nominal distance between grain centres, seconds; a grain lasts twice as long.
-pub const HOP: f64 = 0.012;
-/// How far a grain may slide from where the map puts it to line up with its neighbours,
-/// seconds: half the period of the lowest note kept fully in phase (about 80 Hz).
-pub const TOLERANCE: f64 = 0.006;
-/// How far past the points around the asked span attacks are looked for, seconds of
-/// output, so that those found near them are the same however wide the span asked for.
-const LOOK: f64 = 1.0;
+/// The nominal distance between grain centres of `Wsola::GENERAL`, seconds.
+pub const HOP: f64 = 0.020;
+/// How long the source plays at its own speed after an attack, seconds of output.
+pub const HOLD: f64 = 0.020;
+/// The most of the way to the next anchor that takes, of the output and of the source.
+const HOLD_SHARE: f64 = 0.4;
 /// An attack this close to a point of the map is that point, seconds.
-const NEAR_ANCHOR: f64 = 0.02;
-/// Frames of the attack finder, at any rate; aligned to the source's frame 0.
-const FRAME: i64 = 256;
+pub(crate) const NEAR_ANCHOR: f64 = 0.02;
+/// Frames the guide holds past what the grains read.
+const MARGIN: i64 = 1024;
 /// The coarse search for a grain's place runs on the source averaged over this many frames.
 const COARSE: i64 = 4;
 
@@ -49,11 +49,16 @@ pub struct Input<'a> {
     pub rate: f64,
     /// Output position (seconds, in the caller's frame) to source position (seconds):
     /// increasing, continuous.
-    pub map: &'a dyn Fn(f64) -> f64,
+    pub map: &'a (dyn Fn(f64) -> f64 + Sync),
     /// Its inverse.
     pub inverse: &'a dyn Fn(f64) -> f64,
     /// Output positions where the output must be exactly where the map says: its points.
     pub anchors: &'a [f64],
+    /// The attacks of the guide between two times of the source, seconds, in order: the
+    /// same ones whatever stretch is asked for, or a part would not play as the whole does.
+    pub attacks: &'a dyn Fn(f64, f64) -> Vec<f64>,
+    /// Where the source begins and ends, seconds: the guide may hold less of it.
+    pub ends: (f64, f64),
     /// The output positions that will be played, seconds.
     pub span: (f64, f64),
 }
@@ -133,8 +138,31 @@ pub trait Stretcher: Send + Sync {
 }
 
 /// Moody's own stretcher: WSOLA, held to the map at its points and at attacks.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct Wsola;
+#[derive(Clone, Copy, Debug)]
+pub struct Wsola {
+    /// The nominal distance between grain centres, seconds; a grain lasts twice as long.
+    pub hop: f64,
+    /// How far a grain may slide from where the map puts it to line up with its neighbours,
+    /// seconds: half the period of the lowest note kept fully in phase.
+    pub tolerance: f64,
+    /// What a slide of the whole tolerance costs against how well a grain lines up (1 is
+    /// perfectly): without it a voice wanders off the map for a hair's better match.
+    pub pull: f64,
+}
+
+impl Wsola {
+    /// For anything: down to about 42 Hz, a bass's low E, and under the 55 Hz of a guitar
+    /// tuned down to A. (A hop of 12 ms, as it was at first, warbled more.)
+    pub const GENERAL: Self = Self { hop: HOP, tolerance: 0.012, pull: 0.1 };
+    /// For speech and singing, down to about 83 Hz: a syllable changes within a long grain.
+    pub const VOICE: Self = Self { hop: 0.012, tolerance: 0.006, pull: 0.3 };
+}
+
+impl Default for Wsola {
+    fn default() -> Self {
+        Self::GENERAL
+    }
+}
 
 impl Stretcher for Wsola {
     /// None: the source is in memory, so a grain can read ahead of where it is heard.
@@ -143,7 +171,7 @@ impl Stretcher for Wsola {
     }
 
     fn plan(&self, input: &Input) -> Grains {
-        plan(input)
+        plan(self, input)
     }
 }
 
@@ -162,7 +190,7 @@ impl Guide {
         // Nothing is beyond what the channels hold.
         let lo = channels.iter().map(|(_, at)| *at).min().unwrap_or(0);
         let hi = channels.iter().map(|(d, at)| at + d.len() as i64).max().unwrap_or(0);
-        let (from, to) = (from.max(lo - FRAME * 4), to.min(hi + FRAME * 4).max(from.max(lo - FRAME * 4)));
+        let (from, to) = (from.max(lo - MARGIN), to.min(hi + MARGIN).max(from.max(lo - MARGIN)));
         let mut full = vec![0.0f32; (to - from) as usize];
         for &(data, at) in channels {
             let a = (at.max(from) - from) as usize;
@@ -196,67 +224,50 @@ impl Guide {
     }
 }
 
-/// The attacks in the guide between source frames `from` and `to`, frames: a frame whose
-/// change (the energy of the difference, which favours the highs an attack brings) rises
-/// tenfold over the two before and is above −70 dB, placed on the first
-/// sample that reaches a third of the frame's peak. Frames are counted from frame 0, so
-/// the same attacks are found whatever stretch is searched.
-fn attacks(guide: &Guide, rate: f64, from: i64, to: i64) -> Vec<i64> {
-    let first = from.div_euclid(FRAME);
-    let last = to.div_euclid(FRAME);
-    let energy = |j: i64| -> f64 {
-        let u0 = j * FRAME;
-        (u0..u0 + FRAME).map(|u| (guide.get(u) - guide.get(u - 1)) as f64).map(|d| d * d).sum::<f64>()
-    };
-    let floor = FRAME as f64 * 1e-7;
-    let mut out: Vec<i64> = Vec::new();
-    let (mut e2, mut e1) = (energy(first - 2), energy(first - 1));
-    for j in first..=last {
-        let e = energy(j);
-        if e > floor && e > 10.0 * (e1 + e2) * 0.5 {
-            let u0 = j * FRAME;
-            let peak = (u0..u0 + FRAME * 2).map(|u| guide.get(u).abs()).fold(0.0f32, f32::max);
-            let onset = (u0 - FRAME..u0 + FRAME * 2).find(|u| guide.get(*u).abs() >= peak / 3.0).unwrap_or(u0);
-            let at = onset;
-            // A second rise within the same hit is the same attack.
-            if out.last().is_none_or(|last| (at - last) as f64 > NEAR_ANCHOR * rate) {
-                out.push(at);
-            }
-        }
-        (e2, e1) = (e1, e);
-    }
-    out.retain(|u| *u >= from && *u <= to);
-    out
-}
-
 /// The stretch of output whose anchors decide `span`: back to the map's last point before
-/// it, on to its first point after it (or to the ends of the source where there is none),
-/// so that the attacks between are found the same whatever span is asked for.
+/// it, on to its first point after it, or to the ends of the source where there is none.
 fn region(input: &Input) -> (f64, f64) {
-    let (lo, hi) = input.span;
-    let rate = input.rate;
-    let start = input.guide.iter().map(|(_, at)| *at).min().unwrap_or(0) as f64 / rate;
-    let end = input.guide.iter().map(|(d, at)| at + d.len() as i64).max().unwrap_or(0) as f64 / rate;
+    let ((lo, hi), (start, end)) = (input.span, input.ends);
     let before = input.anchors.iter().copied().filter(|a| *a <= lo).fold(f64::NAN, f64::max);
     let after = input.anchors.iter().copied().filter(|a| *a >= hi).fold(f64::NAN, f64::min);
-    let from = if before.is_nan() { (input.inverse)(start) } else { before - LOOK };
-    let to = if after.is_nan() { (input.inverse)(end) } else { after + LOOK };
-    (from.min(lo - LOOK), to.max(hi + LOOK))
+    let from = if before.is_nan() { (input.inverse)(start) } else { before };
+    let to = if after.is_nan() { (input.inverse)(end) } else { after };
+    (from.min(lo), to.max(hi))
+}
+
+/// A place the chain is held to the map at: where, and for how long after it the source
+/// plays at its own speed at most, seconds of output (0 where nothing is struck).
+#[derive(Clone, Copy, Debug)]
+struct Anchor {
+    x: f64,
+    hold: f64,
 }
 
 /// The anchors in `region`, in order: the map's points and the attacks not on one of them.
-fn anchors(input: &Input, guide: &Guide, (from, to): (f64, f64)) -> Vec<f64> {
-    let rate = input.rate;
-    let mut held: Vec<f64> = input.anchors.iter().copied().filter(|x| *x >= from && *x <= to).collect();
-    let (s0, s1) = ((input.map)(from), (input.map)(to));
-    for u in attacks(guide, rate, (s0 * rate).floor() as i64, (s1 * rate).ceil() as i64) {
-        let x = (input.inverse)(u as f64 / rate);
-        if x >= from && x <= to && input.anchors.iter().all(|a| (a - x).abs() > NEAR_ANCHOR) {
-            held.push(x);
+/// A point with an attack on it (most are put on one) is held as the attack would be.
+fn anchors(input: &Input, (from, to): (f64, f64)) -> Vec<Anchor> {
+    let mut held: Vec<Anchor> =
+        (input.anchors.iter()).filter(|x| **x >= from && **x <= to).map(|x| Anchor { x: *x, hold: 0.0 }).collect();
+    let points = held.len();
+    for u in (input.attacks)((input.map)(from - NEAR_ANCHOR), (input.map)(to + NEAR_ANCHOR)) {
+        let x = (input.inverse)(u);
+        let mut on_point = false;
+        for p in held[..points].iter_mut().filter(|p| (p.x - x).abs() <= NEAR_ANCHOR) {
+            p.hold = p.hold.max(HOLD + (x - p.x).max(0.0));
+            on_point = true;
+        }
+        if !on_point && x >= from && x <= to {
+            held.push(Anchor { x, hold: HOLD });
         }
     }
-    held.sort_by(f64::total_cmp);
-    held.dedup_by(|a, b| (*a - *b).abs() < 1e-9);
+    held.sort_by(|a, b| a.x.total_cmp(&b.x));
+    held.dedup_by(|b, a| {
+        let same = b.x - a.x < 1e-9;
+        if same {
+            a.hold = a.hold.max(b.hold);
+        }
+        same
+    });
     held
 }
 
@@ -289,7 +300,7 @@ struct Overlap {
 /// Where between `nominal - tolerance` and `nominal + tolerance` a grain reads most like
 /// its placed neighbours over `overlaps`: a coarse search on the averaged guide, then a
 /// fine one around the best. Ties, silence included, go to the nominal place.
-fn best_shift(guide: &Guide, nominal: i64, tolerance: i64, overlaps: &[Overlap], most: i64) -> i64 {
+fn best_shift(guide: &Guide, nominal: i64, (tolerance, pull): (i64, f64), overlaps: &[Overlap], most: i64) -> i64 {
     // Past `most` the grain would read what the next anchor plays (an attack, twice).
     if nominal - tolerance > most {
         return most;
@@ -305,9 +316,9 @@ fn best_shift(guide: &Guide, nominal: i64, tolerance: i64, overlaps: &[Overlap],
             let (ab, aa, bb) = agree(guide, coarse, a, b, len.max(1));
             total += ab / (aa * bb + 1e-20).sqrt();
         }
-        // Prefer the nominal place by a hair, so that equal scores (a steady tone, silence)
-        // always choose it.
-        total - (shift - nominal).abs() as f64 * 1e-9
+        // The nearer the nominal place the better, which also settles equal scores (a
+        // steady tone, silence).
+        total - (shift - nominal).abs() as f64 * pull * overlaps.len() as f64 / tolerance.max(1) as f64
     };
     let reach = tolerance / COARSE;
     let start = if allowed(nominal) { nominal } else { most };
@@ -338,48 +349,57 @@ fn best_shift(guide: &Guide, nominal: i64, tolerance: i64, overlaps: &[Overlap],
 }
 
 /// Plans the grains for `input` (see the module's notes).
-pub fn plan(input: &Input) -> Grains {
+fn plan(&Wsola { hop, tolerance, pull }: &Wsola, input: &Input) -> Grains {
     let (lo, hi) = input.span;
     let rate = input.rate;
     if !(lo.is_finite() && hi.is_finite() && hi >= lo) {
         return Grains::default();
     }
-    // The guide over all the anchors could need, and the grains read around them.
-    let pad = ((HOP * 2.0 + TOLERANCE) * rate) as i64 + FRAME * 4;
-    let (from, to) = region(input);
-    let (s0, s1) = ((input.map)(from), (input.map)(to));
-    let guide = Guide::new(input.guide, (s0 * rate).floor() as i64 - pad, (s1 * rate).ceil() as i64 + pad);
-    let mut all = anchors(input, &guide, (from, to));
+    let mut all = anchors(input, region(input));
     if all.is_empty() {
-        all.push(lo);
+        all.push(Anchor { x: lo, hold: 0.0 });
     }
     // The anchors around the span: the last at or before its start, the first at or after
     // its end; where there is none, the chain runs on from the nearest at a hop a grain.
-    let first = all.iter().rposition(|a| *a <= lo).unwrap_or(0);
-    let last = all.iter().position(|a| *a >= hi).unwrap_or(all.len() - 1);
-    let nominal = |x: f64| (((input.map)(x) - x) * rate).round() as i64;
-    let tolerance = (TOLERANCE * rate) as i64;
+    let first = all.iter().rposition(|a| a.x <= lo).unwrap_or(0);
+    let last = all.iter().position(|a| a.x >= hi).unwrap_or(all.len() - 1);
+    // The guide over all the grains between them read.
+    let pad = ((hop * 2.0 + HOLD + tolerance) * rate) as i64 + MARGIN;
+    let (s0, s1) = ((input.map)(all[first].x.min(lo - hop)), (input.map)(all[last].x.max(hi + hop)));
+    let guide = Guide::new(input.guide, (s0 * rate).floor() as i64 - pad, (s1 * rate).ceil() as i64 + pad);
+    let place = |x: f64, s: f64| ((s - x) * rate).round() as i64;
+    let nominal = |x: f64| place(x, (input.map)(x));
+    let tolerance = ((tolerance * rate) as i64, pull);
     let frame = |x: f64| (x * rate).round() as i64;
     let mut grains: Vec<(f64, i64)> = Vec::new();
     // Grains before the first anchor, each lined up with the one after it, back past the
     // span's start.
-    let a0 = all[first];
+    let a0 = all[first].x;
     let s_a0 = nominal(a0);
     let mut before = vec![(a0, s_a0)];
-    while before.last().unwrap().0 > lo - HOP {
+    while before.last().unwrap().0 > lo - hop {
         let (nx, ns) = *before.last().unwrap();
-        let x = nx - HOP;
+        let x = nx - hop;
         let next = Overlap { u: frame(x), len: frame(nx) - frame(x), shift: ns };
         before.push((x, best_shift(&guide, nominal(x), tolerance, &[next], s_a0 + frame(a0) - frame(nx))));
     }
     before.reverse();
     grains.extend(before);
     for j in first..last {
-        let (a, b) = (all[j], all[j + 1]);
-        let n = ((b - a) / HOP - 1e-9).ceil().max(1.0) as usize;
+        let (a, b) = (all[j].x, all[j + 1].x);
+        // Past an attack the source plays on at its own speed (a grain with the same
+        // shift), and how far that is off the map is made up for by the next anchor.
+        let room = (b - a).min((input.map)(b) - (input.map)(a)) * HOLD_SHARE;
+        let from = a + all[j].hold.min(room).max(0.0);
+        let ahead = (input.map)(a) + (from - a) - (input.map)(from);
+        if from > a {
+            grains.push((from, nominal(a)));
+        }
+        let nominal = |x: f64| place(x, (input.map)(x) + ahead * (b - x) / (b - from));
+        let n = ((b - from) / hop - 1e-9).ceil().max(1.0) as usize;
         let s_b = nominal(b);
         for i in 1..n {
-            let x = a + (b - a) * i as f64 / n as f64;
+            let x = from + (b - from) * i as f64 / n as f64;
             let (px, ps) = *grains.last().unwrap();
             let mut overlaps = vec![Overlap { u: frame(px), len: frame(x) - frame(px), shift: ps }];
             if i == n - 1 {
@@ -387,28 +407,26 @@ pub fn plan(input: &Input) -> Grains {
                 overlaps.push(Overlap { u: frame(x), len: frame(b) - frame(x), shift: s_b });
             }
             // Nor may it read, before the anchor, what the anchor plays from it on.
-            let next = a + (b - a) * (i + 1) as f64 / n as f64;
+            let next = from + (b - from) * (i + 1) as f64 / n as f64;
             let most = s_b + frame(b) - frame(next);
             grains.push((x, best_shift(&guide, nominal(x), tolerance, &overlaps, most)));
         }
         grains.push((b, s_b));
     }
-    // And on past its end.
-    while grains.last().unwrap().0 < hi + HOP {
+    // And on past its end: at the source's own speed first where that is an attack, and
+    // from there as far off the map as that left it.
+    let end = all[last];
+    let ahead = end.hold + (input.map)(end.x) - (input.map)(end.x + end.hold);
+    if end.hold > 0.0 {
+        grains.push((end.x + end.hold, nominal(end.x)));
+    }
+    while grains.last().unwrap().0 < hi + hop {
         let (px, ps) = *grains.last().unwrap();
-        let x = px + HOP;
+        let x = px + hop;
         let prev = Overlap { u: frame(px), len: frame(x) - frame(px), shift: ps };
-        grains.push((x, best_shift(&guide, nominal(x), tolerance, &[prev], i64::MAX)));
+        grains.push((x, best_shift(&guide, place(x, (input.map)(x) + ahead), tolerance, &[prev], i64::MAX)));
     }
     Grains::new(grains.into_iter().map(|(x, shift)| Grain { x, shift: shift as f64 }).collect())
-}
-
-/// The attacks `plan` holds the chain at, seconds of source, in what `channels` hold between
-/// `from` and `to` seconds: for tests and for showing them.
-pub fn attacks_in(channels: &[(&[f32], i64)], rate: f64, from: f64, to: f64) -> Vec<f64> {
-    let (a, b) = ((from * rate).floor() as i64, (to * rate).ceil() as i64);
-    let guide = Guide::new(channels, a - FRAME * 4, b + FRAME * 4);
-    attacks(&guide, rate, a, b).into_iter().map(|u| u as f64 / rate).collect()
 }
 
 /// Plays `grains` of `data`, a source at `rate`, at the same rate: frame `i` of `out` is

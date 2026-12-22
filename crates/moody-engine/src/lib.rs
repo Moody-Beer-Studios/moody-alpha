@@ -38,7 +38,7 @@ pub use device::Load;
 pub use devices::{BUFFERS, Choice, DeviceInfo, DeviceList, RATES, pick};
 pub use engine::{Costs, Engine, Event};
 pub use latency::{Probe, probe, round_trip};
-pub use media::{Audio, AudioCache, Media, Samples, save_wav};
+pub use media::{Audio, AudioCache, Media, Samples, own_source, save_wav};
 pub use midi::{Heard, LiveIn, RawMidi};
 pub use midi_io::{ControlIn, MidiPorts, MidiTake, SIM_INPUT, SIM_OUTPUT, StepNote, TrackpadIn};
 pub use midi_out::{Inbox, OutMsg, SentMidi, port_key};

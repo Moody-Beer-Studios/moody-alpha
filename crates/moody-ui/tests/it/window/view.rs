@@ -187,3 +187,59 @@ fn an_item_dragged_to_the_foot_of_the_lanes_scrolls_down_the_rows() {
     let starts: Vec<f64> = rig.items(13).iter().map(|i| i.start).collect();
     assert_eq!(starts, [0.0, 0.0], "it lands on the track under the pointer");
 }
+
+/// Fourteen tracks, more than the lanes have room for.
+fn many_tracks(test: &str) -> Rig {
+    let names: Vec<String> = (0..14).map(|n| format!("{n:02}")).collect();
+    Rig::with_tracks(test, &names.iter().map(String::as_str).collect::<Vec<_>>())
+}
+
+#[test]
+fn a_header_dragged_to_the_foot_and_the_top_of_the_lanes_scrolls_the_rows() {
+    let mut rig = many_tracks("edge-header");
+    let (ids, lanes, x) = (rig.track_ids(), rig.app.layout().lanes, rig.header(0, 0.5).x);
+    let (foot, top) = (pos2(x, lanes.bottom() - 4.0), pos2(x, lanes.top() + 4.0));
+    rig.press(rig.header(0, 0.5), NONE);
+    rig.move_to(rig.header(1, 0.5), NONE);
+    rig.hold(0.5, NONE);
+    assert_eq!(rig.header(0, 0.0).y, lanes.top(), "away from the edges nothing scrolls");
+    rig.move_to(foot, NONE);
+    rig.hold(0.5, NONE);
+    let part_way = rig.header(0, 0.0).y;
+    assert!(part_way < lanes.top() - 50.0, "resting in the margin, the rows scroll: {part_way}");
+    rig.hold(4.0, NONE);
+    assert!((rig.header(13, 1.0).y - lanes.bottom()).abs() < 1.0, "to the last row and no further");
+    assert_eq!(rig.app.layout().scroll_t, 0.0, "and not along time");
+    rig.look("foot");
+    rig.release(foot, NONE);
+    let mut moved = ids[1..].to_vec();
+    moved.push(ids[0]);
+    assert_eq!(rig.track_ids(), moved, "it lands after the last track");
+    // And back up, past the edge, where it goes before the first row.
+    rig.press(rig.header(13, 0.5), NONE);
+    rig.move_to(rig.header(12, 0.5), NONE);
+    rig.move_to(top, NONE);
+    rig.move_to(top - vec2(0.0, 12.0), NONE);
+    rig.hold(4.0, NONE);
+    assert_eq!(rig.header(0, 0.0).y, lanes.top(), "back at the first row");
+    rig.release(top - vec2(0.0, 12.0), NONE);
+    assert_eq!(rig.track_ids(), ids);
+}
+
+#[test]
+fn a_header_dragged_over_the_foot_scrolls_until_the_last_row_is_clear_of_it() {
+    let mut rig = many_tracks("edge-header-foot");
+    rig.click(rig.header(1, 0.5), NONE);
+    rig.app.session_mut().run("track.hide", serde_json::json!({})).unwrap();
+    rig.wait(0.1);
+    let foot = rig.app.layout().foot.expect("a track is hidden");
+    rig.press(rig.header(0, 0.5), NONE);
+    rig.move_to(rig.header(1, 0.5), NONE);
+    rig.move_to(pos2(rig.header(0, 0.5).x, foot.top() - 4.0), NONE);
+    rig.hold(5.0, NONE);
+    let end = rig.header(12, 1.0).y;
+    assert!(
+        (end - foot.top().min(rig.app.layout().lanes.bottom())).abs() < 1.0,
+        "the last row ends at {end}, the foot is {foot}"
+    );
+}

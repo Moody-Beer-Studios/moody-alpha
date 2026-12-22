@@ -791,7 +791,10 @@ fn the_mix_path_never_allocates_on_the_audio_thread() {
         }
         if let Content::Click(pattern) = &mut region.content {
             let levels = (0..16).map(|k| if (k + n) % 3 == 0 { 1.0 } else { 0.0 }).collect();
-            pattern.set_bar((n % 4) as u32, Some(BarClick { bar: 0, subdivision: 1 + (n % 4) as u32, levels }));
+            pattern.set_bar(
+                (n % 4) as u32,
+                Some(BarClick { bar: 0, subdivision: 1 + (n % 4) as u32, levels, ..BarClick::default() }),
+            );
         }
         Op::SetItem(region.clone()).apply(&mut doc.project).unwrap();
         engine.set_project(&doc.project, &doc.media);

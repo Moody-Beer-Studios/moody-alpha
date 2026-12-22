@@ -7,26 +7,31 @@ use std::f64::consts::TAU;
 /// How long every click sound lasts, seconds.
 const LEN: f64 = 0.03;
 
-/// One sound at one rate: the plain click and the accent, which is higher and louder.
-pub(crate) struct ClickSamples {
-    pub plain: Vec<f32>,
-    pub accent: Vec<f32>,
-    rate: f64,
+/// How much higher an accent sounds that has no pitch of its own.
+const ACCENT: f64 = 1.5;
+
+/// One click as it sounds: its sound, pitch and whether it is an accent, which is louder.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(crate) struct Voice {
+    pub sound: ClickSound,
+    pub accent: bool,
+    /// Semitones from the sound's own pitch; None as the accent has it.
+    pub pitch: Option<i8>,
 }
 
-impl ClickSamples {
-    pub fn new(sound: ClickSound, rate: f64) -> Self {
-        Self { plain: synth(sound, false, rate), accent: synth(sound, true, rate), rate }
-    }
-
-    /// The length of the longer sample, seconds.
-    pub fn secs(&self) -> f64 {
-        self.plain.len().max(self.accent.len()) as f64 / self.rate
-    }
+/// How long every click lasts at `rate`, seconds: whole samples of it.
+pub(crate) fn secs(rate: f64) -> f64 {
+    (LEN * rate).round() / rate
 }
 
-fn synth(sound: ClickSound, accent: bool, rate: f64) -> Vec<f32> {
-    let (pitch, peak) = if accent { (1.5, 0.8) } else { (1.0, 0.55) };
+/// The samples of a click.
+pub(crate) fn synth(Voice { sound, accent, pitch }: Voice, rate: f64) -> Vec<f32> {
+    let peak = if accent { 0.8 } else { 0.55 };
+    let pitch = match pitch {
+        Some(semitones) => (semitones as f64 / 12.0).exp2(),
+        None if accent => ACCENT,
+        None => 1.0,
+    };
     let frames = (LEN * rate).round() as usize;
     // A fixed noise sequence, so every render of the rim is the same.
     let mut noise = 0x2545_f491_u32;

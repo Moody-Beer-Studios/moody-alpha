@@ -226,7 +226,9 @@ set is shown. It reads "3 hidden", then how many of them are armed (in the recor
 or soloed, which would otherwise surprise, and "Show all" at the right; a click anywhere on
 it shows all. With a set shown it has a second line above, the set's name, followed by
 "changed" once a track has been hidden or shown on top of it (or one added that the set
-does not name), so a long name never pushes the count out of sight. A right click offers
+does not name), so a long name never pushes the count out of sight. The master's and the
+monitor's rows under the tracks are hidden the same way, each on its own, and counted with
+the tracks. A right click offers
 show all, show a track, and the sets.
 
 ### Visibility sets
@@ -774,8 +776,10 @@ into `~/Music/Moody/Ideas/2026-11-10 2231/`. Name it later or never.
 before saved first, playback stopped and its plug-in editors closed. Refused, and said why,
 while something still writes into the folder: a recording, a freeze, a render, a relink or
 a collect.
-- *New project* (`project.new`, `⌘N`): an empty idea, with no folder until there is
-  something in it, as at a start.
+- *New project* (`project.new`, `⌘N`): a new idea, with no folder until there is
+  something in it, as at a start. A new idea holds one track, *Audio 1*, selected and so
+  armed (armed outright when selecting does not arm), so that R records at once (P1); the
+  track alone is not something in it.
 - *Open…* (`project.open`, `⌘O`): the system's chooser, for a project's folder or its
   document; or the `path` given.
 - *Open recent…* (`project.open_recent`, `⌘⇧O`): the recent projects in the palette, the
@@ -956,15 +960,33 @@ All editing is non-destructive: items are windows onto immutable source files.
 
   The stretcher is Moody's own (`moody-dsp` `stretch.rs`, behind the `Stretcher` trait):
   WSOLA, planned off the audio thread when the plan is compiled and cached between
-  compiles, then played statelessly, two grains of 24 ms overlapping at every output
+  compiles, then played statelessly, two grains of 40 ms overlapping at every output
   sample, so what is heard anywhere depends on that place alone (seeks, block sizes,
   renders, freeze and render in place hear the same samples; one setting for playback and
-  renders). Grains are held exactly to the map at its markers and at attacks it finds in
-  the source, which are played once, where the map puts them. An item whose map does not
+  renders). Grains are held exactly to the map at its markers and at the source's attacks
+  (the transients Moody finds at its default sensitivity), which are played once, where the
+  map puts them, and whose first 20 ms are played at the source's own speed: the sustain
+  after them takes up the stretch. Between them a grain slides up to 12 ms to line up with
+  its neighbours, which keeps notes down to about 42 Hz in phase. An item whose map does not
   stretch is not stretched at all: it plays as before, to the bit. Counterparts in an edit
   group share one plan, made from the sum of their files, so every mic is read at the same
   places and phase is kept; freeze and render in place take the group's other tracks
   along, silent, to make the same plan.
+
+  **Stretched as.** What suits drums and riffs shakes a held chord, whose notes have no
+  period in common for a grain to slide by, and roughens a voice. So an item can be
+  *Stretch as a voice* (`item.stretch_as_voice`) or *Stretch as held chords*
+  (`item.stretch_as_chords`), and *Stretch as any sound* (`item.stretch_as_general`) again:
+  in the same menus, locked to edit groups, kept with the item and said after its name
+  ("· voice") where it is stretched or transposed. Both are one phase vocoder (`moody-dsp`
+  `vocoder.rs`) with frames of 43 ms for a voice and 171 ms for chords: it takes the sound
+  apart into partials and carries each on at its own pitch. It begins anew at every attack
+  as the source has it, plays the first of it at the source's speed, and hands over to
+  the grains just before the next; between attacks too close for a frame there are only
+  grains. Its sound is made ahead, off the audio thread, and kept in memory (11.5 MB a minute
+  a channel at 48 kHz), then read as a source is; what is made at a place depends on the
+  attacks around it alone, so a split or an inward trim plays on from what is made, to the
+  bit. An edit group's channels are turned by the same angles, so phase is kept.
 - **Range operations.** A range across all tracks can be cut, copied, deleted, duplicated or
   have silence inserted; tempo, signatures, sections, automation and notes ripple with it.
 
@@ -1242,7 +1264,12 @@ All editing is non-destructive: items are windows onto immutable source files.
   twentieths), one undo step per drag; the buttons under a bar split its beats in 1 to 4;
   a click on its number moves the playhead there and a double click gives the bar back to
   the region; the Editor's first line sets the region's sound and split. An own bar is outlined in
-  the accent. The actions are `click.set_bar` and `click.reset_bar`. In the lane a silent
+  the accent. Over the levels lies a pitch lane (`#clickpitch`, 2026-12-21): a drag there
+  gives each click it passes a pitch, whole semitones up to an octave from the sound's own,
+  and sounds it; an accent without one stays a fifth up, a double click takes a pitch away.
+  *Every bar like this one*, in a bar's right click, makes it the region's click. The
+  actions are `click.set_bar`, `click.spread_bar`, `click.reset_pitches` and
+  `click.reset_bar`. In the lane a silent
   click is a gap. The built-in render preset **Click** renders each click track over the
   song, mono and with no tail; a job of nothing but click tracks hears them even while
   muted (`C`) or while another track is soloed, as the click is switched off in the room

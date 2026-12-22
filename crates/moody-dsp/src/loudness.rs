@@ -100,7 +100,9 @@ impl Histogram {
     fn above(&self, gate: f64) -> (f64, u64) {
         let (mut sum, mut n) = (0.0, 0u64);
         for bin in 0..BINS {
-            if self.count[bin] > 0 && Self::centre(bin) > gate {
+            // The top bin holds everything louder too: its blocks are as loud as their mean.
+            let at = if bin == BINS - 1 { lufs(self.energy[bin] / self.count[bin].max(1) as f64) } else { Self::centre(bin) };
+            if self.count[bin] > 0 && at > gate {
                 sum += self.energy[bin];
                 n += self.count[bin] as u64;
             }

@@ -114,6 +114,7 @@ pub(crate) struct Instance {
 // `prepare` and `Drop`, audio-thread calls only through `Vst3Fx`). The host's objects are only
 // called by the plug-in, which may do so from either.
 unsafe impl Send for Instance {}
+// SAFETY: as for Send.
 unsafe impl Sync for Instance {}
 
 /// An object the factory makes, as the interface asked for.
@@ -222,8 +223,8 @@ impl Instance {
         } else {
             let pair =
                 controller.as_ref().and_then(|c| Some((component.cast::<IConnectionPoint>()?, c.cast::<IConnectionPoint>()?)));
-            // SAFETY: both sides live, connected on the UI thread; disconnected in Drop.
             if let Some((a, b)) = &pair {
+                // SAFETY: both sides live, connected on the UI thread; disconnected in Drop.
                 unsafe {
                     a.connect(b.as_ptr());
                     b.connect(a.as_ptr());
@@ -332,6 +333,7 @@ impl Instance {
                 // SAFETY: getBusInfo on the UI thread with an index below the count and a
                 // zeroed struct it fills.
                 let mut bus: BusInfo = unsafe { std::mem::zeroed() };
+                // SAFETY: as above.
                 let ok = unsafe { self.component.getBusInfo(media as MediaType, dir as BusDirection, i, &mut bus) } == kResultOk;
                 ok.then(|| PortInfo {
                     name: string16(&bus.name),
@@ -645,8 +647,8 @@ impl Backend for Vst3Handle {
         let component =
             read(&|s| unsafe { inst.component.getState(s) }).ok_or_else(|| PluginError("it failed to save its state".into()))?;
         // A single-component plug-in usually has nothing more to say here.
-        // SAFETY: as above, on the controller.
         let controller = match self.controller() {
+            // SAFETY: as above, on the controller.
             Some(c) => read(&|s| unsafe { c.getState(s) }).unwrap_or_default(),
             None => Vec::new(),
         };

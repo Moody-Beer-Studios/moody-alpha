@@ -110,16 +110,42 @@ fn a_mono_float_wav_is_mapped_without_a_cache_file() {
     let cache_dir = dir.join("cache");
     let cache = AudioCache::new(&cache_dir);
 
-    let take = cache.open(&dir.join("take.wav"), "").unwrap();
+    let take = cache.open(&dir.join("take.wav"), "", true).unwrap();
     assert!(take.mapped());
     assert_eq!((cache.decoded(), cached(&cache_dir)), (0, 0), "a mono take is read as it lies");
     assert!(take.channels == Audio::load_wav(&dir.join("take.wav")).unwrap().channels);
 
     // Two channels lie frame by frame in a WAV, and are read a channel after the other.
-    let pair = cache.open(&dir.join("pair.wav"), "").unwrap();
+    let pair = cache.open(&dir.join("pair.wav"), "", true).unwrap();
     assert!(pair.mapped());
     assert_eq!((cache.decoded(), cached(&cache_dir)), (1, 1));
     assert!(pair.channels == Audio::load_wav(&dir.join("pair.wav")).unwrap().channels);
+}
+
+#[test]
+fn a_mono_float_wav_outside_the_project_is_read_through_the_cache() {
+    let dir = scratch("outside");
+    write_wav(&dir.join("take.wav"), RATE, 1, 32, true, 1.0);
+    let cache_dir = dir.join("cache");
+    let cache = AudioCache::new(&cache_dir);
+    // Another program's file (a REAPER project's, opened in place) may be rewritten or cut
+    // short while mapped: it is copied into the cache rather than mapped as it lies.
+    let take = cache.open(&dir.join("take.wav"), "", false).unwrap();
+    assert!(take.mapped());
+    assert_eq!((cache.decoded(), cached(&cache_dir)), (1, 1));
+    assert!(take.channels == Audio::load_wav(&dir.join("take.wav")).unwrap().channels);
+}
+
+#[test]
+fn only_a_path_inside_the_project_is_its_own() {
+    assert!(moody_engine::own_source("audio/take.wav"));
+    assert!(moody_engine::own_source("./take.wav"));
+    assert!(!moody_engine::own_source("../Audio/take.wav"));
+    assert!(!moody_engine::own_source("audio/../../take.wav"));
+    #[cfg(unix)]
+    assert!(!moody_engine::own_source("/Users/someone/Reaper/take.wav"));
+    #[cfg(windows)]
+    assert!(!moody_engine::own_source(r"C:\Reaper\take.wav"));
 }
 
 #[test]
@@ -127,12 +153,12 @@ fn a_cache_file_cut_short_is_decoded_again() {
     let dir = scratch("short");
     write_wav(&dir.join("16.wav"), RATE, 2, 16, false, 1.0);
     let cache = AudioCache::new(&dir.join("cache"));
-    let whole = cache.open(&dir.join("16.wav"), "key").unwrap();
+    let whole = cache.open(&dir.join("16.wav"), "key", true).unwrap();
     let file = cache.file("key").unwrap();
     let bytes = std::fs::read(&file).unwrap();
     drop(whole);
     std::fs::write(&file, &bytes[..bytes.len() / 2]).unwrap();
-    let again = cache.open(&dir.join("16.wav"), "key").unwrap();
+    let again = cache.open(&dir.join("16.wav"), "key", true).unwrap();
     assert_eq!(cache.decoded(), 2);
     assert!(again.channels == Audio::load_wav(&dir.join("16.wav")).unwrap().channels);
     assert_eq!(std::fs::read(&file).unwrap(), bytes);

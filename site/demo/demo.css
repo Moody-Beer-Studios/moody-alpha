@@ -1,0 +1,50 @@
+/* What a live window adds to the mock: it fills its frame, shows only the parts a subject needs,
+   and has a pointer, keys and fingers drawn over it. */
+html, body { height: 100%; margin: 0; background: transparent; overflow: hidden; }
+.win { width: 100%; height: 100%; border-radius: 6px; }
+.win .titlebar, .win .foot { display: none; }
+.no-top .win .topbar, .no-status .win .status, .no-pinned .win .pinned, .no-globals .win .globals { display: none; }
+.only-lower .win .body { display: none; }
+.only-lower .win .lower { flex: 1; height: auto !important; border-top: 0; }
+.only-lower .win .lgrip { display: none; }
+.big-pad .win .lbody.tpbody > canvas#tppad, .big-pad .win .lbody.tpbody > canvas#tnpad { width: 400px; }
+.big-pad .win .tpside { display: none; }
+
+/* Narrower than the app would be. */
+.strip .send { white-space: nowrap; overflow: hidden; }
+.big-pad .win .lhead h5, .big-pad .win .lhead .sub { display: none; }
+.win .where { display: none; }
+.rmatrix th, .rmatrix td { width: 56px; min-width: 56px; }
+.rmatrix th:first-child, .rmatrix td:first-child { width: 104px; min-width: 104px; }
+.rmatrix .rtick { box-shadow: inset 0 0 0 1px #6a6e80; }
+.rmatrix .rtick.on { box-shadow: none; }
+
+.win > .menu { max-height: calc(100% - 12px); box-sizing: border-box; overflow-y: auto; scrollbar-width: thin; }
+
+/* Until it is taken in hand a touch scrolls the page. */
+body:not(.hands) .win, body:not(.hands) .win * { touch-action: pan-x pan-y !important; }
+
+#over { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 99; font-family: "Inter", sans-serif; }
+#ptr { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; opacity: 0; transition: opacity .2s; filter: drop-shadow(0 1px 2px #000a); }
+#ptr.on { opacity: 1; }
+#ptr svg { display: block; width: 26px; height: 26px; overflow: visible; fill: #fff; stroke: #14151b; stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; }
+#ptr::before { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 2px solid #f4b63f; opacity: 0; transform: scale(1.5); transition: opacity .15s, transform .15s; }
+#ptr.down::before { opacity: 1; transform: scale(1); }
+#held { position: absolute; left: 26px; top: 20px; display: flex; gap: 4px; }
+.cap1 { font: 600 15px/26px "Inter", sans-serif; min-width: 26px; padding: 0 7px; box-sizing: border-box; text-align: center; color: #14151b; background: #f4b63f; border-radius: 5px; box-shadow: 0 2px 0 #a87615, 0 4px 12px #0008; white-space: nowrap; }
+#tap { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); display: flex; gap: 6px; opacity: 0; transition: opacity .25s; }
+#tap.on { opacity: 1; transition-duration: .05s; }
+#tap .cap1 { font-size: 22px; line-height: 42px; min-width: 42px; padding: 0 13px; border-radius: 8px; }
+.ring { position: absolute; border: 2px solid #f4b63f; border-radius: 7px; box-shadow: 0 0 0 200vmax #0d0e1299; transition: all .45s cubic-bezier(.3, .7, .2, 1), opacity .3s; opacity: 0; box-sizing: border-box; }
+.ring.on { opacity: 1; }
+/* A fingertip on the trackpad: as wide as the finger is pressed flat. */
+.tipf { position: absolute; border-radius: 50%; background: radial-gradient(circle at 50% 42%, #fff6e0f0 0, #ffd98ac8 38%, #f4b63f80 68%, #f4b63f00 100%); transform: translate(-50%, -50%) scale(.55); opacity: 0; transition: transform .09s ease-out, opacity .09s; }
+.tipf.near { opacity: .35; transform: translate(-50%, -50%) scale(.72); }
+.tipf.down { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+/* The mixer's meters: hot from -6 dB up only, and a line for the loudest of the last seconds. */
+.smeter i { container-type: size; }
+.smeter i b { background: linear-gradient(to top, var(--meter) 0 66%, var(--hot) 66%) bottom / 100% 100cqh no-repeat; }
+.smeter i u { position: absolute; left: 0; right: 0; height: 1px; background: var(--meter); }
+.smeter i u.hot { background: var(--hot); }
+.smeter i u[hidden] { display: none; }

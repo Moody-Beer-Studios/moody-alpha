@@ -51,6 +51,11 @@ pub(crate) struct EdgeScroll {
 }
 
 impl EdgeScroll {
+    /// For a press at `p` that is told to `step` only from a later frame on.
+    pub(crate) fn pressed_at(p: Pos2) -> Self {
+        EdgeScroll { origin: Some(p), last: None }
+    }
+
     /// For a press held at `p` in `rect`, whose drag may scroll `along` x and `across` y:
     /// the speed, points per second (to the right and down are positive) after `open` has
     /// kept what can still go that way, and the seconds since the last step. None while it
@@ -273,6 +278,7 @@ impl App {
             Press::Item { zone, moved: true, .. } => (*zone != Zone::Gain, *zone == Zone::Body),
             Press::Empty { moved: true, .. } => (true, true),
             Press::TakeMove { moved: true, .. } => (true, true),
+            Press::Header { moved: true, .. } => (false, true),
             Press::Crossfade { moved: true, .. }
             | Press::Block { moved: true, .. }
             | Press::Cut { moved: true, .. }
@@ -296,14 +302,18 @@ impl App {
         // this frame.
         let pressing = f.pressed || self.drag_view.held;
         let pointer = f.hover.filter(|_| (f.down || f.pressed) && pressing && !self.mid_pan);
+        // Headers go under the foot: a header's drag scrolls from above it, until the last
+        // row is clear of it.
+        let foot = self.foot_rect().filter(|_| matches!(self.press, Press::Header { .. }));
+        let rect = foot.map_or(f.lanes, |foot| f.lanes.with_max_y(f.lanes.bottom().min(foot.top())));
         // Not before time zero, nor past the first or the last row.
-        let rows_end = (self.rows_height() - f.lanes.height()).max(0.0);
+        let rows_end = (self.rows_height() - rect.height()).max(0.0);
         let (t, y) = (self.scroll_t, self.scroll_y);
         let open = |v: Vec2| {
             let (x_open, y_open) = (v.x > 0.0 || t > 0.0, if v.y < 0.0 { y > 0.0 } else { y < rows_end });
             vec2(if x_open { v.x } else { 0.0 }, if y_open { v.y } else { 0.0 })
         };
-        let Some((v, dt)) = self.drag_view.edge.step(f.lanes, pointer, f.now, along, across, open) else { return false };
+        let Some((v, dt)) = self.drag_view.edge.step(rect, pointer, f.now, along, across, open) else { return false };
         // It goes on while the pointer rests in the margin, with no events to wake it.
         ui.ctx().request_repaint();
         self.scroll_t = (self.scroll_t + (v.x * dt) as f64 / self.pps).max(0.0);
@@ -352,6 +362,7 @@ impl App {
             | Press::AutoValue { .. }
             | Press::HeaderEdge { .. }
             | Press::PinLevel(_)
+            | Press::PinGrip(_)
             | Press::TempoGrip { .. } => {}
         }
         self.remap_lane_drags(x);

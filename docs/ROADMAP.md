@@ -1120,8 +1120,26 @@ marker (up to 20 ms, `local` on by default). Tests: a copy 1 234 samples late fo
 half a sample; wobbling hits pulled within 0.5 ms; a stray hit does not pull the offset; a
 group moves together; its own track and a track with nothing refused.
 
-**Known gaps (warp, quantize, align)**: WSOLA, not a phase vocoder: polyphonic material
-stretched far from 1 can warble, and a strong slow-down (toward ×2) can let a little of an
+**Done: the stretcher retuned (2026-12-21)**. Measured on Beer's guitar takes, a drum
+render and a band recording, the stretcher's own attack finder missed most hits (5 of the 16
+transients of a low guitar, 1 of 42 in 8 s of the band), and its ±6 ms search was too short
+for a guitar tuned down to A. Now: the transients of `moody-analysis` (found a chunk at a
+time by the engine, kept between plans, and the same for the halves of a split), grains of
+40 ms, a search of ±12 ms with a pull towards the map, and the first 20 ms after an attack at
+the source's speed. At ×1.25 the spectrum is 20 to 35 % nearer the source's on guitar, drums
+and band, and a synthetic bass wobbles by 0.05 dB (was 4.2); speech is about 10 % further
+off.
+
+**Done: stretched as a voice or as held chords (2026-12-22)**. A phase vocoder between the
+attacks (`moody-dsp` `vocoder.rs`, `item.stretch_as_…`; DESIGN has how). Over ×1.1 to ×1.6, a
+synthetic held chord wobbles by 0.4 dB (3.9 in grains) and a sung line's spectrum is half as
+far from the source's; speech is a third nearer over short frames. Strums, a low guitar and
+a mix are about as in grains, their attacks a little softer: *any sound* stays the default.
+Making it takes 30 to 40 ms a second of sound on two cores, so a five-minute take first
+stretched so is heard after about ten seconds (as it was before, meanwhile).
+
+**Known gaps (warp, quantize, align)**: stretched as any sound, polyphonic material
+stretched far from 1 can warble (stretch it as held chords), and a strong slow-down (toward ×2) can let a little of an
 attack sound early through the grain before a marker; a marker inside a held tone may make
 one small phase step there. A plan is made on the thread that compiles the plan: the first
 compile after a warp edit of a long item takes a moment (about a quarter second for a

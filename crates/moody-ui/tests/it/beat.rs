@@ -53,6 +53,7 @@ fn open_beat(test: &str) -> Rig {
         title_bar: false,
         assistant: Some(crate::rig::stand_in()),
         reports: None,
+        updates: None,
     };
     let mut rig = Rig::with_app(test, App::new(options));
     rig.ctx.options_mut(|o| o.zoom_with_keyboard = false);

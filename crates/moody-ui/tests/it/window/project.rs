@@ -309,7 +309,7 @@ fn a_new_project_takes_the_place_of_the_last_which_is_saved_first_and_offered_as
     let title =
         commands.filter_map(|c| if let egui::ViewportCommand::Title(t) = c { Some(t.as_str()) } else { None }).next_back();
     assert_eq!(title, Some("Moody"), "the window no longer carries the other's name");
-    assert!(rig.tracks().is_empty() && rig.app.store().is_none(), "an empty idea with no folder yet");
+    assert!(a_new_idea(&rig), "a new idea of one armed track, with no folder yet");
     assert!(rig.app.session().undo_title().is_none(), "with no undo steps of the other");
     let (_, saved) = moody_core::Store::open(idea.dir()).unwrap();
     assert_eq!(saved.all_tracks()[0].items().next().unwrap().start, 1.0, "the edit was saved first");
@@ -423,7 +423,7 @@ fn a_start_without_a_project_gives_what_the_setting_says() {
     let settings = Rig::home(test).join("settings.toml");
 
     let rig = Rig::restart(test, vec![]);
-    assert!(rig.app.store().is_none() && rig.tracks().is_empty(), "a new idea, as before");
+    assert!(a_new_idea(&rig), "a new idea, as before");
     drop(rig);
 
     std::fs::write(&settings, "start_with = \"last\"\n").unwrap();

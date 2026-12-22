@@ -3,8 +3,8 @@
 //! and leaves playback alone. No audio device is opened.
 
 use moody_engine::render::{
-    Channels, Depth, FileResult, Format, Instances, Job, MidiFiles, Outcome, Place, Preset, Progress, Range, RangeSpec, Running,
-    Scope, Settings, Source as From, SourceSpec, Watch, file_names, presets_in, run, run_on,
+    Channels, Depth, FileResult, Format, Instances, Job, MidiFiles, Normalize, Outcome, Place, Preset, Progress, Range,
+    RangeSpec, Running, Scope, Settings, Source as From, SourceSpec, Watch, file_names, presets_in, run, run_on,
 };
 use moody_engine::{
     Audio, Drive, Engine, Fx, FxFactory, KernelCache, Media, Quality, Rack, Threads, builtin, compile_in, render,
@@ -721,6 +721,9 @@ fn a_preset_survives_its_file_and_a_project_preset_shadows_a_global_one() {
             midi: MidiFiles::Also,
             plugins: Instances::Own,
             bitrate: 192,
+            stem_fx: false,
+            normalize: Normalize::Peak(-0.3),
+            normalize_each: true,
         },
         sources: vec![SourceSpec::AllStems, SourceSpec::track("Lead Vox")],
         ranges: vec![RangeSpec::Song, RangeSpec::Sections],
@@ -809,7 +812,7 @@ fn the_click_preset_renders_the_click_with_its_bars_even_when_the_click_is_muted
     let lane = song.project.track(click).unwrap().lanes[0].id;
     let mut pattern = ClickPattern::default();
     // The second bar (2 s to 4 s at 120 bpm) is silent.
-    pattern.set_bar(1, Some(BarClick { bar: 1, subdivision: 1, levels: vec![0.0; 4] }));
+    pattern.set_bar(1, Some(BarClick { bar: 1, subdivision: 1, levels: vec![0.0; 4], ..BarClick::default() }));
     Op::InsertItem { lane, item: Item::click(pattern, 0.0, 4.0) }.apply(&mut song.project).unwrap();
     let preset = Preset::builtins().into_iter().find(|p| p.name == "Click").unwrap();
     let cells = preset.cells_in(&song.scope(None)).unwrap();
@@ -1316,4 +1319,113 @@ fn timing() {
         assert_eq!(results[0].outcome, Outcome::Wrote);
         println!("{threads} threads: {:.2} s", started.elapsed().as_secs_f64());
     }
+}
+
+/// The loudness and true peak of a file as Moody measures it.
+fn measured(path: &Path) -> (f64, f64) {
+    let (l, r, rate) = read(path);
+    let mut meter = moody_dsp::loudness::Loudness::new(rate as f64);
+    meter.add(&l, &r);
+    (meter.integrated(), meter.true_peak())
+}
+
+#[test]
+fn a_stem_without_its_fx_is_its_track_with_the_chain_bypassed_and_the_master_keeps_them() {
+    let (song, tracks) = mixed();
+    let bass = tracks[1];
+    let dir = tempfile::tempdir().unwrap();
+    let dry = Settings { stem_fx: false, ..float(0.2) };
+    let cells = [(From::Master, Range::Song), (From::Track(bass), Range::Song)];
+    let results = song.render(&song.job(&dry, &cells, dir.path(), None));
+    assert!(results.iter().all(|r| r.outcome == Outcome::Wrote), "{results:?}");
+    // The same stem with its chain bypassed by hand, and the master as ever.
+    let mut by_hand = Song { project: song.project.clone(), media: song.media.clone() };
+    by_hand.set(bass, |p| p.fx.iter_mut().for_each(|f| f.bypass = true));
+    let other = tempfile::tempdir().unwrap();
+    let bypassed = by_hand.render(&by_hand.job(&float(0.2), &cells[1..], other.path(), None)).remove(0);
+    let wet = song.render(&song.job(&float(0.2), &cells[..1], other.path(), None)).remove(0);
+    assert_eq!(read(&results[1].path).0, read(&bypassed.path).0, "the stem is its track without its fx");
+    assert_eq!(read(&results[0].path).0, read(&wet.path).0, "the master hears every fx");
+}
+
+#[test]
+fn normalizing_brings_a_file_to_its_peak_or_loudness_and_stems_as_a_set_keep_adding_up() {
+    let (song, tracks) = mixed();
+    let cells: Vec<_> = tracks[1..3].iter().map(|t| (From::Track(*t), Range::Song)).collect();
+    // Each file to a peak: every file's true peak lands on the target.
+    let dir = tempfile::tempdir().unwrap();
+    let each = Settings { normalize: Normalize::Peak(-1.0), normalize_each: true, ..float(0.2) };
+    for result in song.render(&song.job(&each, &cells, dir.path(), None)) {
+        assert_eq!(result.outcome, Outcome::Wrote);
+        let (_, peak) = measured(&result.path);
+        assert!((peak + 1.0).abs() < 0.05, "{} at {peak} dBTP", result.name);
+        assert!((result.reading.unwrap().true_peak + 1.0).abs() < 0.05);
+        assert!(result.gain.is_some());
+    }
+    // As a set: one gain, the loudest meeting the target; the stems keep their balance.
+    let plain_dir = tempfile::tempdir().unwrap();
+    let plain = song.render(&song.job(&float(0.2), &cells, plain_dir.path(), None));
+    let set = Settings { normalize: Normalize::Peak(-1.0), ..float(0.2) };
+    let dir = tempfile::tempdir().unwrap();
+    let results = song.render(&song.job(&set, &cells, dir.path(), None));
+    let gains: Vec<f64> = results.iter().map(|r| r.gain.unwrap()).collect();
+    assert_eq!(gains[0], gains[1], "one gain for the set");
+    let peaks: Vec<f64> = results.iter().map(|r| r.reading.unwrap().true_peak).collect();
+    assert!((peaks.iter().cloned().fold(f64::MIN, f64::max) + 1.0).abs() < 0.05, "{peaks:?}");
+    for (a, b) in plain.iter().zip(&results) {
+        let g = moody_dsp::db_to_gain(gains[0]);
+        let (x, y) = (read(&a.path).0, read(&b.path).0);
+        let worst = x.iter().zip(&y).map(|(x, y)| (x * g - y).abs()).fold(0.0f32, f32::max);
+        assert!(worst < 1e-5, "{} is the plain stem times the gain ({worst})", b.name);
+    }
+    // Loudness, 24-bit: on the target, unless the peak would pass −1 dBTP.
+    let loud = Settings { normalize: Normalize::Loudness(-20.0), normalize_each: true, depth: Depth::Int24, ..float(0.2) };
+    let dir = tempfile::tempdir().unwrap();
+    for result in song.render(&song.job(&loud, &cells, dir.path(), None)) {
+        let (lufs, peak) = measured(&result.path);
+        assert!((lufs + 20.0).abs() < 0.1 || (peak + 1.0).abs() < 0.05, "{} at {lufs} LUFS, {peak} dBTP", result.name);
+        assert!(peak < -0.95);
+    }
+    assert!(std::fs::read_dir(dir.path()).unwrap().all(|e| !e.unwrap().file_name().to_string_lossy().starts_with('.')));
+}
+
+#[test]
+fn a_written_file_has_its_waveform_and_says_where_it_clipped() {
+    let mut song = Song::new();
+    let quiet = song.source(RATE, vec![sine(2.0, RATE, 220.0, 0.25)]);
+    let mut hot = sine(2.0, RATE, 220.0, 0.25);
+    // Over full scale for a tenth of a second, a second in.
+    hot[RATE as usize..RATE as usize * 11 / 10].iter_mut().for_each(|x| *x *= 6.0);
+    let hot = song.source(RATE, vec![hot]);
+    let a = song.track("Quiet", None, Some((quiet, 2.0)), |_| {});
+    let b = song.track("Hot", None, Some((hot, 2.0)), |_| {});
+    let cells = [(From::Track(a), Range::Song), (From::Track(b), Range::Song)];
+    let dir = tempfile::tempdir().unwrap();
+    let results = song.render(&song.job(&Settings { tail: Some(0.0), ..Settings::default() }, &cells, dir.path(), None));
+    let (quiet, hot) = (results[0].wave.clone().unwrap(), results[1].wave.clone().unwrap());
+    assert_eq!(quiet.columns.len(), moody_engine::render::COLUMNS);
+    assert!((quiet.secs - 2.0).abs() < 0.01);
+    assert!(quiet.clips().is_empty());
+    assert!(quiet.columns.iter().all(|c| (0.1..0.3).contains(c)), "{:?}", &quiet.columns[..4]);
+    let clips = hot.clips();
+    assert_eq!(clips.len(), 1, "{clips:?}");
+    assert!((clips[0].from - 1.0).abs() < 0.02 && (clips[0].to - 1.1).abs() < 0.02, "{clips:?}");
+    // Normalized to a peak, nothing clips any more.
+    let norm = Settings { tail: Some(0.0), normalize: Normalize::Peak(-1.0), normalize_each: true, ..Settings::default() };
+    let results = song.render(&song.job(&norm, &cells[1..], tempfile::tempdir().unwrap().path(), None));
+    assert!(results[0].wave.as_ref().unwrap().clips().is_empty());
+}
+
+#[test]
+fn a_preset_keeps_stem_fx_and_normalize() {
+    let mut preset = Preset::builtins().remove(1);
+    preset.settings.stem_fx = false;
+    preset.settings.normalize = Normalize::Loudness(-16.0);
+    preset.settings.normalize_each = true;
+    let back = Preset::parse("Stems", Place::Project, &preset.to_toml()).unwrap();
+    assert_eq!(back.settings, preset.settings);
+    assert_eq!(Normalize::parse("peak"), Some(Normalize::Peak(-1.0)));
+    assert_eq!(Normalize::parse("lufs:-23"), Some(Normalize::Loudness(-23.0)));
+    assert_eq!(Normalize::parse("loud"), None);
+    assert!(Preset::parse("x", Place::Project, "sources = [\"master\"]\nranges = [\"song\"]\nnormalize = \"loud\"").is_err());
 }

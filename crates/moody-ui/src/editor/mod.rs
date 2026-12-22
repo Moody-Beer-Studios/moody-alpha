@@ -30,6 +30,7 @@ mod wave;
 mod wave_handles;
 
 pub(crate) use channel::{CHANNEL, FAINT, NEXT as NEXT_CHANNEL, PREVIOUS as PREVIOUS_CHANNEL};
+pub(crate) use draw::pointer_label;
 pub(crate) use follow::kit_pairs;
 pub use follow::{Dot, FollowLayout};
 pub(crate) use grid::{DIVISION, GRID, Grid, TUPLET};

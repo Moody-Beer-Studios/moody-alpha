@@ -3,10 +3,42 @@
 Each release of Moody, newest first. Moody shows the part since your last version after an
 update.
 
+## 0.1.0-alpha.2
+
+Stretching sounds better, rendering can do more, and a REAPER project opens straight from Open….
+
+One thing to know before you update: anything you stretched or transposed in the first alpha
+may sound a little different, because the stretching itself changed.
+
+### New
+
+- An item can be stretched as a voice or as held chords. Right-click it and look under Stretch.
+- Rendering stems without their effects, and normalizing to a peak or a loudness. Each file draws
+  its waveform while it renders and marks where it clipped.
+- Open… takes a REAPER project (.rpp) and makes a Moody project beside it. Dropping one on the
+  window works too.
+- The click can have its own pitch on every beat, set in the click's bars.
+- The master's and the monitor's rows can be resized and hidden, each on its own.
+- A command in the palette that types one value for all selected automation points.
+
+### Better
+
+- Stretching keeps the attack of each hit, and low notes stay steady.
+- A new idea starts with one armed track, so you can record right away.
+- The timeline scrolls along when you drag a track near its top or bottom.
+- The ruler marks its bars and beats, and the numbers no longer sit on the range.
+- The tooltip of a track's lanes button shows its key, T.
+
+### Fixed
+
+- An audio file outside the project's folder that another program changes while Moody plays it
+  can no longer crash Moody.
+- A file louder than +20 LUFS no longer measures as silent.
+
 ## 0.1.0-alpha.1
 
-The first version anyone besides me gets to try. It is an alpha: I make music with it every
-day, but expect rough edges, and keep a copy of projects you care about.
+The first version anyone besides me gets to try. It is an alpha: expect some rough edges. I
+would appreciate it if you let me know of any you encounter!
 
 What is in it:
 

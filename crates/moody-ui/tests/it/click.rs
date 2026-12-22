@@ -29,6 +29,12 @@ impl Rig {
         self.items(0)[0].click_pattern().unwrap().clone()
     }
 
+    /// Where the mark of `pitch` is for click `n` of `bar`.
+    fn click_pitch(&self, bar: u32, n: usize, pitch: i8) -> Pos2 {
+        let c = self.click_panel().bar(bar).expect("the bar is not shown").pitch_cells[n];
+        pos2(c.center().x, c.center().y - (c.height() * 0.5 - 4.0) * pitch as f32 / 12.0)
+    }
+
     /// A point in click `n` of `bar` (from 0), `up` of the way up its column.
     fn click_cell(&self, bar: u32, n: usize, up: f32) -> Pos2 {
         let c = self.click_panel().bar(bar).expect("the bar is not shown").cells[n];
@@ -84,7 +90,7 @@ fn the_click_panel_shows_the_bars_of_the_click_region_and_a_drag_sets_a_bar_in_o
     assert_eq!((pattern.sound, pattern.subdivision, pattern.bars.len()), (ClickSound::Rim, 3, 2));
     assert_eq!(rig.click_panel().bar(3).unwrap().levels.len(), 12);
     // An own bar is outlined and its number in the accent; the panel says what it does.
-    assert!(rig.texts_in(rig.click_panel().zone).iter().any(|t| t.starts_with("Drag in a bar")));
+    assert!(rig.texts_in(rig.click_panel().zone).iter().any(|t| t.starts_with("Above pitch, below level")));
 }
 
 #[test]
@@ -125,4 +131,57 @@ fn a_double_click_on_a_click_region_opens_its_bars_in_the_editor_until_another_i
     rig.frame(vec![], NONE);
     assert_eq!(rig.app.editor_audio(), Some(audio));
     assert!(!rig.app.click_shown());
+}
+
+#[test]
+fn a_drag_over_the_levels_pitches_the_clicks_it_passes_and_sounds_them_in_one_undo_step() {
+    let mut rig = Rig::for_click("click-pitch");
+    let steps = rig.app.session().undo_title().map(str::to_string);
+    rig.press(rig.click_pitch(1, 0, 12), NONE);
+    rig.move_to(rig.click_pitch(1, 1, 4), NONE);
+    rig.move_to(rig.click_pitch(1, 2, -5), NONE);
+    assert!(rig.shows("−5 st"), "the pitch beside the pointer");
+    rig.look_at("drag", rig.click_panel().zone);
+    rig.release(rig.click_pitch(1, 2, -5), NONE);
+    assert!(!rig.shows("−5 st"));
+    assert_eq!(rig.click_panel().bar(1).unwrap().pitches, [Some(12), Some(4), Some(-5), None]);
+    assert_eq!(rig.click_panel().bar(1).unwrap().levels, [1.0, 0.6, 0.6, 0.6]);
+    assert_eq!(rig.app.clicks_sounded(), [12, 4, -5]);
+    rig.app.session_mut().undo();
+    assert_eq!(rig.app.session().undo_title().map(str::to_string), steps, "the drag was one step");
+    rig.app.session_mut().redo();
+    rig.frame(vec![], NONE);
+
+    // A level set after keeps the pitch; a double click takes the pitch away.
+    rig.click(rig.click_cell(1, 1, 0.95), NONE);
+    assert_eq!(rig.click_panel().bar(1).unwrap().levels[1], 1.0);
+    assert_eq!(rig.click_panel().bar(1).unwrap().pitches[1], Some(4));
+    rig.double_click(rig.click_pitch(1, 1, 4));
+    assert_eq!(rig.click_panel().bar(1).unwrap().pitches, [Some(12), None, Some(-5), None]);
+
+    // Escape takes a drag back, and a silent click has no pitch.
+    rig.press(rig.click_pitch(0, 1, 7), NONE);
+    rig.key(eframe::egui::Key::Escape, NONE);
+    rig.release(rig.click_pitch(0, 1, 7), NONE);
+    assert_eq!(rig.click_panel().bar(0).unwrap().pitches, [None; 4]);
+    rig.click(rig.click_cell(0, 3, 0.02), NONE);
+    rig.click(rig.click_pitch(0, 3, 7), NONE);
+    assert_eq!(rig.click_panel().bar(0).unwrap().pitches, [None; 4]);
+    assert!(rig.shows("a silent click has no pitch: give it a level first"));
+}
+
+#[test]
+fn a_right_click_on_a_bar_makes_every_bar_like_it() {
+    let mut rig = Rig::for_click("click-spread");
+    rig.click(rig.click_pitch(1, 2, 5), NONE);
+    rig.right_click(rig.click_cell(1, 0, 0.5), NONE);
+    rig.frame(vec![], NONE);
+    rig.look_at("menu", rig.click_panel().zone);
+    let line = rig.texts().iter().find(|(_, t)| t == "Every bar like this one").expect("the bar's menu").0.center();
+    rig.click(line, NONE);
+    assert!(rig.pattern().bars.is_empty());
+    for bar in [0, 1, 3] {
+        assert_eq!(rig.click_panel().bar(bar).unwrap().pitches, [None, None, Some(5), None]);
+    }
+    rig.look_at("spread", rig.click_panel().zone);
 }

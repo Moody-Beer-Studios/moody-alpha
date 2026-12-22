@@ -1,6 +1,8 @@
 //! Moody's document model: the types a project is made of, their ids, the primitive edits
 //! that change them, and the text format they are stored in. No audio, no UI, no I/O.
 
+#![forbid(unsafe_code)]
+
 mod arrangement;
 pub mod automation;
 pub mod board;
@@ -35,7 +37,7 @@ pub use automation::{
     AutoLane, AutoMode, AutoOwner, AutoPoint, AutoTarget, Automation, FADER_FLOOR_DB, FADER_TOP_DB, Law, fader_db, fader_pos,
 };
 pub use board::{Board, Cable, Exposed, MidiCable, Node, Ports, ValueKey, Wire};
-pub use click::{BarClick, CLICK_LEVELS, Click, ClickPattern, ClickSound, MAX_SUBDIVISION};
+pub use click::{BarClick, CLICK_LEVELS, Click, ClickPattern, ClickSound, MAX_CLICK_PITCH, MAX_SUBDIVISION, resplit};
 pub use comments::{
     ASSISTANT, ASSISTANT_NAME, Comments, Conversation, Event, Message, Proposal, Said, Target, What, mark_names, name_mark,
     named, pieces,
@@ -59,7 +61,7 @@ pub use played::{Played, PlayedControl, PlayedNote, PlayedPiece};
 pub use preset::{Applied, LostSend, PresetFx, PresetSend, TrackPreset};
 pub use project::{
     Colour, Content, FORMAT, Fade, FadeShape, Freeze, FreezeTap, Input, Item, ItemRef, LOG_RANGE_DB, Lane, MIN_ITEM_LEN, Parent,
-    Project, ProjectProps, Source, Timebase, Track, TrackProps, TrackSlot,
+    Project, ProjectProps, Source, StretchMode, Timebase, Track, TrackProps, TrackSlot,
 };
 pub use section::{Section, region_at, section_rows};
 pub use takes::{Cut, Flat, LANE_COLOURS, Reach};

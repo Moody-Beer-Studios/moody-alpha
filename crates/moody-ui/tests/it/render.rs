@@ -711,3 +711,67 @@ fn an_arrangement_is_a_column_of_the_render_panel_and_renders_as_long_as_it_play
     let frames = hound_free_frames(&results[0][0].path);
     assert!((6 * 48_000..7 * 48_000).contains(&frames), "{frames} frames");
 }
+
+/// Clicks the setting `control`, the settings scrolled to it first when it is out of sight.
+fn set(rig: &mut Rig, control: Control) {
+    for _ in 0..40 {
+        if let Some(r) = rig.panel().button(control) {
+            return rig.click(r.center(), NONE);
+        }
+        let at = rig.panel().settings.center();
+        let wheel = eframe::egui::Event::MouseWheel {
+            unit: eframe::egui::MouseWheelUnit::Point,
+            delta: eframe::egui::vec2(0.0, -40.0),
+            modifiers: NONE,
+            phase: eframe::egui::TouchPhase::Move,
+            source: eframe::egui::MouseWheelSource::Wheel,
+        };
+        rig.frame(vec![eframe::egui::Event::PointerMoved(at), wheel], NONE);
+        rig.wait(0.1);
+    }
+    panic!("no setting {control:?}");
+}
+
+#[test]
+fn stems_render_without_their_fx_and_normalized_and_each_file_draws_its_waveform_and_where_it_clipped() {
+    use moody_engine::render::Normalize;
+    let mut rig = Rig::for_render("render-waves");
+    let bass = rig.id_of("Bass");
+    rig.click(rig.cell(bass, Range::Song), NONE);
+    // Far too loud: the Bass clips, and the master with it.
+    on(&mut rig, "Bass", "track.set_gain", json!({ "db": 30.0 }));
+    rig.click(rig.panel().render.center(), NONE);
+    rig.rendered();
+    let results = wrote(&rig, 0);
+    assert!(results.iter().all(|r| r.reading.unwrap().integrated > 20.0), "however loud, it is measured: {results:?}");
+    let clipped: Vec<usize> = results.iter().map(|r| r.wave.as_ref().unwrap().clips().len()).collect();
+    assert!(clipped.iter().all(|c| *c > 0), "{clipped:?}");
+    let listed = names(&rig, rig.panel().output);
+    assert!(listed.iter().any(|t| t.contains("done in") && t.contains("real time") && t.contains("clips")), "{listed:?}");
+    assert!(listed.iter().filter(|t| t.contains(" clip") && t.contains(": 0:")).count() >= 2, "{listed:?}");
+    rig.look_at("clipped", rig.panel().output);
+
+    // Stem fx off, each file to a peak of −3 dBTP.
+    on(&mut rig, "Bass", "track.set_gain", json!({ "db": 0.0 }));
+    set(&mut rig, Control::StemFx(false));
+    set(&mut rig, Control::Normalize(Normalize::Peak(Normalize::PEAK)));
+    rig.click(rig.panel().field(Field::Target).unwrap().center(), NONE);
+    rig.text("-3");
+    rig.key(Key::Enter, NONE);
+    set(&mut rig, Control::NormalizeEach(true));
+    let s = rig.app.render_settings().clone();
+    assert_eq!((s.stem_fx, s.normalize, s.normalize_each), (false, Normalize::Peak(-3.0), true));
+    assert!(names(&rig, rig.panel().settings).iter().any(|t| t.starts_with("dBTP")));
+    rig.look_at("settings", rig.panel().settings);
+    rig.click(rig.panel().render.center(), NONE);
+    rig.rendered();
+    for result in wrote(&rig, 1) {
+        let peak = result.reading.unwrap().true_peak;
+        assert!((peak + 3.0).abs() < 0.05, "{} at {peak} dBTP", result.name);
+        assert!(result.gain.is_some());
+        assert!(result.wave.as_ref().unwrap().clips().is_empty());
+    }
+    let listed = names(&rig, rig.panel().output);
+    assert!(listed.iter().any(|t| t.contains("normalized")), "{listed:?}");
+    rig.look_at("normalized", rig.panel().output);
+}

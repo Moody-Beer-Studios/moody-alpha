@@ -20,9 +20,9 @@ use crate::scroll::{self, Spans};
 use crate::theme::tint;
 use eframe::egui::{self, Align2, Color32, CursorIcon, FontId, Painter, Pos2, Rect, Stroke, StrokeKind, pos2, vec2};
 use moody_engine::render::{
-    BITRATES, Channels, Depth, FileResult, Format, Instances, MidiFiles, Outcome, Place, Preset, RATES, RangeSpec, Reading,
-    Scope, Settings, SourceSpec, TOKENS, file_names, global_presets_dir, output_dir, prepare, presets_in, project_presets_dir,
-    project_rate, today, unknown_tokens,
+    BITRATES, Channels, Depth, FileResult, Format, Instances, MidiFiles, Normalize, Outcome, Place, Preset, RATES, RangeSpec,
+    Reading, Scope, Settings, SourceSpec, TOKENS, Wave, file_names, global_presets_dir, output_dir, prepare, presets_in,
+    project_presets_dir, project_rate, today, unknown_tokens,
 };
 pub use moody_engine::render::{Range, Source};
 use moody_model::TrackId;
@@ -43,6 +43,8 @@ const SETTINGS_W: f32 = 300.0;
 const OUTPUT_W: f32 = 360.0;
 const LINE_H: f32 = 18.0;
 const BAR_H: f32 = 6.0;
+/// A file's waveform in the list of jobs.
+const WAVE_H: f32 = 26.0;
 /// How many finished jobs stay listed.
 const KEEP_JOBS: usize = 4;
 
@@ -60,6 +62,12 @@ pub enum Control {
     Channels(Channels),
     Midi(MidiFiles),
     Plugins(Instances),
+    /// Whether stems keep their own fx.
+    StemFx(bool),
+    /// Off, to a peak or to a loudness: the kind only, the target is typed.
+    Normalize(Normalize),
+    /// Each file to the target by itself, or the stems of a range as a set.
+    NormalizeEach(bool),
 }
 
 /// A field typed into in place.
@@ -67,6 +75,8 @@ pub enum Control {
 pub enum Field {
     Pattern,
     Tail,
+    /// What Normalize brings the files to: dBTP or LUFS.
+    Target,
 }
 
 /// A job started from the panel or a command.
@@ -88,6 +98,42 @@ impl JobView {
     pub fn files(&self) -> usize {
         self.early.len() + self.task.files().len()
     }
+
+    /// Its files as its list shows them: those that ended, and those being written, with
+    /// their waveforms as far as they are (the progress, #renders).
+    fn lines(&self) -> Vec<FileLine> {
+        let mut out: Vec<FileLine> =
+            self.early.iter().map(|r| FileLine { name: r.name.clone(), result: Some(r.clone()), wave: None }).collect();
+        for (n, (name, _)) in self.task.files().iter().enumerate() {
+            let result = self.task.results().get(n).cloned().flatten();
+            let wave = self.task.wave(n);
+            if result.is_none() && wave.is_none() {
+                continue;
+            }
+            let name = result.as_ref().map_or_else(|| name.clone(), |r| r.name.clone());
+            out.push(FileLine { name, result, wave });
+        }
+        out
+    }
+}
+
+/// A file in a job's list: how it ended, once it has, and its waveform when it has one.
+struct FileLine {
+    name: String,
+    result: Option<FileResult>,
+    wave: Option<Wave>,
+}
+
+impl FileLine {
+    /// How tall its line is: its name, then its waveform and what it measured under it.
+    fn height(&self) -> f32 {
+        if self.wave.is_some() { LINE_H + WAVE_H + 2.0 + LINE_H } else { LINE_H }
+    }
+}
+
+/// Seconds of sound a second, as a job's line says it.
+fn speed_text(speed: f64) -> String {
+    if speed >= 10.0 { format!("{speed:.0}× real time") } else { format!("{speed:.1}× real time") }
 }
 
 /// The panel's state: view state, kept for the session.
@@ -247,8 +293,9 @@ impl RenderLayout {
 
 /// The rows of the settings: a label and its buttons. MP3 has a Bitrate row in place of
 /// Bits, no Dither (it takes the float mix) and no rate above 48k; `project` is the rate
-/// the project renders at, which an MP3 may only hold halved.
-fn setting_rows(settings: &Settings, project: u32) -> Vec<(&'static str, Vec<(Control, String)>)> {
+/// the project renders at, which an MP3 may only hold halved. Normalized, with `stems`
+/// ticked, a row says whether they are brought to the target as a set.
+fn setting_rows(settings: &Settings, project: u32, with_stems: bool) -> Vec<(&'static str, Vec<(Control, String)>)> {
     let mp3 = settings.format == Format::Mp3;
     let format = Format::ALL.into_iter().map(|f| (Control::Format(f), f.title().to_string())).collect();
     let bits = Depth::ALL
@@ -284,6 +331,18 @@ fn setting_rows(settings: &Settings, project: u32) -> Vec<(&'static str, Vec<(Co
         rows.push(("Dither", dither));
     }
     rows.extend([("Stems", stems), ("Channels", channels), ("MIDI", midi), ("Plug-ins", plugins)]);
+    rows.push(("Stem fx", vec![(Control::StemFx(true), "On".into()), (Control::StemFx(false), "Off".into())]));
+    let normalize = [
+        (Normalize::Off, "Off"),
+        (Normalize::Peak(Normalize::PEAK), "Peak"),
+        (Normalize::Loudness(Normalize::LOUDNESS), "Loudness"),
+    ];
+    rows.push(("Normalize", normalize.into_iter().map(|(n, t)| (Control::Normalize(n), t.to_string())).collect()));
+    if settings.normalize != Normalize::Off && with_stems {
+        let each =
+            vec![(Control::NormalizeEach(false), "Stems as a set".into()), (Control::NormalizeEach(true), "Each file".into())];
+        rows.push(("", each));
+    }
     rows
 }
 
@@ -301,7 +360,37 @@ fn chosen(settings: &Settings, control: Control) -> bool {
         Control::Channels(c) => settings.channels == c,
         Control::Midi(m) => settings.midi == m,
         Control::Plugins(i) => settings.plugins == i,
+        Control::StemFx(on) => settings.stem_fx == on,
+        Control::Normalize(n) => std::mem::discriminant(&settings.normalize) == std::mem::discriminant(&n),
+        Control::NormalizeEach(each) => settings.normalize_each == each,
     }
+}
+
+/// The normalize target as the field shows it, and its unit.
+fn target_text(normalize: Normalize) -> (String, &'static str) {
+    match normalize {
+        Normalize::Peak(db) => (format!("{db:.1}"), "dBTP"),
+        Normalize::Loudness(db) => (format!("{db:.1}"), "LUFS"),
+        Normalize::Off => (String::new(), ""),
+    }
+}
+
+/// Seconds as m:ss.
+fn mss(secs: f64) -> String {
+    let s = secs.max(0.0).round() as u64;
+    format!("{}:{:02}", s / 60, s % 60)
+}
+
+/// Where a file clipped, "2 clips: 0:12, 1:34" (three times at most); none when it did not.
+fn clips_text(wave: &Wave) -> Option<String> {
+    let clips = wave.clips();
+    if clips.is_empty() {
+        return None;
+    }
+    let s = if clips.len() == 1 { "" } else { "s" };
+    let at: Vec<String> = clips.iter().take(3).map(|c| mss(c.from)).collect();
+    let more = if clips.len() > 3 { "…" } else { "" };
+    Some(format!("{} clip{s}: {}{more}", clips.len(), at.join(", ")))
 }
 
 /// A cell as a preset names it: by name, and with `ids` by id first too.
@@ -491,6 +580,11 @@ impl App {
     }
 
     /// The ticked cells in the matrix's order: sources down, ranges across.
+    /// Whether a track's stem is ticked.
+    fn stems_ticked(&self) -> bool {
+        self.render.ticks.iter().any(|(source, _)| matches!(source, Source::Track(_)))
+    }
+
     fn ticked(&self) -> Vec<(Source, Range)> {
         let scope = self.render_scope("", "");
         let ranges = scope.ranges();
@@ -1010,6 +1104,17 @@ impl App {
                     _ => self.message = format!("not a tail: \"{typed}\" (seconds, or auto)"),
                 }
             }
+            Field::Target => {
+                let number = typed.trim_end_matches(|c: char| c.is_alphabetic()).trim().replace(',', ".").replace('−', "-");
+                let settings = &mut self.render.settings;
+                match (number.parse::<f64>(), settings.normalize) {
+                    (Ok(db), Normalize::Peak(_)) if (-60.0..=0.0).contains(&db) => settings.normalize = Normalize::Peak(db),
+                    (Ok(db), Normalize::Loudness(_)) if (-60.0..=0.0).contains(&db) => {
+                        settings.normalize = Normalize::Loudness(db)
+                    }
+                    _ => self.message = format!("not a target: \"{typed}\" (from -60 to 0)"),
+                }
+            }
         }
     }
 
@@ -1050,8 +1155,10 @@ impl App {
         // The settings: a row each, the buttons sharing its width; they scroll when the
         // zone is too short for them all.
         let list = settings_list(settings);
-        let rows = setting_rows(&self.render.settings, project_rate(self.session.project()));
-        let lines = Spans::stacked(std::iter::repeat_n(BUTTON_H, rows.len() + 3), 0.0, 6.0);
+        let rows = setting_rows(&self.render.settings, project_rate(self.session.project()), self.stems_ticked());
+        // Normalized: a row more, for the target.
+        let target = usize::from(self.render.settings.normalize != Normalize::Off);
+        let lines = Spans::stacked(std::iter::repeat_n(BUTTON_H, rows.len() + 3 + target), 0.0, 6.0);
         let places = lines.place(list.height(), self.render.settings_scroll);
         let row = |n: usize| places[n].map(|at| panel::setting_row(settings, list.top() + at));
         for (n, (_, buttons)) in rows.iter().enumerate() {
@@ -1059,15 +1166,21 @@ impl App {
             let rects = panel::setting_buttons(r, buttons.len(), f32::INFINITY);
             out.buttons.extend(buttons.iter().map(|(control, _)| *control).zip(rects));
         }
-        if let Some(r) = row(rows.len()) {
+        if target == 1
+            && let Some(r) = row(rows.len())
+        {
+            out.fields.push((Field::Target, Rect::from_min_size(r.min, vec2(74.0, BUTTON_H))));
+        }
+        let rows_len = rows.len() + target;
+        if let Some(r) = row(rows_len) {
             let auto = Rect::from_min_size(r.min, vec2(64.0, BUTTON_H));
             out.buttons.push((Control::TailAuto, auto));
             out.fields.push((Field::Tail, Rect::from_min_max(pos2(auto.right() + 3.0, r.top()), r.max)));
         }
-        if let Some(r) = row(rows.len() + 1) {
+        if let Some(r) = row(rows_len + 1) {
             out.fields.push((Field::Pattern, r));
         }
-        if let Some(r) = row(rows.len() + 2) {
+        if let Some(r) = row(rows_len + 2) {
             let half = (r.width() - 3.0) / 2.0;
             out.load = Rect::from_min_size(r.min, vec2(half, BUTTON_H));
             out.save = Rect::from_min_size(pos2(r.left() + half + 3.0, r.top()), vec2(half, BUTTON_H));
@@ -1095,11 +1208,12 @@ impl App {
         let list = Rect::from_min_max(pos2(o.left(), out.preview.bottom() + 8.0), pos2(o.right(), output.bottom() - 4.0));
         // A line for each job's head and each of its files, newest job first.
         let mut lines: Vec<(usize, Option<usize>, f32)> = Vec::new();
-        for (n, job) in self.render.jobs.iter().enumerate().rev() {
+        let files: Vec<Vec<FileLine>> = self.render.jobs.iter().map(JobView::lines).collect();
+        for (n, _) in self.render.jobs.iter().enumerate().rev() {
             lines.push((n, None, LINE_H + BAR_H + 6.0));
-            let results = job.results().len();
-            for r in 0..results {
-                lines.push((n, Some(r), if r + 1 == results { LINE_H + 6.0 } else { LINE_H }));
+            let count = files[n].len();
+            for (r, file) in files[n].iter().enumerate() {
+                lines.push((n, Some(r), file.height() + if r + 1 == count { 6.0 } else { 2.0 }));
             }
         }
         let spans = Spans::stacked(lines.iter().map(|l| l.2), 0.0, 0.0);
@@ -1116,9 +1230,7 @@ impl App {
                     out.jobs[jobs - 1 - job] = (head, cancel);
                 }
                 Some(r) => {
-                    let results = self.render.jobs[*job].results();
-                    let result = &results[*r];
-                    if result.outcome == Outcome::Wrote {
+                    if let Some(result) = files[*job][*r].result.as_ref().filter(|r| r.outcome == Outcome::Wrote) {
                         let reveal = Rect::from_min_size(pos2(o.right() - 48.0, line.top()), vec2(48.0, LINE_H));
                         out.files.push((result.path.clone(), reveal));
                     }
@@ -1275,6 +1387,11 @@ impl App {
                 Control::Channels(c) => s.channels = c,
                 Control::Midi(m) => s.midi = m,
                 Control::Plugins(i) => s.plugins = i,
+                Control::StemFx(on) => s.stem_fx = on,
+                // The kind chosen again keeps the target typed.
+                Control::Normalize(n) if chosen(s, Control::Normalize(n)) => {}
+                Control::Normalize(n) => s.normalize = n,
+                Control::NormalizeEach(each) => s.normalize_each = each,
             }
             return;
         }
@@ -1287,6 +1404,7 @@ impl App {
             let text = match field {
                 Field::Pattern => self.render.settings.pattern.clone(),
                 Field::Tail => self.render.settings.tail.map_or_else(String::new, |t| tail_text(t).trim_end_matches(" s").into()),
+                Field::Target => target_text(self.render.settings.normalize).0,
             };
             self.render.editing = Some((*field, TextField::selected(text)));
             return;
@@ -1470,7 +1588,7 @@ impl App {
         let s = &self.render.settings;
         let label = |y: f32, text: &str| panel::setting_label(painter, t, layout.settings, y, text);
         let button = |r: Rect, text: &str, on: bool| crate::kit::button::text(painter, t, r, text, crate::kit::State::Rest, on);
-        for (title, buttons) in &setting_rows(s, project_rate(self.session.project())) {
+        for (title, buttons) in &setting_rows(s, project_rate(self.session.project()), self.stems_ticked()) {
             if let Some(first) = buttons.first().and_then(|(c, _)| layout.button(*c)) {
                 label(first.center().y, title);
             }
@@ -1505,6 +1623,16 @@ impl App {
             None => ("from the fx".to_string(), true),
         };
         field(Field::Tail, tail.0, tail.1);
+        if let Some(r) = layout.field(Field::Target) {
+            let (value, unit) = target_text(s.normalize);
+            label(r.center().y, "Target");
+            field(Field::Target, value, false);
+            let held = matches!(s.normalize, Normalize::Loudness(_)).then_some(", its peak under −1 dBTP").unwrap_or_default();
+            let note = format!("{unit}{held}");
+            let room = layout.settings.right() - r.right() - 12.0;
+            let galley = crate::scroll::fitted(painter, note, FontId::proportional(10.0), t.faint, room);
+            painter.galley(pos2(r.right() + 6.0, r.center().y - galley.size().y * 0.5), galley, t.faint);
+        }
         if let Some(r) = layout.field(Field::Pattern) {
             label(r.center().y, "Name");
         }
@@ -1593,77 +1721,142 @@ impl App {
         scroll::draw_bar(outer, t, track, l.height(), layout.jobs_h, self.render.jobs_scroll);
         let painter = &scroll::view(outer, l, scroll::Axis::Down);
         let mut files = layout.files.iter();
-        for (job_n, result_n, line) in &layout.job_lines {
+        let lines: Vec<Vec<FileLine>> = self.render.jobs.iter().map(JobView::lines).collect();
+        for (job_n, line_n, line) in &layout.job_lines {
             let job = &self.render.jobs[*job_n];
             let done = job.task.is_done();
             let results = job.results();
-            let Some(r) = result_n else {
+            let Some(n) = line_n else {
                 let (head, cancel) = layout.jobs[self.render.jobs.len() - 1 - job_n];
+                let waves = lines[*job_n].iter().any(|f| f.wave.is_some());
+                let speed = job.task.speed().filter(|(x, _)| x.is_finite() && *x > 0.0);
                 let state = match job.task.preparing() {
                     Some(_) if job.task.borrowing() => "waiting for the playing plug-ins".into(),
                     Some((n, of)) => format!("loading plug-ins {n} of {of}"),
+                    None if !done && job.task.normalizing() => "normalizing".into(),
                     None if !done => {
-                        format!("{} of {}", (job.task.file().unwrap_or(0) + job.early.len() + 1).min(job.files()), job.files())
+                        let percent = format!("{:.0} %", job.task.fraction() * 100.0);
+                        match speed {
+                            Some((x, _)) => format!("{percent} · {}", speed_text(x)),
+                            None => percent,
+                        }
                     }
                     None => {
                         let wrote = results.iter().filter(|r| r.outcome == Outcome::Wrote).count();
                         match results.iter().filter(|r| r.outcome == Outcome::Cancelled).count() {
-                            0 if wrote == results.len() => "done".into(),
+                            0 if wrote == results.len() => match speed {
+                                Some((x, took)) => format!("done in {:.1} s · {}", took.as_secs_f64(), speed_text(x)),
+                                None => "done".into(),
+                            },
                             0 => format!("{wrote} of {} written", results.len()),
                             _ => "cancelled".into(),
                         }
                     }
                 };
+                // The clips of all its files so far, in the clip colour.
+                let clips: usize = lines[*job_n].iter().filter_map(|f| f.wave.as_ref()).map(|w| w.clips().len()).sum();
                 let title_room = head.width() - if cancel.is_some() { 22.0 } else { 0.0 };
-                let galley = panel::job_line(painter, t, &job.label, &state, title_room);
+                let mut text = egui::text::LayoutJob::default();
+                text.append(&job.label, 0.0, egui::TextFormat::simple(body.clone(), t.text));
+                text.append(&format!("  {state}"), 0.0, egui::TextFormat::simple(small.clone(), t.dim));
+                if clips > 0 {
+                    let s = if clips == 1 { "" } else { "s" };
+                    text.append(&format!(" · {clips} clip{s}"), 0.0, egui::TextFormat::simple(small.clone(), t.clip));
+                }
+                text.wrap = egui::text::TextWrapping::truncate_at_width(title_room);
+                let galley = painter.layout_job(text);
                 painter.galley(pos2(head.left(), head.top() + LINE_H * 0.5 - galley.size().y * 0.5), galley, t.text);
-                let bar = Rect::from_min_size(pos2(head.left(), head.top() + LINE_H + 1.0), vec2(head.width(), BAR_H));
-                // Full when every file was written; a job that stopped short leaves it empty.
-                let whole = results.iter().all(|r| r.outcome == Outcome::Wrote);
-                let fraction = match done {
-                    true if whole => 1.0,
-                    true => 0.0,
-                    false => job.task.fraction() as f32,
-                };
-                panel::draw_progress(painter, t, bar, fraction);
+                // The waveforms are the progress once a pass writes them; till then, a bar.
+                if !waves {
+                    let bar = Rect::from_min_size(pos2(head.left(), head.top() + LINE_H + 1.0), vec2(head.width(), BAR_H));
+                    // Full when every file was written; a job that stopped short leaves it empty.
+                    let whole = results.iter().all(|r| r.outcome == Outcome::Wrote);
+                    let fraction = match done {
+                        true if whole => 1.0,
+                        true => 0.0,
+                        false => job.task.fraction() as f32,
+                    };
+                    panel::draw_progress(painter, t, bar, fraction);
+                }
                 if let Some(c) = cancel {
                     crate::kit::button::cancel(painter, t, c);
                 }
                 continue;
             };
-            let Some(result) = results.get(*r) else { continue };
+            let Some(file) = lines[*job_n].get(*n) else { continue };
             let centre = line.top() + LINE_H * 0.5;
-            match &result.outcome {
-                Outcome::Wrote => {
-                    let reveal = files.next().map(|(_, r)| *r);
+            match file.result.as_ref().map(|r| &r.outcome) {
+                Some(Outcome::Wrote) | None => {
+                    let written = file.result.is_some();
+                    let reveal = if written { files.next().map(|(_, r)| *r) } else { None };
                     let mut right = reveal.map_or(line.right(), |r| r.left() - 4.0);
-                    // How loud it came out, before Reveal.
-                    if let Some(reading) = result.reading {
-                        // Over 0 dBTP it clips: said in the record colour. An MP3 is read as it
+                    let result = file.result.as_ref();
+                    // How loud it came out: under its waveform, or after its name without one.
+                    let measured = result.and_then(|r| r.reading).map(|reading| {
+                        // Over 0 dBTP it clips: said in the clip colour. An MP3 is read as it
                         // decodes, and a player's own decoder may land a little higher: over -1.
-                        let limit = if result.name.ends_with(".mp3") { -1.0 } else { 0.0 };
-                        let ink = if reading.true_peak >= limit + 0.05 { t.armed } else { t.dim };
-                        let galley = painter.layout_no_wrap(reading_text(reading), small.clone(), ink);
+                        let limit = if file.name.ends_with(".mp3") { -1.0 } else { 0.0 };
+                        let ink = if reading.true_peak >= limit + 0.05 { t.clip } else { t.dim };
+                        (reading_text(reading), ink)
+                    });
+                    if file.wave.is_none()
+                        && let Some((text, ink)) = &measured
+                    {
+                        let galley = painter.layout_no_wrap(text.clone(), small.clone(), *ink);
                         right -= galley.size().x;
-                        painter.galley(pos2(right, centre - galley.size().y * 0.5), galley, ink);
+                        painter.galley(pos2(right, centre - galley.size().y * 0.5), galley, *ink);
                         right -= 8.0;
                     }
-                    let name = fitted_middle(painter, &result.name, &body, right - line.left() - 12.0);
-                    let galley = painter.layout_no_wrap(name, body.clone(), t.text);
-                    painter.circle_filled(pos2(line.left() + 3.0, centre), 2.5, t.meter);
-                    painter.galley(pos2(line.left() + 12.0, centre - galley.size().y * 0.5), galley, t.text);
+                    let ink = if written { t.text } else { t.dim };
+                    let name = fitted_middle(painter, &file.name, &body, right - line.left() - 12.0);
+                    let galley = painter.layout_no_wrap(name, body.clone(), ink);
+                    if written {
+                        painter.circle_filled(pos2(line.left() + 3.0, centre), 2.5, t.meter);
+                    } else {
+                        painter.circle_stroke(pos2(line.left() + 3.0, centre), 2.5, Stroke::new(1.0, t.dim));
+                    }
+                    painter.galley(pos2(line.left() + 12.0, centre - galley.size().y * 0.5), galley, ink);
                     if let Some(r) = reveal {
                         painter.text(pos2(r.right(), centre), Align2::RIGHT_CENTER, "Reveal", small.clone(), t.accent);
                     }
+                    let Some(wave) = &file.wave else { continue };
+                    let area =
+                        Rect::from_min_size(pos2(line.left() + 12.0, line.top() + LINE_H), vec2(line.width() - 12.0, WAVE_H));
+                    draw_wave(painter, t, area, wave);
+                    // Under it: what it measured and the gain it was given, or how far it is.
+                    let mut text = egui::text::LayoutJob::default();
+                    let mono = FontId::monospace(10.0);
+                    let mut add = |s: String, ink: Color32| {
+                        let gap = if text.text.is_empty() { "" } else { "   " };
+                        text.append(&format!("{gap}{s}"), 0.0, egui::TextFormat::simple(mono.clone(), ink));
+                    };
+                    match result {
+                        Some(r) => {
+                            if let Some((m, ink)) = measured {
+                                add(m, ink);
+                            }
+                            if let Some(gain) = r.gain {
+                                add(format!("normalized {gain:+.1} dB"), t.faint);
+                            }
+                        }
+                        None => add(format!("{} of {}", mss(wave.reached * wave.secs), mss(wave.secs)), t.faint),
+                    }
+                    if let Some(clips) = clips_text(wave) {
+                        add(clips, t.clip);
+                    }
+                    text.wrap = egui::text::TextWrapping::truncate_at_width(area.width());
+                    let galley = painter.layout_job(text);
+                    let y = area.bottom() + 2.0 + LINE_H * 0.5 - galley.size().y * 0.5;
+                    painter.galley(pos2(area.left(), y), galley, t.text);
                 }
-                outcome => {
+                Some(outcome) => {
                     // A failure in the record colour; a cancel was asked for, so it is calm.
                     let (why, ink) = match outcome {
                         Outcome::Failed(why) => (why.clone(), t.armed),
                         _ => ("cancelled".into(), t.faint),
                     };
                     let mut job = egui::text::LayoutJob::default();
-                    job.append(&result.name, 0.0, egui::TextFormat::simple(body.clone(), t.dim));
+                    job.append(&file.name, 0.0, egui::TextFormat::simple(body.clone(), t.dim));
                     job.append(&format!("  {why}"), 0.0, egui::TextFormat::simple(small.clone(), ink));
                     job.wrap = egui::text::TextWrapping::truncate_at_width(line.width() - 12.0);
                     let galley = painter.layout_job(job);
@@ -1672,6 +1865,33 @@ impl App {
                 }
             }
         }
+    }
+}
+
+/// A file's waveform in `area`: a bar per column from the middle, as high as its peak, in
+/// the accent; a column that clipped in the clip colour with a mark over it. Drawn as far as
+/// it is written, with a line at that edge while it is still being written.
+fn draw_wave(painter: &Painter, t: &crate::theme::Theme, area: Rect, wave: &Wave) {
+    let n = wave.columns.len().max(1);
+    let w = area.width() / n as f32;
+    let mid = area.center().y;
+    painter.hline(area.x_range(), mid, Stroke::new(0.5, t.dim.gamma_multiply(0.25)));
+    let ink = t.accent.gamma_multiply(0.7);
+    let upto = (wave.reached * n as f64).ceil() as usize;
+    for (c, &peak) in wave.columns.iter().enumerate().take(upto) {
+        let x = area.left() + c as f32 * w;
+        let a = (peak.min(1.0) * area.height() * 0.5).max(0.3);
+        let clipped = peak >= 1.0;
+        let bar = Rect::from_min_max(pos2(x, mid - a), pos2(x + (w * 0.8).max(0.6), mid + a));
+        painter.rect_filled(bar, 0.0, if clipped { t.clip } else { ink });
+        if clipped {
+            let mark = Rect::from_min_max(pos2(x - 1.0, area.top()), pos2(x + w * 0.8 + 1.0, area.top() + 3.0));
+            painter.rect_filled(mark, 0.0, t.clip);
+        }
+    }
+    if wave.reached < 1.0 {
+        let x = area.left() + area.width() * wave.reached as f32;
+        painter.vline(x, area.y_range(), Stroke::new(1.0, t.text));
     }
 }
 

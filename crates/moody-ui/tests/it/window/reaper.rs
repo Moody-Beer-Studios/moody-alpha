@@ -200,3 +200,77 @@ fn reaper_s_shift_keys_transpose_an_item_by_semitones_and_cents_and_its_label_sa
     assert!(label.iter().any(|t| t.contains("+0.99 st")), "{label:?}");
     rig.look_at("label", rig.item_rect(0, 0));
 }
+
+/// moody-reaper's fixtures `names`, with their audio, copied into a folder of the test: what
+/// is made beside them stays out of the tree.
+fn reaper_projects(test: &str, names: &[&str]) -> std::path::PathBuf {
+    let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../moody-reaper/tests/files/reaper");
+    let dir = Rig::home(test).join("REAPER");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("Audio")).unwrap();
+    for file in std::fs::read_dir(fixtures.join("Audio")).unwrap() {
+        let file = file.unwrap().path();
+        std::fs::copy(&file, dir.join("Audio").join(file.file_name().unwrap())).unwrap();
+    }
+    for name in names {
+        std::fs::copy(fixtures.join(name), dir.join(name)).unwrap();
+    }
+    dir
+}
+
+/// Frames until the REAPER project is brought over and open.
+fn brought_over(rig: &mut Rig) {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    while rig.app.bringing_over() {
+        assert!(std::time::Instant::now() < deadline, "the REAPER project was never brought over");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        rig.frame(vec![], NONE);
+    }
+    rig.settle();
+}
+
+#[test]
+fn a_reaper_project_opens_as_a_moody_project_made_beside_it_on_reapers_own_audio() {
+    let test = "reaper-open";
+    let reaper = reaper_projects(test, &["song.rpp", "mix.rpp"]);
+    let rpp = reaper.join("song.rpp");
+    let before = std::fs::read(&rpp).unwrap();
+    let mut rig = Rig::new(test);
+    let idea = rig.app.store().map(|s| s.dir().to_path_buf());
+
+    rig.app.run_menu_with("project.open", json!({ "path": rpp }));
+    assert_eq!(rig.app.message(), "bringing song over from REAPER…");
+    brought_over(&mut rig);
+    let store = rig.app.store().expect("the new project is open").clone();
+    let folder = moody_core::canonical(&reaper).unwrap().join("song");
+    assert_eq!(moody_core::canonical(store.dir()).unwrap(), folder, "beside the REAPER project, named after it");
+    assert_ne!(Some(store.dir().to_path_buf()), idea);
+    let message = rig.app.message().to_string();
+    assert!(message.starts_with("song, brought over from REAPER into ") && message.contains("reaper-import.txt"), "{message}");
+    assert!(store.dir().join("reaper-import.txt").is_file());
+    let names: Vec<String> = rig.app.session().project().all_tracks().iter().map(|t| t.props.name.clone()).collect();
+    assert!(names.iter().any(|n| n == "Frozen track"), "{names:?}");
+    // The audio is REAPER's, where REAPER keeps it: nothing was copied.
+    let sources = &rig.app.session().project().sources;
+    assert!(!sources.is_empty());
+    for source in sources {
+        let at = store.resolve(&source.path);
+        assert!(moody_core::canonical(&at).unwrap().starts_with(moody_core::canonical(&reaper.join("Audio")).unwrap()), "{at:?}");
+    }
+    assert!(rig.app.offline().is_empty(), "every file found");
+    assert_eq!(std::fs::read(&rpp).unwrap(), before, "the REAPER file is only read");
+
+    // Opened again, the one made before opens as it is: nothing done in it is lost.
+    rig.app.run_menu("project.new");
+    rig.app.run_menu_with("project.open", json!({ "path": rpp }));
+    assert!(!rig.app.bringing_over());
+    assert_eq!(moody_core::canonical(rig.app.store().unwrap().dir()).unwrap(), folder);
+    assert!(rig.app.message().starts_with("song was brought over from REAPER before"), "{}", rig.app.message());
+
+    // A REAPER project dropped on the window opens the same way: it is not imported as audio.
+    let lanes = rig.app.layout().lanes;
+    rig.drop_file(&reaper.join("mix.rpp"), lanes.center());
+    brought_over(&mut rig);
+    let opened = moody_core::canonical(rig.app.store().unwrap().dir()).unwrap();
+    assert_eq!(opened, moody_core::canonical(&reaper).unwrap().join("mix"));
+}

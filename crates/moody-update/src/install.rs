@@ -267,10 +267,20 @@ fn wait_for(pid: u32, limit: Duration) {
     }
 }
 
+/// As `moody_core::lock`'s, which this crate does not depend on.
 #[cfg(unix)]
 fn alive(pid: u32) -> bool {
-    // SAFETY: signal 0 only asks whether the process exists.
-    unsafe { libc::kill(pid as libc::pid_t, 0) == 0 }
+    // Not 0 or a negative pid: those signal process groups, or every process there is.
+    let Ok(pid) = libc::pid_t::try_from(pid) else { return false };
+    if pid <= 0 {
+        return false;
+    }
+    // SAFETY: signal 0 sends nothing; it only asks whether the process is there.
+    if unsafe { libc::kill(pid, 0) } == 0 {
+        return true;
+    }
+    // A process of another user is there all the same; only "no such process" is gone.
+    std::io::Error::last_os_error().raw_os_error() != Some(libc::ESRCH)
 }
 
 #[cfg(windows)]
@@ -294,7 +304,8 @@ fn alive(pid: u32) -> bool {
     }
 }
 
-#[cfg(test)]
+// Every test here is of a Linux install.
+#[cfg(all(test, target_os = "linux"))]
 mod tests {
     use super::*;
 

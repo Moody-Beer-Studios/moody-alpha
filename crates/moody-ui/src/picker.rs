@@ -55,13 +55,14 @@ pub(crate) fn choose_files(
     begin(ctx, panel, move |paths| into.borrow_mut().extend(paths))
 }
 
-/// Opens the chooser for a project: its folder or its document, in `start` when it is
-/// there. False when it cannot be opened here.
+/// Opens the chooser for a project: its folder or its document, or a REAPER project, in
+/// `start` when it is there. False when it cannot be opened here.
 pub(crate) fn choose_project(ctx: &egui::Context, start: &std::path::Path, into: Rc<RefCell<Option<PathBuf>>>) -> bool {
-    let Some(panel) = panel("Choose a project, its folder or its document", "Open", Some(start)) else { return false };
+    let message = "Choose a project, its folder or its document, or a REAPER project";
+    let Some(panel) = panel(message, "Open", Some(start)) else { return false };
     panel.setCanChooseFiles(true);
     panel.setCanChooseDirectories(true);
-    let types = [NSString::from_str(moody_core::EXTENSION)];
+    let types = [NSString::from_str(moody_core::EXTENSION), NSString::from_str("rpp")];
     // By extension, as `choose_files`; folders can be chosen all the same.
     #[allow(deprecated)]
     panel.setAllowedFileTypes(Some(&NSArray::from_retained_slice(&types)));

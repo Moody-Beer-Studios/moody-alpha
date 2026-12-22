@@ -258,7 +258,7 @@ fn click(source: &Chunk, start: f64, len: f64, label: &str, track: &str, cx: &mu
     for bar in first..last {
         let want = levels(bar);
         if pattern.bar_levels(bar, tempo.signature_at_bar(bar).beats_per_bar) != (1, want.clone()) {
-            pattern.bars.push(BarClick { bar, subdivision: 1, levels: want });
+            pattern.bars.push(BarClick { bar, subdivision: 1, levels: want, ..BarClick::default() });
         }
     }
     Item::click(pattern, start, len)

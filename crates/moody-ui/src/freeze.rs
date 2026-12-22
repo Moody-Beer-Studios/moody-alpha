@@ -227,11 +227,12 @@ impl App {
             let name = self.track_name(self.freezes.jobs[n].track);
             match outcome {
                 Some((Outcome::Wrote, paths)) => {
+                    let folder = self.store().map(|s| s.dir().to_path_buf());
                     let job = &mut self.freezes.jobs[n];
                     job.task = None;
                     for (id, path) in job.freeze.files().zip(paths) {
                         self.freezes.reading.insert(id);
-                        self.loader.load(id, path, id.to_string());
+                        self.loader.load(id, path, id.to_string(), folder.as_deref());
                     }
                 }
                 Some((Outcome::Failed(why), _)) => {
@@ -344,7 +345,8 @@ impl App {
             for (track, id) in &frozen {
                 let wanted = self.media.get(*id).is_none() && !self.freezes.lost.contains_key(id);
                 if wanted && !live.contains_key(track) && self.freezes.reading.insert(*id) {
-                    self.loader.load(*id, freeze::path(&dir, *id), id.to_string());
+                    let folder = self.store().map(|s| s.dir().to_path_buf());
+                    self.loader.load(*id, freeze::path(&dir, *id), id.to_string(), folder.as_deref());
                 }
             }
         }

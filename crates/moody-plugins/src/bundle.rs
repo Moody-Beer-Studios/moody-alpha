@@ -24,6 +24,7 @@ pub(crate) struct Bundle {
 // SAFETY: the entry and factory are immutable tables of thread-safe functions (CLAP requires
 // the factory to be callable from any thread); the library handle is Send and Sync.
 unsafe impl Send for Bundle {}
+// SAFETY: as for Send.
 unsafe impl Sync for Bundle {}
 
 /// Bundles loaded in this process. CLAP wants `init` and `deinit` called once per load, so a

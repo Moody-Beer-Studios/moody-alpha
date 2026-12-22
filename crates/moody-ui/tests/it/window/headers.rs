@@ -602,6 +602,21 @@ fn a_row_with_line_1_alone_has_it_in_the_middle_of_its_height_and_one_with_butto
 }
 
 #[test]
+fn the_lanes_buttons_tooltip_shows_the_key_that_opens_the_lanes_unless_it_has_one_itself() {
+    let own = "[[bind]]\nkey = \"y\"\naction = \"lanes.toggle\"\n";
+    for (test, keymap, key) in [("header-tip-lanes", None, "T"), ("header-tip-lanes-own", Some(own), "Y")] {
+        let mut rig = Rig::open_with_keymap(test, vec![wav(&format!("{test}.wav"))], keymap);
+        rig.record(0, 1.0, 3.0);
+        let lanes = rig.head(0).takes.expect("a track with takes has the button");
+        let texts = rig.tip_at(lanes.center());
+        let at = texts.iter().position(|t| t == "Show or hide lanes").unwrap_or_else(|| panic!("no tooltip: {texts:?}"));
+        assert_eq!(texts[at + 1..at + 3], [key, "lanes.toggle"], "{test}");
+        rig.wait(0.5);
+        rig.look_at("tip", lanes.expand2(vec2(60.0, 10.0)).with_max_y(lanes.bottom() + 60.0).with_max_x(lanes.right() + 260.0));
+    }
+}
+
+#[test]
 fn a_press_on_m_keeps_its_tooltip_up_and_a_swipe_from_it_hides_it() {
     let mut rig = Rig::with_tracks("header-tip-press", &["vocal", "bass", "drums"]);
     let mute = rig.head(0).buttons[0].center();

@@ -103,6 +103,7 @@ pub struct Workers {
 // SAFETY: `task` is written by the one thread that hands out blocks while no worker can be
 // reading it (see `run`), and read by workers only while a block is open.
 unsafe impl Sync for Workers {}
+// SAFETY: as for Sync; the task pointer is only followed by a worker while its block is open.
 unsafe impl Send for Workers {}
 
 impl Workers {
@@ -181,6 +182,7 @@ impl Workers {
                     // SAFETY: open, so `task` is the block's and lives until this thread is
                     // no longer inside.
                     if let Some(task) = unsafe { *self.task.get() } {
+                        // SAFETY: as above: the block is open, so the task lives.
                         let did = assert_no_alloc(|| unsafe { (*task).run(lane) });
                         self.helped.fetch_add(did as u64, SeqCst);
                     }

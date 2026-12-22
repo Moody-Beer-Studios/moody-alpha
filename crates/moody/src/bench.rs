@@ -89,7 +89,7 @@ fn bench(args: Args) -> Result<(), String> {
     let mut media = Media::new();
     let audio = AudioCache::new(&cache);
     for source in &project.sources {
-        match audio.open(&store.resolve(&source.path), &source.hash) {
+        match audio.open(&store.resolve(&source.path), &source.hash, moody_engine::own_source(&source.path)) {
             Ok(a) => media.insert(source.id, a),
             Err(e) => eprintln!("{e}: it plays as silence"),
         }

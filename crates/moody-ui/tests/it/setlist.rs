@@ -61,7 +61,7 @@ const SECOND: f64 = 4.8;
 /// bar, under a section of its name.
 fn two_songs(test: &str) -> Rig {
     let mut rig = Rig::open(test, vec![]);
-    assert!(rig.tracks().is_empty());
+    rig.app.empty_idea();
     let first = song_file(test, "First", &[(0, 100.0)], None, 8 * PPQ);
     let last = song_file(test, "Last", &[(0, 140.0), (3 * PPQ, 150.0)], Some((3, 4)), 6 * PPQ);
     import(&mut rig, &[&first], 0.0, Some("file"));

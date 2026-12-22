@@ -174,6 +174,37 @@ impl App {
         }
     }
 
+    /// Sets the selected points of every row that has some, from the palette or a key: the
+    /// first of each row to `value`, the others by the same difference.
+    pub(crate) fn set_selected_values(&mut self, args: &serde_json::Value) {
+        let typed = args.get("value").map(|v| v.as_str().map_or_else(|| v.to_string(), str::to_string)).unwrap_or_default();
+        let picked: Vec<(AutoId, Vec<usize>)> =
+            self.autos.points.keys().map(|id| (*id, self.auto_selected(*id).into_iter().collect::<Vec<_>>())).collect();
+        let picked: Vec<_> = picked.into_iter().filter(|(_, points)| !points.is_empty()).collect();
+        if picked.is_empty() {
+            self.message = "Select automation points first".into();
+            return;
+        }
+        for (id, points) in picked {
+            let Some(lane) = self.auto_lane(id).map(|(_, l)| l.clone()) else { continue };
+            let Some(value) = self.parse_auto_value(&lane, &typed) else {
+                self.message = format!("“{typed}” is not a value of {}", lane.name);
+                continue;
+            };
+            let list: Vec<String> = points.iter().map(|n| n.to_string()).collect();
+            self.act(
+                "automation.set_values",
+                serde_json::json!({ "lane": id.to_string(), "points": list.join(","), "value": value }),
+            );
+        }
+    }
+
+    /// What the palette puts in the value of the selected points before it is typed: the
+    /// first's, as its row writes it.
+    pub(crate) fn selected_value_text(&self) -> Option<String> {
+        self.autos.points.keys().find_map(|id| self.selected_value(*id)).map(|(text, _)| text)
+    }
+
     /// A value typed for `lane`, in the unit its text is written in: a level in dB, a pan
     /// as C, L20 or R20 (or a number, a percent past 1), muted or not, a parameter as its
     /// own box reads it, else a number.

@@ -272,15 +272,7 @@ impl App {
     pub(super) fn draw_drag_label(&self, painter: &Painter, layout: &EditorLayout, hover: Option<Pos2>) {
         let t = &self.theme;
         let (Some(label), Some(p)) = (&self.editor.label, hover) else { return };
-        let small = FontId::proportional(10.0);
-        let galley = crate::scroll::fitted(painter, label.clone(), small, t.text, layout.notes.width() - 8.0);
-        let size = galley.size() + vec2(8.0, 4.0);
-        let x = (p.x + 12.0).min(layout.notes.right() - size.x - 2.0).max(layout.notes.left() + 2.0);
-        let y = (p.y - size.y - 6.0).max(layout.notes.top() + 2.0).min(layout.notes.bottom() - size.y - 2.0);
-        let back = Rect::from_min_size(pos2(x, y), size);
-        painter.rect_filled(back, 3.0, t.panel);
-        painter.rect_stroke(back, 3.0, Stroke::new(1.0, t.line), StrokeKind::Inside);
-        painter.galley(back.min + vec2(4.0, 2.0), galley, t.text);
+        pointer_label(painter, t, layout.notes, p, label);
     }
 
     /// The key's chooser: what is set is lit.
@@ -670,6 +662,19 @@ impl App {
             }
         }
     }
+}
+
+/// `label` beside the pointer at `p`, kept inside `room`: what a drag has made of it.
+pub(crate) fn pointer_label(painter: &Painter, t: &crate::theme::Theme, room: Rect, p: Pos2, label: &str) {
+    let small = FontId::proportional(10.0);
+    let galley = crate::scroll::fitted(painter, label, small, t.text, room.width() - 8.0);
+    let size = galley.size() + vec2(8.0, 4.0);
+    let x = (p.x + 12.0).min(room.right() - size.x - 2.0).max(room.left() + 2.0);
+    let y = (p.y - size.y - 6.0).max(room.top() + 2.0).min(room.bottom() - size.y - 2.0);
+    let back = Rect::from_min_size(pos2(x, y), size);
+    painter.rect_filled(back, 3.0, t.panel);
+    painter.rect_stroke(back, 3.0, Stroke::new(1.0, t.line), StrokeKind::Inside);
+    painter.galley(back.min + vec2(4.0, 2.0), galley, t.text);
 }
 
 #[cfg(test)]

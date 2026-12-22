@@ -292,6 +292,9 @@ impl App {
             if item.transpose != 0.0 {
                 lines.push(Line::Value("Pitch", format!("{:+.2} semitones, its length kept", item.transpose)));
             }
+            if !item.stretch_mode.is_general() {
+                lines.push(Line::Value("Stretched as", item.stretch_mode.name().into()));
+            }
         }
         let done =
             [(item.mute, "muted"), (item.reversed, "reversed"), (item.rendered, "rendered"), (item.varispeed, "varispeed")];

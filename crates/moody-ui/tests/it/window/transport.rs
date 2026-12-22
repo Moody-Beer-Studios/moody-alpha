@@ -27,9 +27,14 @@ fn a_glide_during_playback_moves_the_playhead_and_playback_follows_at_the_end() 
 
 #[test]
 fn r_always_has_a_track_to_record_on_and_the_header_picks_its_input() {
-    // In an empty project `R` makes an armed track. These tests have no audio, so the
-    // recording itself is refused, and said to be.
+    // A new idea starts with an armed track, and `R` takes it. These tests have no audio,
+    // so the recording itself is refused, and said to be.
     let mut rig = Rig::open("record-empty", vec![]);
+    assert!(a_new_idea(&rig));
+    rig.key(Key::R, NONE);
+    assert!(a_new_idea(&rig), "no other track");
+    // In an empty project `R` makes an armed track.
+    rig.app.empty_idea();
     rig.key(Key::R, NONE);
     let state: Vec<(&str, bool)> = rig.tracks().iter().map(|t| (t.props.name.as_str(), t.props.armed)).collect();
     assert_eq!(state, [("Audio 1", true)]);

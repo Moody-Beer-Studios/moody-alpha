@@ -1,7 +1,7 @@
 //! The ruler and the time range: placing the playhead from the ruler, drawing the range
 //! and dragging its edges, and drawing it over the lanes and in the ruler.
 
-use super::{Frame, Press, RULER_H};
+use super::{BAND_BOTTOM, BAND_TOP, Frame, Press, RULER_H};
 use crate::app::App;
 use crate::gestures::CMD;
 use crate::gestures::{Kind, lanes, ruler};
@@ -55,8 +55,7 @@ impl App {
         let Some((start, end)) = self.session.view().range else {
             // A range that is off leaves an outline in the ruler, to click it on again.
             if let Some((x0, x1)) = self.ruler_band(lanes) {
-                let band =
-                    Rect::from_min_max(pos2(x0, rect.top() + RULER_H - 12.0), pos2(x1.max(x0 + 1.0), rect.top() + RULER_H - 1.0));
+                let band = Rect::from_min_max(pos2(x0, rect.top() + BAND_TOP), pos2(x1.max(x0 + 1.0), rect.top() + BAND_BOTTOM));
                 let ruler = painter
                     .with_clip_rect(Rect::from_min_max(pos2(lanes.left(), rect.top()), pos2(rect.right(), rect.top() + RULER_H)));
                 ruler.rect_filled(band, 0.0, self.theme.faint.gamma_multiply(0.25));
@@ -75,10 +74,10 @@ impl App {
             lane_clip.line_segment([pos2(x, lanes.top()), pos2(x, lanes.bottom())], Stroke::new(1.0, self.theme.accent));
         }
         let ruler = painter.with_clip_rect(Rect::from_min_max(
-            pos2(lanes.left(), rect.top() + RULER_H * 0.5),
+            pos2(lanes.left(), rect.top() + BAND_TOP),
             pos2(rect.right(), rect.top() + RULER_H),
         ));
-        let (top, bottom) = (rect.top() + RULER_H - 12.0, rect.top() + RULER_H - 1.0);
+        let (top, bottom) = (rect.top() + BAND_TOP, rect.top() + BAND_BOTTOM);
         // A looping range is the stronger band.
         let fill = if self.looping() { 0.5 } else { 0.3 };
         ruler.rect_filled(
@@ -87,8 +86,10 @@ impl App {
             self.theme.accent.gamma_multiply(fill),
         );
         for (x, dir) in [(x0, 1.0), (x1, -1.0)] {
-            ruler.line_segment([pos2(x, top - 2.0), pos2(x, bottom)], Stroke::new(2.0, self.theme.accent));
-            let flag = vec![pos2(x, top - 2.0), pos2(x + dir * 7.0, top + 2.5), pos2(x, top + 7.0)];
+            // Inside the band, so that a range from the first bar has its edge whole.
+            let edge = Rect::from_two_pos(pos2(x, top), pos2(x + dir * 2.0, bottom));
+            ruler.rect_filled(edge, 0.0, self.theme.accent);
+            let flag = vec![pos2(x, top), pos2(x + dir * 6.0, top), pos2(x, top + 6.0)];
             ruler.add(Shape::convex_polygon(flag, self.theme.accent, Stroke::NONE));
         }
         let font = FontId::monospace(9.0);

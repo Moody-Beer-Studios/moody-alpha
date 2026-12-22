@@ -62,6 +62,11 @@ pub(crate) const THREE_LINES: f32 = 68.0;
 /// and three whole lines.
 const SNAPS: [f32; 3] = [24.0, 48.0, 68.0];
 const SNAP: f32 = 6.0;
+
+/// `h`, or the height of one, two or three whole lines when it is near one.
+pub(super) fn snapped(h: f32) -> f32 {
+    SNAPS.into_iter().find(|snap| (h - snap).abs() < SNAP).unwrap_or(h)
+}
 /// From the level's left edge to where line 1's last control and the lines of buttons end,
 /// and from the level's right edge to the header's.
 const BEFORE_LEVEL: f32 = 6.0;
@@ -640,7 +645,7 @@ impl App {
         // Near the default it lands on it, and the tracks have no height of their own; near
         // one, two and three whole lines it lands on those.
         let default = (h - self.track_h).abs() < 2.0;
-        let h = SNAPS.into_iter().find(|snap| (h - snap).abs() < SNAP).unwrap_or(h);
+        let h = snapped(h);
         for id in tracks {
             match default {
                 true => self.track_scale.remove(&id),
@@ -687,7 +692,9 @@ impl App {
     /// not move, or would put a track inside itself.
     fn header_drop(&self, lanes: Rect, p: Pos2, rows: &[(TrackId, usize)], dragged: &[TrackId]) -> Option<HeaderDrop> {
         // Under the lanes are the pinned rows: a track let go there goes to the end of the
-        // list, never to a row scrolled beneath them.
+        // list, never to a row scrolled beneath them. Above the lanes is the first row in sight,
+        // not one scrolled out of it.
+        let p = pos2(p.x, p.y.max(lanes.top()));
         let row = if p.y >= lanes.bottom() { rows.len() } else { self.row_at_y(lanes, p.y) };
         let at = rows.get(row).map(|_| {
             let (y0, y1) = self.row_span(lanes, row);
@@ -1395,13 +1402,16 @@ impl App {
             (solo, "track.toggle_solo"),
             (layout.arm, "track.toggle_arm"),
             (layout.as_one, "track.toggle_edit_as_one"),
-            (layout.takes, "lanes.toggle"),
             (layout.monitor, "track.toggle_monitor"),
         ];
         for (rect, action) in named {
             if let Some(rect) = rect {
                 self.tip_of(pointer, rect, action);
             }
+        }
+        if let Some(rect) = layout.takes {
+            // T opens folders too, so it is another action's.
+            self.tip_or_key_of(pointer, rect, "lanes.toggle", "track.toggle_open");
         }
         let inside = self.frozen_in(track.id);
         if let Some(rect) = layout.freeze {

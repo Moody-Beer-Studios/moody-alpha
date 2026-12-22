@@ -4,7 +4,7 @@
 //! Plug-ins load as in the window, from the scan's cache; a slot whose plug-in is missing
 //! renders dry and is reported, unless `--strict`.
 
-use moody_engine::render::{Depth, Format, MP3_BITRATES, MidiFiles, Outcome, RangeSpec, SourceSpec};
+use moody_engine::render::{Depth, Format, MP3_BITRATES, MidiFiles, Normalize, Outcome, RangeSpec, SourceSpec};
 use moody_plugins::Headless;
 use std::path::PathBuf;
 
@@ -26,6 +26,10 @@ every range, each a file. Without a preset or sources, the master over the whole
   --dither on|off        on by default for 16-bit
   --tail SECONDS         rendered past each range; auto takes it from the fx
   --through-master       stems go through the master's fx and fader
+  --stem-fx on|off       off: stems without their own fx (an instrument still plays)
+  --normalize HOW        off, peak[:dBTP] (-1 by default) or lufs[:LUFS] (-14 by default,
+                         its peak kept under -1 dBTP)
+  --normalize-each       each file to the target; by default the stems as a set, one gain
   --mono                 one channel instead of two
   --midi no|also|only    MIDI tracks write a .mid beside their audio, or alone
   --pattern PATTERN      the files' names: {project} {source} {range} {date} {rate} {bits} {format} {n}
@@ -52,6 +56,9 @@ struct Args {
     dither: Option<bool>,
     tail: Option<Option<f64>>,
     through_master: bool,
+    stem_fx: Option<bool>,
+    normalize: Option<Normalize>,
+    normalize_each: bool,
     mono: bool,
     midi: Option<MidiFiles>,
     pattern: Option<String>,
@@ -114,6 +121,18 @@ fn parse(args: &[String]) -> Result<Args, String> {
                 });
             }
             "--through-master" => out.through_master = true,
+            "--stem-fx" => {
+                out.stem_fx = Some(match value()?.as_str() {
+                    "on" | "yes" | "true" => true,
+                    "off" | "no" | "false" => false,
+                    v => return Err(format!("--stem-fx is on or off, not {v}")),
+                })
+            }
+            "--normalize" => {
+                let v = value()?;
+                out.normalize = Some(Normalize::parse(&v).ok_or(format!("--normalize is off, peak:-1 or lufs:-14, not {v}"))?);
+            }
+            "--normalize-each" => out.normalize_each = true,
             "--mono" => out.mono = true,
             "--midi" => {
                 let v = value()?;
@@ -183,6 +202,9 @@ fn render(args: Args) -> Result<i32, String> {
         dither: args.dither,
         tail: args.tail,
         through_master: args.through_master,
+        stem_fx: args.stem_fx,
+        normalize: args.normalize,
+        normalize_each: args.normalize_each.then_some(true),
         mono: args.mono,
         midi: args.midi,
         pattern: args.pattern,

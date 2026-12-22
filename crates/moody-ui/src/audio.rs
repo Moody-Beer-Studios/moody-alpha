@@ -11,7 +11,7 @@ use crate::app::App;
 use crate::machine::MonitorSection;
 use crate::mixer::{FLOOR_DB, db_text};
 use crate::palette::Choice;
-use eframe::egui::{self, Align2, Color32, FontId, Painter, Rect, pos2, vec2};
+use eframe::egui::{Align2, FontId, Painter, Rect, pos2, vec2};
 use moody_engine::{BUFFERS, Choice as Devices, DeviceInfo, RENDER_AHEAD_MS, StopMode, has_output, pick};
 use moody_model::{Output, Track};
 use serde_json::Value;
@@ -485,20 +485,12 @@ impl App {
         fader.draw(painter, t, section.level_db, state);
         let level = format!("{} dB", db_text(section.level_db));
         painter.text(m.level.center(), Align2::CENTER_CENTER, level, FontId::monospace(11.0), t.text);
-        let band = Rect::from_min_max(pos2(m.name.left(), m.name.bottom() - 3.0), m.name.max);
-        // Not the mix: its band is quiet unless the section changes what is heard.
+        // Not the mix: its name is quiet unless the section changes what is heard.
         let fx = self.monitor_fx().iter().any(|s| !s.bypass);
         let changed = section.dim || section.mono || section.swap || section.mute || section.level_db != 0.0 || fx;
-        let ink: Color32 = if changed { t.solo } else { t.faint };
-        painter.rect_filled(band, egui::CornerRadius { nw: 0, ne: 0, sw: 4, se: 4 }, ink);
-        let words = Rect::from_min_max(m.name.min, pos2(m.name.right(), band.top()));
-        painter.text(
-            words.center(),
-            Align2::CENTER_CENTER,
-            "Monitor",
-            FontId::proportional(11.0),
-            if changed { t.solo } else { t.dim },
-        );
+        let ink = if changed { t.solo } else { t.dim };
+        let words = crate::mixer::draw_name_ground(painter, m.name, ink);
+        painter.text(words.center(), Align2::CENTER_CENTER, "Monitor", FontId::proportional(11.0), ink);
     }
 }
 

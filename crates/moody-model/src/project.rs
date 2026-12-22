@@ -287,6 +287,10 @@ pub struct Item {
     /// whose pitch follows the speed instead. Written only when set.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub transpose: f64,
+    /// What it holds, for how its stretch and transpose are played (D-10): nothing to hear
+    /// without either, nor in a varispeed item. Written only when set.
+    #[serde(default, skip_serializing_if = "StretchMode::is_general")]
+    pub stretch_mode: StretchMode,
     /// Its level over time, in its source's seconds (16a, `gain`): played before its gain
     /// and fades. Written only when it has points.
     #[serde(default, skip_serializing_if = "GainLine::is_empty")]
@@ -337,6 +341,36 @@ pub enum Timebase {
     Musical,
     /// Stays at its time.
     Absolute,
+}
+
+/// What an item is stretched as (D-10).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StretchMode {
+    /// Anything: drums, a band, a riff.
+    #[default]
+    General,
+    /// One voice, or an instrument that plays one note at a time.
+    Voice,
+    /// Chords that ring.
+    Chords,
+}
+
+impl StretchMode {
+    pub const ALL: [Self; 3] = [Self::General, Self::Voice, Self::Chords];
+
+    /// As a file and an action's argument have it, and people read it.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::General => "general",
+            Self::Voice => "voice",
+            Self::Chords => "chords",
+        }
+    }
+
+    pub fn is_general(&self) -> bool {
+        *self == Self::General
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -849,6 +883,7 @@ impl Item {
             rendered: false,
             varispeed: false,
             transpose: 0.0,
+            stretch_mode: StretchMode::General,
             warp: Warp::default(),
             gain_line: GainLine::default(),
             pitch: PitchEdits::default(),
@@ -1022,6 +1057,7 @@ impl Item {
                     && self.rendered == next.rendered
                     && self.varispeed == next.varispeed
                     && self.transpose == next.transpose
+                    && self.stretch_mode == next.stretch_mode
                     && self.warp == next.warp
                     && self.gain_line == next.gain_line
                     && self.pitch == next.pitch

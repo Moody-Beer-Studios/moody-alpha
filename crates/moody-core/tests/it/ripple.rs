@@ -300,7 +300,7 @@ fn bars_of_their_own_in_a_click_region_ripple_with_the_bars() {
     let root = Parent::Root;
     let mut pattern = ClickPattern::default();
     for bar in [2, 5] {
-        pattern.set_bar(bar, Some(BarClick { bar, subdivision: 2, levels: vec![1.0, 0.0] }));
+        pattern.set_bar(bar, Some(BarClick { bar, subdivision: 2, levels: vec![1.0, 0.0], ..BarClick::default() }));
     }
     let click = Track::new("Click");
     let lane = click.lanes[0].id;

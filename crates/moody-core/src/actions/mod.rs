@@ -24,8 +24,9 @@ use sections::{bar_and_beat, section_target};
 use tracks::{parse_colour, step_track};
 
 use moody_model::{
-    BarClick, ClickPattern, ClickSound, Colour, Content, Input, Item, ItemId, LaneId, MAX_SUBDIVISION, MIN_ITEM_LEN, Op, Parent,
-    Section, SectionId, Signature, TempoMap, TempoPoint, Timebase, Track, TrackId, TrackProps, TrackSlot,
+    BarClick, ClickPattern, ClickSound, Colour, Content, Input, Item, ItemId, LaneId, MAX_CLICK_PITCH, MAX_SUBDIVISION,
+    MIN_ITEM_LEN, Op, Parent, Section, SectionId, Signature, TempoMap, TempoPoint, Timebase, Track, TrackId, TrackProps,
+    TrackSlot,
 };
 
 /// Where an action makes sense. Key bindings are resolved per context.
@@ -228,11 +229,15 @@ const PATTERN: &[Param] = &[
     Param::num("subdivision", "Clicks per beat: 1 on the beat, 2 for eighths in 4/4", Some(1.0)),
     Param::text("sound", "\"beep\", \"block\" or \"rim\"", Some("beep")),
     Param::text("accents", "Levels from 0 to 1 of the clicks in a bar, by commas; empty for the default", Some("")),
+    Param::text("pitches", PITCHES, Some("")),
 ];
+const PITCHES: &str =
+    "Semitones from the sound's own pitch, -12 to 12, of the clicks in a bar, by commas; - for none, empty for those they have";
 const CLICK_BAR: &[Param] = &[
     Param::num("at_bar", CURSOR_BAR, Some(0.0)),
     Param::num("subdivision", "Clicks per beat in this bar; 0 keeps what it has", Some(0.0)),
     Param::text("levels", "Levels from 0 (silent) to 1 (accent) of its clicks, by commas; empty for the default", Some("")),
+    Param::text("pitches", PITCHES, Some("")),
 ];
 const SECTION: &[Param] = &[Param::text("id", "A section's id; empty is the one under the cursor", Some(""))];
 const SECTION_NAME: &[Param] = &[
@@ -357,8 +362,10 @@ const ALSO: &[(&str, &str)] = &[
     ("track.toggle_monitor", "input monitoring, hear input, listen to input, software monitoring, thru"),
     ("click.toggle", "metronome, click track, tick, beat"),
     ("click.add_region", "metronome, click track, tick"),
-    ("click.set_pattern", "metronome, subdivision, accents, click sound, eighths"),
-    ("click.set_bar", "metronome, per bar, accents, silent beats, subdivision, fill, click pattern"),
+    ("click.set_pattern", "metronome, subdivision, accents, click sound, eighths, pitch"),
+    ("click.set_bar", "metronome, per bar, accents, silent beats, subdivision, fill, click pattern, pitch, tune, melody"),
+    ("click.reset_pitches", "metronome, per bar, tuning, own pitch, default, clear"),
+    ("click.spread_bar", "metronome, whole region, copy bar, same click, everywhere, click pattern"),
     ("click.reset_bar", "metronome, per bar, click pattern, default, clear"),
     ("item.crossfade", "blend, overlap, join smoothly, fade between, dissolve"),
     ("crossfade.set_length", "crossfade length, overlap length, blend length"),
@@ -413,6 +420,7 @@ const ALSO: &[(&str, &str)] = &[
     ("automation.move_range", "shift automation, move envelope, range"),
     ("track.hide", "conceal, declutter, unclutter, visibility"),
     ("track.show", "unhide, reveal, bring back, hidden tracks, visibility"),
+    ("track.toggle_hidden", "conceal, unhide, reveal, eye, hide master, hide monitor, visibility"),
     ("track.show_only", "focus, hide others, hide the rest, visibility"),
     ("track.show_all", "unhide all, reveal, hidden tracks, visibility"),
     ("set.save", "visibility set, screenset, track view, store view, layout"),

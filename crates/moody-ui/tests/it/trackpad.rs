@@ -13,6 +13,7 @@ use serde_json::json;
 fn drums(test: &str) -> (Rig, ItemId) {
     let _ = std::fs::remove_dir_all(Rig::home(test).join("drum-maps"));
     let mut rig = Rig::simulated(test, vec![]);
+    rig.app.empty_idea();
     rig.app.session_mut().run("track.add_instrument", json!({ "kind": "", "name": "Drums" })).unwrap();
     let lane = rig.tracks()[0].lanes[0].id;
     let item = Item::new_midi(Clip::default(), 0.0, 4.0);

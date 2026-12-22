@@ -232,6 +232,15 @@ impl App {
     /// from when that is one argument whose values are known, else the fields of all of
     /// them, with those in `given` filled in.
     fn ask(&self, entry: Entry, given: &Value) -> Mode {
+        // The selected points' value starts as the first one's, ready to be typed over.
+        let prefilled;
+        let given = match self.selected_value_text() {
+            Some(text) if entry.id == crate::commands::SET_POINT_VALUES && given.get("value").is_none() => {
+                prefilled = json!({ "value": text });
+                &prefilled
+            }
+            _ => given,
+        };
         let missing: Vec<&Param> = entry.params.iter().filter(|p| p.default.is_none() && given.get(p.name).is_none()).collect();
         if let [param] = missing[..]
             && let Some(choices) = self.param_choices(entry.id, param.name, given)

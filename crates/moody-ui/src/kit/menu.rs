@@ -16,6 +16,9 @@ pub(crate) const PAD: f32 = 4.0;
 pub(crate) const MIN_WIDTH: f32 = 200.0;
 pub(crate) const FRAME_R: f32 = 6.0;
 pub(crate) const LIT_R: f32 = 4.0;
+/// Under everything that floats: the menus, and egui's tooltips (`Theme::visuals`).
+pub(crate) const SHADOW: egui::Shadow =
+    egui::Shadow { offset: [0, 3], blur: 10, spread: 0, color: Color32::from_black_alpha(70) };
 /// The text's room from the line's ends, and the tick's column.
 pub(crate) const TEXT_PAD: f32 = 14.0;
 pub(crate) const TICK_W: f32 = 16.0;
@@ -35,8 +38,7 @@ pub(crate) fn raised(painter: &Painter, t: &Theme, rect: Rect) {
 }
 
 fn framed(painter: &Painter, t: &Theme, rect: Rect, fill: Color32) {
-    let shadow = egui::Shadow { offset: [0, 3], blur: 10, spread: 0, color: Color32::from_black_alpha(70) };
-    painter.add(shadow.as_shape(rect, FRAME_R));
+    painter.add(SHADOW.as_shape(rect, FRAME_R));
     painter.rect_filled(rect, FRAME_R, fill);
     painter.rect_stroke(rect, FRAME_R, Stroke::new(1.0, t.line), StrokeKind::Outside);
 }

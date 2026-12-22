@@ -55,6 +55,10 @@ pub struct View {
     /// Tracks hidden from the track list and the mixer (T-10): a hidden folder hides what
     /// is in it. They keep playing. Not undoable, as folding is not (`visibility.rs`).
     pub hidden: BTreeSet<TrackId>,
+    /// The master's and the monitor's rows under the tracks, hidden each on its own. They are
+    /// not tracks: no set and no "show only" touches them, "show all" brings them back.
+    pub master_hidden: bool,
+    pub monitor_hidden: bool,
     /// The visibility set last recalled (T-8), which `set_status` compares with `hidden`.
     pub set: Option<SetId>,
     /// The arrangement chosen to play (O-4); none is the timeline as it lies. Not undoable,
@@ -486,6 +490,8 @@ impl Session {
                 auto_hidden: BTreeSet::new(),
                 note: None,
                 hidden: BTreeSet::new(),
+                master_hidden: false,
+                monitor_hidden: false,
                 set: None,
                 arrangement: None,
                 arrangement_shown: None,

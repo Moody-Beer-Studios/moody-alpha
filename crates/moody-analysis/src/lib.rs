@@ -1,5 +1,7 @@
 //! What Moody works out about audio files, and the cache it keeps the results in.
 
+#![forbid(unsafe_code)]
+
 mod analysis;
 mod beats;
 mod cache;

@@ -2,7 +2,7 @@
 //! row, the sets as chips (the design page's `hiding`).
 
 use crate::rig::*;
-use eframe::egui::{Event, Key, Rect, vec2};
+use eframe::egui::{Event, Key, Rect, pos2, vec2};
 use moody_model::TrackId;
 use moody_ui::TrackListChip;
 use serde_json::json;
@@ -401,4 +401,60 @@ fn a_row_inside_a_folded_folder_is_selected_without_scrolling_or_unfolding() {
     rig.click(layout(&rig).rows[1].rect.center(), NONE);
     assert_eq!(selected(&rig), [ids[1]].into());
     assert_eq!((shown(&rig), rig.app.layout().scroll_y), (rows, scroll));
+}
+
+#[test]
+fn the_master_and_the_monitor_end_the_list_with_an_eye_and_their_menus() {
+    let mut rig = tree("track-list-ends");
+    rig.key(Key::T, CTRL);
+    let ends = layout(&rig).ends;
+    assert_eq!(ends.iter().map(|(id, _, _)| *id).collect::<Vec<_>>(), ["master", "monitor"]);
+    assert_eq!(ends[0].1.top(), layout(&rig).rows[3].rect.bottom());
+    // Its eye hides the monitor's row, as the foot counts, and brings it back.
+    rig.click(ends[1].2.center(), NONE);
+    let pins = rig.app.layout().pinned.unwrap();
+    assert!(pins.master.is_some() && pins.monitor.is_none());
+    rig.look_at("list", layout(&rig).rect);
+    rig.click(ends[1].2.center(), NONE);
+    assert!(rig.app.layout().pinned.unwrap().monitor.is_some());
+    // A press on a row selects nothing; the right button opens its menu.
+    rig.click(ends[0].1.center(), NONE);
+    assert!(selected(&rig).is_empty());
+    rig.right_click(ends[1].1.center(), NONE);
+    rig.choose("Hide monitor track");
+    // All shows it again.
+    let all = layout(&rig).chips[0].2;
+    rig.click(all.center(), NONE);
+    assert!(rig.app.layout().pinned.unwrap().monitor.is_some());
+}
+
+#[test]
+fn a_row_dragged_to_the_bottom_and_the_top_of_the_track_list_scrolls_it() {
+    let names: Vec<String> = (0..40).map(|n| format!("{n:02}")).collect();
+    let mut rig = Rig::with_tracks("track-list-edge", &names.iter().map(String::as_str).collect::<Vec<_>>());
+    rig.key(Key::T, CTRL);
+    let (ids, zone) = (rig.track_ids(), layout(&rig).rect);
+    let (bottom, top) = (pos2(zone.left() + 40.0, zone.bottom() - 4.0), pos2(zone.left() + 40.0, zone.top() + 4.0));
+    assert!(layout(&rig).rows[39].rect.top() > zone.bottom(), "more rows than the zone has room for");
+    let first = layout(&rig).rows[0].rect.center();
+    rig.press(first, NONE);
+    rig.move_to(first + vec2(0.0, 30.0), NONE);
+    rig.move_to(bottom, NONE);
+    rig.hold(4.0, NONE);
+    assert!(layout(&rig).rows[39].rect.bottom() <= zone.bottom(), "scrolled to the last row");
+    rig.look_at("bottom", zone);
+    rig.release(bottom, NONE);
+    let mut moved = ids[1..].to_vec();
+    moved.push(ids[0]);
+    assert_eq!(rig.track_ids(), moved, "it lands after the last track");
+    let last = layout(&rig).rows[39].rect.center();
+    rig.press(last, NONE);
+    rig.move_to(last - vec2(0.0, 30.0), NONE);
+    rig.move_to(top, NONE);
+    rig.hold(4.0, NONE);
+    let row = layout(&rig).rows[0].rect;
+    assert!(row.top() >= zone.top() && row.top() < zone.top() + 30.0, "up to the first row, not on to the chips: {row}");
+    rig.look_at("top", zone);
+    rig.release(top, NONE);
+    assert_eq!(rig.track_ids(), ids);
 }

@@ -2,10 +2,26 @@
 //! (`timeline/pinned.rs`): the tracks scroll beneath them, and every press there is theirs.
 
 use super::*;
-use moody_ui::PinnedLayout;
+use moody_ui::PinnedRow;
 
-fn pinned(rig: &Rig) -> PinnedLayout {
-    rig.app.layout().pinned.expect("the pinned rows are there")
+/// The pinned rows while both are shown.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Pinned {
+    rect: egui::Rect,
+    master: PinnedRow,
+    monitor: PinnedRow,
+}
+
+fn pinned(rig: &Rig) -> Pinned {
+    let pins = rig.app.layout().pinned.expect("the pinned rows are there");
+    Pinned { rect: pins.rect, master: pins.master.expect("the master's"), monitor: pins.monitor.expect("the monitor's") }
+}
+
+/// How high the master's and the monitor's rows are; none for a hidden one.
+fn heights(rig: &Rig) -> [Option<f32>; 2] {
+    let pins = rig.app.layout().pinned;
+    let h = |row: Option<PinnedRow>| row.map(|row| row.rect.height() + 1.0);
+    [h(pins.and_then(|p| p.master)), h(pins.and_then(|p| p.monitor))]
 }
 
 /// More tracks than the window has room for.
@@ -215,4 +231,86 @@ fn the_foot_and_the_headers_width_are_as_they_were_beside_the_pinned_rows() {
     assert!(pins.master.fx.is_none() && pins.monitor.words == [None; 3] && pins.monitor.mute.is_some());
     low.click(pins.monitor.mute.unwrap().center(), NONE);
     assert!(low.app.monitor_state().1[3]);
+}
+
+#[test]
+fn each_pinned_row_is_resized_alone_by_its_upper_edge() {
+    let mut rig = many("pinned-resize");
+    let before = pinned(&rig);
+    let bottom = before.rect.bottom();
+    let undo = rig.undo_title();
+    // The monitor's edge up: it is higher, the master keeps its height and moves up with it.
+    let edge = |row: PinnedRow| pos2(row.name.center().x, row.rect.top() + 1.0);
+    rig.drag(edge(before.monitor), edge(before.monitor) - vec2(0.0, 40.0), NONE);
+    assert_eq!(heights(&rig), [Some(48.0), Some(88.0)]);
+    let pins = pinned(&rig);
+    assert_eq!((pins.rect.bottom(), rig.app.layout().lanes.bottom()), (bottom, pins.rect.top()));
+    rig.look_at("monitor-88", pins.rect);
+    // The master's down: one line, and it lands on it from near by. The monitor stays.
+    rig.drag(edge(pins.master), edge(pins.master) + vec2(0.0, 21.0), NONE);
+    assert_eq!(heights(&rig), [Some(24.0), Some(88.0)]);
+    rig.look_at("master-24", pinned(&rig).rect);
+    // Never so high that the tracks go.
+    let pins = pinned(&rig);
+    rig.wait(1.0);
+    rig.drag(edge(pins.master), pos2(edge(pins.master).x, 0.0), NONE);
+    assert_eq!(heights(&rig), [Some(520.0), Some(88.0)], "as high as a track gets");
+    let from = edge(pinned(&rig).monitor);
+    rig.drag(from, pos2(from.x, 0.0), NONE);
+    assert_eq!(rig.app.layout().lanes.height(), 72.0);
+    // Escape takes a drag back.
+    let tall = heights(&rig);
+    let from = edge(pinned(&rig).monitor);
+    rig.wait(1.0);
+    rig.press(from, NONE);
+    rig.move_to(from + vec2(0.0, 40.0), NONE);
+    rig.frame(vec![], NONE);
+    assert_eq!(heights(&rig)[1], Some(tall[1].unwrap() - 40.0));
+    rig.key(Key::Escape, NONE);
+    rig.release(from + vec2(0.0, 40.0), NONE);
+    assert_eq!(heights(&rig), tall);
+    // A second press puts the height back; none of it is an undo step.
+    rig.wait(1.0);
+    rig.double_click(edge(pinned(&rig).master));
+    rig.frame(vec![], NONE);
+    assert_eq!(heights(&rig), [Some(48.0), tall[1]]);
+    assert_eq!((rig.undo_title(), rig.selected_track_ids().len()), (undo, 0), "the view's: no undo step");
+}
+
+#[test]
+fn the_master_and_the_monitor_are_hidden_from_their_menus_and_shown_again_by_the_foot() {
+    let mut rig = Rig::with_tracks("pinned-hide", &["a", "b"]);
+    rig.right_click(pinned(&rig).monitor.name.center(), NONE);
+    assert_eq!(rig.menu_ids().last(), Some(&"track.toggle_hidden"));
+    rig.look("monitor-menu");
+    rig.choose("Hide monitor track");
+    rig.frame(vec![], NONE);
+    assert_eq!(heights(&rig), [Some(48.0), None]);
+    let layout = rig.app.layout();
+    let foot = layout.foot.expect("the foot counts it");
+    assert!(rig.texts_in(foot).iter().any(|t| t == "1 hidden"), "{:?}", rig.texts_in(foot));
+    assert_eq!(layout.pinned.unwrap().rect.bottom(), foot.top());
+    // Muted out of sight, the foot says why nothing is heard.
+    rig.palette("Mute the monitors or unmute them", &[]);
+    assert!(rig.texts_in(foot).iter().any(|t| t.contains("monitor muted")), "{:?}", rig.texts_in(foot));
+    rig.right_click(layout.pinned.unwrap().master.unwrap().level.center(), NONE);
+    rig.choose("Hide master track");
+    rig.frame(vec![], NONE);
+    let layout = rig.app.layout();
+    assert!(layout.pinned.is_none() && layout.lanes.bottom() == foot.top());
+    assert!(rig.texts_in(foot).iter().any(|t| t.starts_with("2 hidden")), "{:?}", rig.texts_in(foot));
+    rig.look("both-hidden");
+    // Beside the foot nothing is pressed.
+    rig.click(pos2(layout.lanes.center().x, foot.center().y), NONE);
+    // Kept with the project's view, and shown by a click on the foot.
+    rig.app.write();
+    rig.wait(0.5);
+    rig.wait(1.5);
+    let dir = rig.app.store().unwrap().dir().to_path_buf();
+    let reopened = Rig::open("pinned-hide-reopened", vec![dir]);
+    assert_eq!(heights(&reopened), [None; 2]);
+    rig.click(foot.center(), NONE);
+    rig.frame(vec![], NONE);
+    assert_eq!(heights(&rig), [Some(48.0); 2]);
+    assert!(rig.app.layout().foot.is_none());
 }

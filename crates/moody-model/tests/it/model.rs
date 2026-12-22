@@ -255,7 +255,7 @@ fn bars_of_their_own_are_written_only_when_there_are_some_and_checked_when_read(
     assert!(!p.to_json().contains("\"bars\""), "a pattern without them reads as before");
     let mut changed = item.clone();
     let Content::Click(pattern) = &mut changed.content else { unreachable!() };
-    pattern.set_bar(1, Some(BarClick { bar: 1, subdivision: 2, levels: vec![1.0, 0.0] }));
+    pattern.set_bar(1, Some(BarClick { bar: 1, subdivision: 2, levels: vec![1.0, 0.0], ..BarClick::default() }));
     assert_eq!(pattern.bar_levels(1, 4), (2, vec![1.0, 0.0, 0.6, 0.3, 0.6, 0.3, 0.6, 0.3]));
     assert_eq!(pattern.bar_levels(0, 3), (1, vec![1.0, 0.6, 0.6]));
     Op::SetItem(changed.clone()).apply(&mut p).unwrap();
@@ -264,10 +264,10 @@ fn bars_of_their_own_are_written_only_when_there_are_some_and_checked_when_read(
     assert_eq!(Project::from_json(&text).unwrap(), p);
 
     let Content::Click(pattern) = &mut changed.content else { unreachable!() };
-    pattern.bars.push(BarClick { bar: 0, subdivision: 1, levels: vec![] });
+    pattern.bars.push(BarClick { bar: 0, subdivision: 1, levels: vec![], ..BarClick::default() });
     assert!(Op::SetItem(changed.clone()).apply(&mut p).is_err(), "out of order");
     let Content::Click(pattern) = &mut changed.content else { unreachable!() };
-    pattern.bars = vec![BarClick { bar: 4, subdivision: 0, levels: vec![] }];
+    pattern.bars = vec![BarClick { bar: 4, subdivision: 0, levels: vec![], ..BarClick::default() }];
     assert!(Op::SetItem(changed).apply(&mut p).is_err(), "no clicks a beat");
 }
 
@@ -455,4 +455,34 @@ fn reapers_equal_power_fades_cross_at_even_power_when_bent() {
             assert!((power - 1.0).abs() < 1e-9, "bent {bend} at {x}: {power}");
         }
     }
+}
+
+#[test]
+fn a_click_has_a_pitch_from_its_bar_or_the_region_and_a_pattern_without_one_is_written_as_before() {
+    let tempo = TempoMap::default();
+    let mut pattern = ClickPattern::default();
+    assert!(!serde_json::to_string(&pattern).unwrap().contains("pitches"));
+    pattern.set_bar(1, Some(BarClick { bar: 1, subdivision: 1, levels: vec![1.0; 4], pitches: vec![None; 4] }));
+    assert!(!serde_json::to_string(&pattern).unwrap().contains("pitches"), "none at all is none written");
+
+    pattern.pitches = vec![Some(12), None, Some(-3), None];
+    let pitches =
+        |p: &ClickPattern, bar: f64| p.clicks(&tempo, bar * 2.0, bar * 2.0 + 2.0).iter().map(|c| c.pitch).collect::<Vec<_>>();
+    assert_eq!(pitches(&pattern, 0.0), [Some(12), None, Some(-3), None]);
+    assert_eq!(pitches(&pattern, 1.0), [None; 4], "a bar of its own has its own pitches, here none");
+    let read: ClickPattern = serde_json::from_str(&serde_json::to_string(&pattern).unwrap()).unwrap();
+    assert_eq!(read, pattern);
+
+    // The second bar's click for the whole region: it has none of its own then.
+    pattern.set_bar(1, Some(BarClick { bar: 1, subdivision: 2, levels: vec![1.0, 0.3], pitches: vec![Some(5)] }));
+    pattern.set_bar(3, Some(BarClick { bar: 3, subdivision: 1, ..BarClick::default() }));
+    pattern.spread_bar(1, 4);
+    assert_eq!(pattern.bars.iter().map(|b| b.bar).collect::<Vec<_>>(), [3], "the fourth keeps its own");
+    assert_eq!(pattern.bar_levels(0, 4), (2, vec![1.0, 0.3, 0.6, 0.3, 0.6, 0.3, 0.6, 0.3]));
+    assert_eq!(pattern.bar_pitches(2, 4)[..2], [Some(5), None]);
+
+    // Another split keeps the pitches of the beats.
+    assert_eq!(resplit(&[Some(1), Some(2), Some(3), None], 2, 3), [Some(1), None, None, Some(3), None, None]);
+    assert_eq!(resplit(&[None, Some(2)], 2, 1), []);
+    assert!(ClickPattern { pitches: vec![Some(13)], ..ClickPattern::default() }.problem().is_some());
 }

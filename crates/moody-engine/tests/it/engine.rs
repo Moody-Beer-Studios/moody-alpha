@@ -528,9 +528,9 @@ fn a_bar_with_its_own_pattern_plays_it_with_silent_beats_silent_and_without_allo
     let mut pattern = ClickPattern::default();
     // Bar 2 (from 2 s): eighths, only the first and the fourth heard, the fourth an accent.
     let levels = vec![0.6, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0];
-    pattern.set_bar(1, Some(BarClick { bar: 1, subdivision: 2, levels }));
+    pattern.set_bar(1, Some(BarClick { bar: 1, subdivision: 2, levels, ..BarClick::default() }));
     // Bar 3 (from 4 s): silent.
-    pattern.set_bar(2, Some(BarClick { bar: 2, subdivision: 1, levels: vec![0.0; 4] }));
+    pattern.set_bar(2, Some(BarClick { bar: 2, subdivision: 1, levels: vec![0.0; 4], ..BarClick::default() }));
     click(&mut rig, pattern, 0.0, 8.0);
     let (l, _) = rig.render(48_000, 0.0, 6.5);
     clicks_at(&l, 48_000, &[0.5, 1.0, 1.5], 0.45);

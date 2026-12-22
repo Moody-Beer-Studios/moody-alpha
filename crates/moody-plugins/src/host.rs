@@ -188,6 +188,7 @@ impl Host {
 /// `host` must be the `clap` field of a live `Host`, which is what every plug-in made by this
 /// crate is given.
 unsafe fn host<'a>(host: *const clap_host) -> &'a Host {
+    // SAFETY: as the caller says.
     unsafe { &*((*host).host_data as *const Host) }
 }
 

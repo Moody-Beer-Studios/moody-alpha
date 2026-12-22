@@ -241,7 +241,8 @@ impl App {
                             let source =
                                 self.store().map_or_else(|| path.to_string_lossy().into_owned(), |s| s.source_path(&path));
                             let source = Source { id, path: source, hash: hash.clone(), rate: 0, channels: 0, frames: 0 };
-                            self.loader.load(id, path.clone(), hash);
+                            let folder = self.store().map(|s| s.dir().to_path_buf());
+                            self.loader.load(id, path.clone(), hash, folder.as_deref());
                             files.push((source, path, None));
                         }
                         Err(e) => {

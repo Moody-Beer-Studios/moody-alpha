@@ -199,6 +199,28 @@ fn quantize_from_the_palette_puts_the_hits_on_the_grid_where_they_are_drawn() {
 }
 
 #[test]
+fn a_stretched_item_says_what_it_is_stretched_as_and_its_menu_has_the_others() {
+    let mut rig = Rig::new("stretch-as");
+    rig.click(rig.at(1.0, 0, 0.6), NONE);
+    let name = |rig: &mut Rig| rig.texts_in(rig.item_rect(0, 0)).into_iter().find(|t| t.starts_with("stretch-as-one"));
+    rig.palette("Stretch as a voice", &[]);
+    assert_eq!(rig.items(0)[0].stretch_mode, moody_model::StretchMode::Voice);
+    assert_eq!(name(&mut rig).as_deref(), Some("stretch-as-one"), "it is not stretched yet, and sounds as it did");
+    rig.app.session_mut().run("item.set_stretch", serde_json::json!({ "ratio": 1.5 })).unwrap();
+    rig.wait(0.1);
+    assert_eq!(name(&mut rig).as_deref(), Some("stretch-as-one · ×1.50 · voice"));
+    rig.right_click(rig.at(1.0, 0, 0.6), NONE);
+    rig.move_to(rig.menu_row("Stretch"), NONE);
+    rig.wait(0.2);
+    let sub = rig.app.context_submenu_rect().unwrap();
+    let texts = rig.texts_in(sub);
+    assert!(texts.contains(&"Stretch as any sound".to_string()), "{texts:?}");
+    rig.choose("Stretch as held chords");
+    assert_eq!(name(&mut rig).as_deref(), Some("stretch-as-one · ×1.50 · chords"));
+    assert_eq!(rig.undo_title().as_deref(), Some("Stretch as held chords"));
+}
+
+#[test]
 fn a_varispeed_item_says_so_beside_its_ratio() {
     let mut rig = Rig::new("stretch-varispeed");
     rig.click(rig.at(1.0, 0, 0.6), NONE);

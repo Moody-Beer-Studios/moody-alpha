@@ -4,11 +4,16 @@ members = ["crates/*"]
 exclude = ["spikes"]
 
 [workspace.package]
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 edition = "2024"
 license = "GPL-3.0-or-later"
 # Not for crates.io: the crates are Moody's parts, and cargo-deny leaves them out (deny.toml).
 publish = false
+
+# Every crate takes these (`[lints] workspace = true`).
+[workspace.lints.clippy]
+# Each unsafe block says why it is sound, in a `// SAFETY:` comment above it.
+undocumented_unsafe_blocks = "warn"
 
 [workspace.dependencies]
 # Every dependency's version is said here, once; a crate names it with `workspace = true` and

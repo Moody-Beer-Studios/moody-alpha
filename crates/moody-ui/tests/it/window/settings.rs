@@ -546,6 +546,8 @@ fn the_audio_place_chooses_the_devices_as_the_commands_do_and_this_machine_remem
     let test = "settings-window-audio";
     let devices = vec![SimSpec::new("Speakers", 2, 2), SimSpec::new("Quad", 4, 2), SimSpec::new("Helix", 8, 8)];
     let mut rig = Rig::with_devices(test, vec![], devices);
+    // With no armed track, so that the input stays closed.
+    rig.app.empty_idea();
     rig.key(Key::Comma, CMD);
     show(&mut rig, "Audio");
     let devices =

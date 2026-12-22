@@ -525,7 +525,7 @@ fn an_fx_is_removed_and_bypassed_from_its_context_menu() {
     assert_eq!(rig.selected_track_ids(), [rig.track_ids()[1]]);
     rig.key(Key::Escape, NONE);
     rig.right_click(rig.master().fader.center(), NONE);
-    assert_eq!(rig.menu_ids(), ["master.set_gain", "fx.add", "track.set_output"]);
+    assert_eq!(rig.menu_ids(), ["master.set_gain", "fx.add", "track.set_output", "track.toggle_hidden"]);
 }
 
 #[test]
@@ -754,6 +754,19 @@ fn a_strip_with_more_fx_than_fit_says_how_many_more_and_its_list_scrolls() {
 }
 
 #[test]
+fn the_monitor_s_name_stands_at_the_height_of_the_master_s() {
+    let mut rig = Rig::new("mixer-monitor-name");
+    rig.open_mixer();
+    let mixer = rig.mixer();
+    let master = mixer.strips.iter().find(|s| s.track.is_none()).unwrap().name;
+    let monitor = mixer.monitor.name;
+    let texts = rig.texts();
+    let y =
+        |name: &str, foot: egui::Rect| texts.iter().find(|(r, t)| t == name && foot.contains(r.center())).unwrap().0.center().y;
+    assert!((y("Master", master) - y("Monitor", monitor)).abs() < 1.0);
+}
+
+#[test]
 fn the_monitor_fx_list_scrolls_to_its_last_fx_however_many_are_not_in_sight() {
     let mut rig = Rig::new("mixer-monitor-fx-more");
     for _ in 0..16 {
@@ -798,7 +811,7 @@ fn escape_during_a_fader_drag_puts_the_gain_back_with_no_undo_step() {
     assert_eq!(rig.undo_title(), Some("Import audio".into()));
     // The master's name has the master's menu too.
     rig.right_click(rig.master().name.center(), NONE);
-    assert_eq!(rig.menu_ids(), ["master.set_gain", "fx.add", "track.set_output"]);
+    assert_eq!(rig.menu_ids(), ["master.set_gain", "fx.add", "track.set_output", "track.toggle_hidden"]);
 }
 
 #[test]

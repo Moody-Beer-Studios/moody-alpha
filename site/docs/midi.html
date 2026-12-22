@@ -41,7 +41,7 @@
 
 <h2>Making and opening items</h2>
 <p><kbd>⌥</kbd>-click on an empty part of a MIDI track to make an empty item a bar long, or <kbd>⌥</kbd>-drag to make it as long as you drag. Double-click a MIDI item to open it in the Editor (<kbd>⌘2</kbd> shows and hides the Editor).</p>
-<figure class="wide"><img src="../img/editor.png" alt="The Editor open on a MIDI item: a piano roll of chords, the velocity lane under it, and buttons for Piano roll, Drum grid, Trackpad, Key, channels, grid and Quantize" width="2160" height="817"><figcaption>The Editor on a keys part: the piano roll, with velocities under it.</figcaption></figure>
+<figure class="live" data-demo="notes" data-h="420"><img src="../img/editor.png" alt="The Editor open on a MIDI item: a piano roll of chords, the velocity lane under it, and buttons for Piano roll, Drum grid, Trackpad, Key, channels, grid and Quantize" width="2160" height="817"><figcaption>The Editor on a keys part: the piano roll, with velocities under it.</figcaption></figure>
 <p>Across the top of the Editor you choose how it shows the notes (Piano roll, Drum grid or Trackpad), the key, the MIDI channel, the grid, and Quantize with its strength.</p>
 
 <h2>Notes</h2>
@@ -58,15 +58,19 @@
 
 <h2>Drums</h2>
 <p>On a drum track the <em>Drum grid</em> shows a row per drum instead of a keyboard, named by the track's drum map (a Drum machine's pads are its map). <kbd>⌥</kbd>-click draws a hit, <kbd>⌥</kbd>-click on one takes it away.</p>
+<figure class="live" data-demo="drumgrid" data-h="330" hidden><figcaption>A beat drawn in the drum grid while it plays.</figcaption></figure>
 <p><strong>Drums that follow</strong> (Editor › Drums that follow) writes a drum part that follows another track: point it at the bass or the rhythm guitar and it makes hits from where that track plays, section by section. You can loosen it, leave drums out, move the fills, swing it, ask for another take, and keep it as plain notes once you like it.</p>
 
 <h2>Playing on the trackpad</h2>
 <p>On a Mac the trackpad can be an instrument. In the Editor's <em>Trackpad</em> view, fingers on the trackpad play drum pads, or on a melodic track notes in the song's key; how hard a finger lands sets the velocity. It is new, and I'd like to hear how it works on other trackpads than mine.</p>
+<figure class="live" data-demo="trackpad" data-h="400" hidden><figcaption>Two fingers on the trackpad, and the beat they make.</figcaption></figure>
+<figure class="live" data-demo="padnotes" data-h="400" hidden><figcaption>The same trackpad on a melodic track, in the song’s key.</figcaption></figure>
 
 <h2>Controllers and MIDI files</h2>
 <p>Lanes under the notes show velocity, any CC, pitch bend or pressure (Editor › Lanes). Controller events are drawn and erased the same way as notes, with <kbd>⌥</kbd>. MIDI files come in by a drop or File › Import…, which asks whether to keep the file's tempo; File › Export MIDI writes them out.</p>
 <p class="next"><a href="editing.html">← Editing items</a><a href="tracks.html">Tracks, folders and fx →</a></p>
 </main>
 </div>
+<script src="live.js" defer></script>
 </body>
 </html>

@@ -800,6 +800,7 @@ impl<const ROLE: u8> Plugin<ROLE> {
     /// `data` and `outs` are the host's, valid for the call, `frames` long.
     unsafe fn synth(&self, data: &ProcessData, outs: &[*mut f32], frames: usize) {
         use ProcessContext_::StatesAndFlags_::*;
+        // SAFETY: as the caller says.
         unsafe {
             if let Some(c) = data.processContext.as_ref() {
                 store(&SAID[SYNTH_TEMPO as usize], if (c.state as i64) & (kTempoValid as i64) != 0 { c.tempo } else { f64::NAN });

@@ -30,22 +30,23 @@
 <p class="lead">Most of the mix happens in the track headers. When you want strips side by side, <kbd>⌘1</kbd> opens the mixer.</p>
 
 <h2>The mixer</h2>
-<figure class="wide"><img src="../img/mixer.png" alt="The mixer: a strip per track, grouped by folder, each with its effects, sends, output, pan, M S R and a fader, and the master and monitor at the right" width="2160" height="817"><figcaption>The mixer, its strips grouped by folder, the master and the monitor at the right.</figcaption></figure>
+<figure class="live" data-demo="mixer" data-h="440" data-w="1020"><img src="../img/mixer.png" alt="The mixer: a strip per track, grouped by folder, each with its effects, sends, output, pan, M S R and a fader, and the master and monitor at the right" width="2160" height="817"><figcaption>The mixer, its strips grouped by folder, the master and the monitor at the right.</figcaption></figure>
 <p>A strip has the EQ's curve at the top (a click adds an EQ and opens it), the effects, the sends with their levels, where the track plays to, the pan, ø (polarity), <kbd>M</kbd> <kbd>S</kbd> <kbd>R</kbd>, and the fader. Double-click a fader, a pan or a send to put it back. The mixer follows what is shown in the tracks, so a visibility set narrows the mixer too. <em>Path</em>, at the top left, shows where the selected track's sound goes, step by step.</p>
 
 <h2>The master and the monitor</h2>
-<p>Under the tracks, pinned, are two rows that are not tracks. The <strong>master</strong> is what gets rendered: its level and its effects (a limiter, a loudness meter). The <strong>monitor</strong> is only what you hear: its level and <em>Dim</em>, <em>Mono</em>, <em>Swap</em> and Mute, to check the mix without touching it. Nothing on the monitor is ever rendered.</p>
+<p>Under the tracks, pinned, are two rows that are not tracks. The <strong>master</strong> is what gets rendered: its level and its effects (a limiter, a loudness meter). The <strong>monitor</strong> is only what you hear: its level and <em>Dim</em>, <em>Mono</em>, <em>Swap</em> and Mute, to check the mix without touching it. Nothing on the monitor is ever rendered. Drag the upper edge of either to make it higher or lower, and right-click it to hide it; the line at the bottom that counts hidden tracks brings it back.</p>
 
 <h2>Solo and mute</h2>
 <p>Solo wins over mute. A soloed folder brings its tracks with it, and a track that receives a send from a soloed track is heard too, so a soloed vocal keeps its reverb.</p>
 
 <h2>Rendering</h2>
 <p><kbd>⌘3</kbd> opens Render. Tick what to render down the side (the master, the stems of the tracks you choose) against what time across the top (the song, the range, each section), choose WAV, FLAC or MP3, the bits and the rate, and render. The files go into the project's <code>Renders</code> folder. It works in the background while you carry on. What you use often can be kept as a render preset.</p>
-<figure class="wide"><img src="../img/render.png" alt="The Render panel: a matrix of what to render against which stretch of time, and the file settings" width="1950" height="660"><figcaption>Render.</figcaption></figure>
+<figure class="live" data-demo="render" data-h="500" data-w="1130"><img src="../img/render.png" alt="The Render panel: a matrix of what to render against which stretch of time, and the file settings" width="1950" height="660"><figcaption>Render.</figcaption></figure>
 <p>A stem is taken after the track's pan, so the stems add up to the master. <em>Render items in place</em> (Item menu) renders the selected items through their track's effects into a new take, as a step you can undo.</p>
 <p>A render can also run with no window, from a terminal: <code>moody render PROJECT</code> does what the Render panel would (<code>moody help render</code> lists its options).</p>
 <p class="next"><a href="automation.html">← Automation</a><a href="keys.html">Keys and the pointer →</a></p>
 </main>
 </div>
+<script src="live.js" defer></script>
 </body>
 </html>

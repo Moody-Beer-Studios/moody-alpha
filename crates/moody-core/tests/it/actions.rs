@@ -580,6 +580,8 @@ fn actions_can_be_found_under_other_names() {
         "track.toggle_folded",
         "item.duplicate_to",
         "click.set_pattern",
+        "click.spread_bar",
+        "click.reset_pitches",
     ] {
         assert!(!session.action(id).unwrap().also.is_empty(), "{id}");
     }
@@ -1039,7 +1041,8 @@ fn click_regions_are_added_at_the_cursor_bar_and_get_patterns() {
     assert!(matches!(f.s.run("click.add_region", json!({ "bars": 0.5 })), Err(Error::Refused(_))));
 
     f.s.run("click.set_pattern", json!({ "subdivision": 2, "sound": "rim", "accents": "1, 0.2,0.5" })).unwrap();
-    let pattern = ClickPattern { subdivision: 2, accents: vec![1.0, 0.2, 0.5], sound: ClickSound::Rim, bars: vec![] };
+    let pattern =
+        ClickPattern { subdivision: 2, accents: vec![1.0, 0.2, 0.5], pitches: vec![], sound: ClickSound::Rim, bars: vec![] };
     let second = f.s.view().selection.items.iter().next().copied().unwrap();
     assert_eq!(item(&f.s, second).click_pattern(), Some(&pattern));
     assert_eq!(item(&f.s, placed.id).click_pattern(), Some(&ClickPattern::default()), "only the selection changes");
@@ -1129,6 +1132,45 @@ fn a_bar_of_a_click_region_gets_its_own_pattern_as_one_undo_step_and_gives_it_ba
     assert_eq!(item(&f.s, id).click_pattern().unwrap().bars.iter().map(|b| b.bar).collect::<Vec<_>>(), [2]);
     f.s.undo();
     assert_eq!(item(&f.s, id).click_pattern().unwrap().bars.len(), 2, "undone");
+}
+
+#[test]
+fn the_clicks_of_a_bar_are_pitched_one_by_one_and_a_bar_is_spread_over_the_region() {
+    let mut f = fixture();
+    f.s.view_mut().selection.tracks = [f.second].into();
+    f.s.run("click.add_region", json!({ "bars": 4 })).unwrap();
+    let id = *f.s.view().selection.items.iter().next().unwrap();
+    let pitches = |s: &Session, bar: u32| item(s, id).click_pattern().unwrap().bar_pitches(bar, 4);
+    f.s.run("click.set_bar", json!({ "at_bar": 2, "pitches": "12, -, -5" })).unwrap();
+    assert_eq!(pitches(&f.s, 1), [Some(12), None, Some(-5), None]);
+    assert_eq!(pitches(&f.s, 0), [None; 4]);
+    // Its levels change: the pitches stay. Split in two: the beats keep theirs.
+    f.s.run("click.set_bar", json!({ "at_bar": 2, "levels": "1, 1, 1, 1" })).unwrap();
+    assert_eq!(pitches(&f.s, 1), [Some(12), None, Some(-5), None]);
+    f.s.run("click.set_bar", json!({ "at_bar": 2, "subdivision": 2 })).unwrap();
+    assert_eq!(pitches(&f.s, 1), [Some(12), None, None, None, Some(-5), None, None, None]);
+
+    // Spread over the region, but for a bar of its own.
+    f.s.run("click.set_bar", json!({ "at_bar": 4, "levels": "1, 0, 0, 0" })).unwrap();
+    f.s.run("click.spread_bar", json!({ "at_bar": 2 })).unwrap();
+    assert_eq!(f.s.undo_title(), Some("Every bar like this one"));
+    let pattern = item(&f.s, id).click_pattern().unwrap().clone();
+    assert_eq!((pattern.subdivision, pattern.bars.len()), (2, 1));
+    assert_eq!(pitches(&f.s, 0)[4], Some(-5));
+    assert_eq!(pitches(&f.s, 3), [None; 4]);
+    // A bar edited by its levels keeps the pitches it played, and gives them away alone.
+    f.s.run("click.set_bar", json!({ "at_bar": 1, "levels": "0.6" })).unwrap();
+    assert_eq!(pitches(&f.s, 0)[0], Some(12));
+    f.s.run("click.reset_pitches", json!({ "at_bar": 1 })).unwrap();
+    assert_eq!(pitches(&f.s, 0), [None; 8]);
+    assert_eq!(item(&f.s, id).click_pattern().unwrap().bar_levels(0, 4).1[0], 0.6);
+    // The region's sound changes: its pitches stay.
+    f.s.run("click.set_pattern", json!({ "subdivision": 2, "sound": "rim" })).unwrap();
+    assert_eq!(pitches(&f.s, 1)[0], Some(12));
+
+    for bad in ["13", "1.5", "x", "0,0,0,0,0,0,0,0,0"] {
+        assert!(matches!(f.s.run("click.set_bar", json!({ "at_bar": 1, "pitches": bad })), Err(Error::Refused(_))), "{bad}");
+    }
 }
 
 #[test]

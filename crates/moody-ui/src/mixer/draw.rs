@@ -8,6 +8,15 @@ const LEVEL_FONT: f32 = 10.0;
 const NAME_TINT: f32 = 0.14;
 const NAME_LINE: f32 = 3.0;
 
+/// The ground of a name at a strip's foot, a track's, the master's or the monitor's: a tint
+/// of `ink` under a line of it (the mock's `.nm`). Gives the room left for the name.
+pub(crate) fn draw_name_ground(painter: &Painter, r: Rect, ink: Color32) -> Rect {
+    painter.rect_filled(r, egui::CornerRadius { nw: 0, ne: 0, sw: 4, se: 4 }, ink.gamma_multiply(NAME_TINT));
+    let line = Rect::from_min_max(r.min, pos2(r.right(), r.top() + NAME_LINE));
+    painter.rect_filled(line, 0.0, ink);
+    Rect::from_min_max(pos2(r.left() + 4.0, line.bottom()), pos2(r.right() - 4.0, r.bottom()))
+}
+
 impl App {
     pub(super) fn draw_mixer(&self, painter: &Painter, layout: &MixerLayout) {
         let t = &self.theme;
@@ -303,18 +312,13 @@ impl App {
             }
         }
 
-        // The name at the foot, in the track's colour on a tint of it, under a line of it
-        // (the mock's `.nm`).
+        // The name at the foot, in the track's colour.
         let ink = Color32::from_rgb(colour[0], colour[1], colour[2]);
-        painter.rect_filled(strip.name, egui::CornerRadius { nw: 0, ne: 0, sw: 4, se: 4 }, ink.gamma_multiply(NAME_TINT));
-        let line = Rect::from_min_max(strip.name.min, pos2(strip.name.right(), strip.name.top() + NAME_LINE));
-        painter.rect_filled(line, 0.0, ink);
+        let words = draw_name_ground(painter, strip.name, ink);
         let (name, muted) = match track {
             Some(track) => (track.props.name.as_str(), track.props.mute),
             None => ("Master", false),
         };
-        let words =
-            Rect::from_min_max(pos2(strip.name.left() + 4.0, line.bottom()), pos2(strip.name.right() - 4.0, strip.name.bottom()));
         let renaming = self
             .rename
             .as_ref()

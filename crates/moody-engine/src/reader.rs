@@ -14,7 +14,7 @@
 use crate::media::Audio;
 use crate::plan::{Plan, PlanContent, PlanSpeed};
 use crate::processor::Shared;
-use crate::warp::PlanWarp;
+use crate::warp::{PlanWarp, Stretched};
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
@@ -60,11 +60,13 @@ impl Span {
         let mut see = |frame: f64| (lo, hi) = (lo.min(frame), hi.max(frame));
         match (&self.warp, &self.speed) {
             (Some(warp), _) => {
+                // A stretch made ahead is in memory, and reads its source no more.
+                let Stretched::Grains(grains) = &warp.sound else { return None };
                 let mut hint = 0;
                 let steps = ((t1 - t0) / STEP).ceil() as usize;
                 for i in 0..=steps {
                     let p = p((t0 + i as f64 * STEP).min(t1));
-                    if let Some(read) = warp.grains.at(warp.x(p, rate), &mut hint) {
+                    if let Some(read) = grains.at(warp.x(p, rate), &mut hint) {
                         see(warp.frame(p, read.a, rate));
                         see(warp.frame(p, read.b, rate));
                     }
@@ -319,7 +321,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("take.wav");
         crate::save_wav(&path, 48_000, &vec![0.25; 2 * 48_000 * 10]).unwrap();
-        let audio = Arc::new(crate::AudioCache::new(&dir.path().join("cache")).open(&path, "").unwrap());
+        let audio = Arc::new(crate::AudioCache::new(&dir.path().join("cache")).open(&path, "", true).unwrap());
         assert!(audio.mapped());
         let span = Span { start: 0.0, end: 10.0, audio, offset: 0.0, reversed: false, warp: None, speed: None };
         assert_eq!(span.frames(1.0, 2.0), Some(((0.9 * 48_000.0) as usize, (2.1 * 48_000.0) as usize)));

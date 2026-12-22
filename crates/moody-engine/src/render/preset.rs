@@ -7,7 +7,8 @@
 //! project's file shadows a global one.
 
 use super::{
-    Channels, DEFAULT_FOLDER, DEFAULT_PATTERN, Depth, Format, Instances, MP3_BITRATES, MidiFiles, Range, Scope, Settings, Source,
+    Channels, DEFAULT_FOLDER, DEFAULT_PATTERN, Depth, Format, Instances, MP3_BITRATES, MidiFiles, Normalize, Range, Scope,
+    Settings, Source,
 };
 use moody_model::{SectionId, TrackId};
 use serde::Deserialize;
@@ -226,6 +227,9 @@ struct PresetFile {
     midi: Option<String>,
     plugins: Option<String>,
     bitrate: Option<u32>,
+    stem_fx: Option<bool>,
+    normalize: Option<String>,
+    normalize_each: Option<bool>,
 }
 
 /// The top of a preset file Moody writes.
@@ -239,6 +243,8 @@ const HEADER: &str = "\
 # midi: no, also (a .mid beside each MIDI track's audio) or only (.mid files alone)
 # plugins: playing (lent by playback, which waits) or own (made again, in memory twice)
 # format: wav, flac or mp3; bitrate: an MP3's, kbps (320 when left out)
+# stem_fx = false: stems without their tracks' fx (instruments still play)
+# normalize: off, peak:-1 (dBTP) or lufs:-14; normalize_each: each file alone, not the stems as a set
 ";
 
 impl Preset {
@@ -313,6 +319,12 @@ impl Preset {
         if let Some(plugins) = &file.plugins {
             settings.plugins = Instances::parse(plugins).ok_or(format!("plugins are playing or own, not \"{plugins}\""))?;
         }
+        settings.stem_fx = file.stem_fx.unwrap_or(true);
+        if let Some(normalize) = &file.normalize {
+            settings.normalize =
+                Normalize::parse(normalize).ok_or(format!("normalize is off, peak:-1 or lufs:-14, not \"{normalize}\""))?;
+        }
+        settings.normalize_each = file.normalize_each.unwrap_or(false);
         let sources = file.sources.iter().map(|s| SourceSpec::parse(s)).collect::<Result<Vec<_>, _>>()?;
         let ranges = file.ranges.iter().map(|r| RangeSpec::parse(r)).collect::<Result<Vec<_>, _>>()?;
         let cells = file
@@ -367,6 +379,15 @@ impl Preset {
         }
         if s.format == Format::Mp3 || s.bitrate != Settings::default().bitrate {
             out += &format!("bitrate = {}\n", s.bitrate);
+        }
+        if !s.stem_fx {
+            out += "stem_fx = false\n";
+        }
+        if s.normalize != Normalize::Off {
+            out += &format!("normalize = {}\n", quote(&s.normalize.text()));
+        }
+        if s.normalize_each {
+            out += "normalize_each = true\n";
         }
         out
     }

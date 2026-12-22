@@ -12,7 +12,17 @@ use serde_json::json;
 /// The id of the palette line that shows a set: this, then the set's id.
 pub(crate) const SET_LINE: &str = "set:";
 
+/// The master's and the monitor's rows under the tracks, as the actions that hide and show
+/// them name them, and as they are written.
+pub(crate) const ENDS: [(&str, &str); 2] = [("master", "Master"), ("monitor", "Monitor")];
+
 impl App {
+    /// Whether the row of `ENDS` with this id is hidden.
+    pub(crate) fn end_hidden(&self, id: &str) -> bool {
+        let view = self.session.view();
+        if id == "monitor" { view.monitor_hidden } else { view.master_hidden }
+    }
+
     /// A line per set of the project, in their order: "Show set “Vocals”".
     pub(crate) fn set_entries(&self) -> Vec<Entry> {
         let project = self.session.project();
@@ -68,7 +78,10 @@ impl App {
                     let note = parent_of(t.id).map_or(String::new(), |(p, _)| format!("in {}", p.props.name));
                     Choice::new(t.props.name.clone(), t.id.to_string()).noted(&note)
                 };
-                Some(hidden.iter().map(line).collect())
+                let ends = ENDS.into_iter().filter(|(id, _)| self.end_hidden(id));
+                Some(
+                    hidden.iter().map(line).chain(ends.map(|(id, name)| Choice::new(name.to_string(), id.to_string()))).collect(),
+                )
             }
             ("track.toggle_hidden", "track") => {
                 let out: Vec<_> = view.hidden_tracks(project).iter().map(|t| t.id).collect();
@@ -77,7 +90,10 @@ impl App {
                     let note = if out.contains(&t.id) { "hidden" } else { "" };
                     Choice::new(t.props.name.clone(), t.id.to_string()).noted(note)
                 };
-                Some(flat.iter().map(line).collect())
+                let ends = ENDS.into_iter().map(|(id, name)| {
+                    Choice::new(name.to_string(), id.to_string()).noted(if self.end_hidden(id) { "hidden" } else { "" })
+                });
+                Some(flat.iter().map(line).chain(ends).collect())
             }
             _ => None,
         }

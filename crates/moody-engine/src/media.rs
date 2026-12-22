@@ -2,8 +2,11 @@
 //! decoded into memory: its 32-bit float samples are a file mapped into memory, a channel
 //! after the other, and the system keeps in memory only what is read (ARCHITECTURE §7).
 //!
-//! - A mono 32-bit float WAV, as a mono take is recorded, is that already: it is mapped
-//!   as it lies, and nothing is written.
+//! - A mono 32-bit float WAV, as a mono take is recorded, is that already: when it is the
+//!   project's own (inside its folder, which Moody alone writes: SPEC S-2) it is mapped as
+//!   it lies, and nothing is written. One elsewhere (a REAPER project's, opened in place)
+//!   may be rewritten or cut short by another program while mapped, which would crash
+//!   Moody: it goes through the cache like anything else.
 //! - Anything else (an interleaved WAV, samples as integers, FLAC, MPEG audio) is decoded
 //!   once into a file of the cache (`AudioCache`), named by the hash of the source's
 //!   contents as its peaks are, and that is mapped. Opening the project again decodes
@@ -88,9 +91,10 @@ impl Deref for Samples {
     fn deref(&self) -> &[f32] {
         match &self.0 {
             Held::Owned(v) => v,
-            // Within the map, aligned and little-endian: checked where it was made
+            // SAFETY: within the map, aligned and little-endian: checked where it was made
             // (`mapped_channels`). The file is never written while it is mapped: a cache
-            // file is moved into place whole, and a source is not changed (S-2).
+            // file is moved into place whole, and only the project's own sources are mapped
+            // as they lie (`own_source`), which Moody does not change (S-2).
             Held::Mapped { map, at, frames } => unsafe {
                 std::slice::from_raw_parts(map.as_ptr().add(*at).cast::<f32>(), *frames)
             },
@@ -354,15 +358,16 @@ impl AudioCache {
     }
 
     /// The samples of the file at `path`, whose contents hash to `hash` (hashed here when
-    /// that is empty): mapped as it lies when it is a mono float WAV, from the cache
-    /// otherwise, decoded into it first when it is not there. Where the cache cannot be
-    /// written or mapped, the file is decoded into memory as it always was.
-    pub fn open(&self, path: &Path, hash: &str) -> Result<Audio, Error> {
+    /// that is empty): mapped as it lies when it is a mono float WAV and `own` (the
+    /// project's, see `own_source`), from the cache otherwise, decoded into it first when it
+    /// is not there. Where the cache cannot be written or mapped, the file is decoded into
+    /// memory as it always was.
+    pub fn open(&self, path: &Path, hash: &str, own: bool) -> Result<Audio, Error> {
         let wav = match kind(path) {
             Kind::Wav => Some(Wav::open(path)?),
             _ => None,
         };
-        if let Some(audio) = wav.as_ref().filter(|w| w.plain()).and_then(direct) {
+        if let Some(audio) = wav.as_ref().filter(|w| own && w.plain()).and_then(direct) {
             return Ok(audio);
         }
         let hashed;
@@ -426,7 +431,7 @@ impl AudioCache {
             let file = std::fs::File::options().read(true).write(true).create_new(true).open(&scratch).map_err(fail)?;
             let samples = count * frames;
             file.set_len((HEADER + samples * 4) as u64).map_err(fail)?;
-            // Safe as long as nobody else writes the file: its name is this process's own.
+            // SAFETY: nobody else writes the file: its name is this process's own.
             let mut map = unsafe { MmapMut::map_mut(&file) }.map_err(fail)?;
             let (header, body) = map.split_at_mut(HEADER);
             header[..8].copy_from_slice(MAGIC);
@@ -436,7 +441,8 @@ impl AudioCache {
             if cfg!(target_endian = "big") {
                 return Err(Error("the cache is kept little-endian".into()));
             }
-            // The map starts on a page and the header is a multiple of four long.
+            // SAFETY: the map starts on a page and the header is a multiple of four long, and
+            // `samples` floats is what the file was given room for after the header.
             let planes = unsafe { std::slice::from_raw_parts_mut(body.as_mut_ptr().cast::<f32>(), samples) };
             fill(planes)?;
             map.flush().map_err(fail)?;
@@ -452,9 +458,17 @@ impl AudioCache {
 }
 
 /// A mono float WAV, mapped as it lies; none when it cannot be (then it is cached).
+/// Whether a source's path, as the project has it, lies inside the project's folder: a file
+/// only Moody writes (SPEC S-2), which may be mapped as it lies. An absolute path, or one
+/// that climbs out, is another program's to change.
+pub fn own_source(path: &str) -> bool {
+    Path::new(path).components().all(|c| matches!(c, std::path::Component::Normal(_) | std::path::Component::CurDir))
+}
+
 fn direct(wav: &Wav) -> Option<Audio> {
     let file = std::fs::File::open(&wav.path).ok()?;
-    // A source is not changed while a project has it (S-2).
+    // SAFETY: the file is the project's own (`own_source`), which nothing but Moody writes,
+    // and Moody does not while a project has it (S-2).
     let map = unsafe { Mmap::map(&file) }.ok()?;
     let channels = mapped_channels(map, usize::try_from(wav.at).ok()?, 1, wav.frames)?;
     Some(Audio { rate: wav.rate, channels })
@@ -463,7 +477,7 @@ fn direct(wav: &Wav) -> Option<Audio> {
 /// The cache file at `path`, mapped; none when it is not there or not whole.
 fn map_cached(path: &Path) -> Option<Audio> {
     let file = std::fs::File::open(path).ok()?;
-    // A cache file is moved into place whole and never written again.
+    // SAFETY: a cache file is moved into place whole and never written again.
     let map = unsafe { Mmap::map(&file) }.ok()?;
     let header = map.get(..HEADER)?.strip_prefix(MAGIC)?;
     let rate = u32::from_le_bytes(header[..4].try_into().ok()?);
@@ -519,26 +533,26 @@ impl Media {
     /// Loads every source that is not loaded yet into memory; relative paths are looked up
     /// in `folder`. Returns the sources that could not be read, which will play as silence.
     pub fn load(&mut self, project: &Project, folder: &Path) -> Vec<(SourceId, Error)> {
-        self.load_with(project, folder, |path, _| Audio::load_wav(path))
+        self.load_with(project, folder, |path, _, _| Audio::load_wav(path))
     }
 
     /// As `load`, with every source mapped through `cache` instead of decoded into memory.
     pub fn open(&mut self, project: &Project, folder: &Path, cache: &AudioCache) -> Vec<(SourceId, Error)> {
-        self.load_with(project, folder, |path, hash| cache.open(path, hash))
+        self.load_with(project, folder, |path, hash, own| cache.open(path, hash, own))
     }
 
     fn load_with(
         &mut self,
         project: &Project,
         folder: &Path,
-        read: impl Fn(&Path, &str) -> Result<Audio, Error>,
+        read: impl Fn(&Path, &str, bool) -> Result<Audio, Error>,
     ) -> Vec<(SourceId, Error)> {
         let mut missing = Vec::new();
         for source in &project.sources {
             if self.audio.contains_key(&source.id) {
                 continue;
             }
-            match read(&folder.join(&source.path), &source.hash) {
+            match read(&folder.join(&source.path), &source.hash, own_source(&source.path)) {
                 Ok(audio) => self.insert(source.id, audio),
                 Err(e) => missing.push((source.id, e)),
             }

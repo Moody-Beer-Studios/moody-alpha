@@ -139,6 +139,26 @@ fn one_track_is_hidden_shown_or_shown_alone_by_its_id_whatever_is_selected() {
 }
 
 #[test]
+fn the_master_and_the_monitor_hide_by_name_and_only_show_all_brings_them_back_with_the_tracks() {
+    let mut b = band();
+    let undo = b.s.undo_title().map(str::to_string);
+    b.s.run("track.toggle_hidden", json!({ "track": "monitor" })).unwrap();
+    b.s.run("track.toggle_hidden", json!({ "track": "master" })).unwrap();
+    assert_eq!((b.s.view().hidden_ends(), hidden(&b.s)), (2, 0));
+    assert!(b.s.enabled("track.show_all") && b.s.undo_title() == undo.as_deref());
+    // They are no part of what is shown of the tracks.
+    select(&mut b.s, &[b.vox]);
+    b.s.run("track.show_only", Value::Null).unwrap();
+    assert_eq!(b.s.view().hidden_ends(), 2);
+    b.s.run("track.show", json!({ "track": "master" })).unwrap();
+    assert!(!b.s.view().master_hidden && b.s.view().monitor_hidden);
+    let refused = b.s.run("track.show", json!({ "track": "master" }));
+    assert!(refused.unwrap_err().to_string().contains("the master is not hidden"));
+    b.s.run("track.show_all", Value::Null).unwrap();
+    assert_eq!((b.s.view().hidden_ends(), shown(&b.s).len()), (0, 6));
+}
+
+#[test]
 fn folding_and_hiding_are_apart() {
     let mut b = band();
     select(&mut b.s, &[b.snare]);

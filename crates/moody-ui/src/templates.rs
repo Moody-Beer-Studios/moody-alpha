@@ -406,7 +406,7 @@ impl App {
                 let added: Vec<_> = self.session.project().sources.iter().filter(|s| !before.contains(&s.id)).cloned().collect();
                 for source in added {
                     if let Some(store) = &store {
-                        self.loader.load(source.id, store.resolve(&source.path), source.hash.clone());
+                        self.loader.load(source.id, store.resolve(&source.path), source.hash.clone(), Some(store.dir()));
                     }
                 }
                 let mut said = title.replace("Import", "Imported").replace("Take the", "Took the");

@@ -142,7 +142,7 @@ impl App {
             }
         }
         for (id, path, hash) in sources {
-            self.loader.load(id, path, hash);
+            self.loader.load(id, path, hash, self.store.as_ref().map(Store::dir));
         }
         self.title = Some(store.name());
         if self.other.is_none() {
@@ -179,6 +179,7 @@ impl App {
             let lanes: std::collections::BTreeSet<moody_model::LaneId> =
                 project.tracks_flat().iter().flat_map(|(t, _)| t.lanes.iter().map(|l| l.id)).collect();
             self.take_h = view.take_heights.iter().filter(|(id, _)| lanes.contains(id)).map(|(id, h)| (*id, *h as f32)).collect();
+            self.pin_h = view.pin_heights.map(|h| h.map(|h| h as f32));
             let known = |ids: &std::collections::BTreeSet<TrackId>| {
                 ids.iter().copied().filter(|id| project.track(*id).is_some()).collect()
             };
@@ -187,6 +188,7 @@ impl App {
             let arrangement = view.arrangement.filter(|id| project.props.arrangements.iter().any(|a| a.id == *id));
             let shown = self.session.view_mut();
             (shown.hidden, shown.folded, shown.set) = (hidden, folded, view.set);
+            [shown.master_hidden, shown.monitor_hidden] = view.pins_hidden;
             shown.arrangement = arrangement;
             shown.selection.tracks = selected;
             (shown.range, shown.range_off) = (view.range, view.range_off);
@@ -242,6 +244,8 @@ impl App {
                 .map(|(id, h)| (*id, *h as f64))
                 .collect(),
             take_heights: self.take_h.iter().map(|(id, h)| (*id, *h as f64)).collect(),
+            pin_heights: self.pin_h.map(|h| h.map(f64::from)),
+            pins_hidden: [self.session.view().master_hidden, self.session.view().monitor_hidden],
             cursor: self.cursor(),
             hidden: self.session.view().hidden.iter().copied().filter(|id| project.track(*id).is_some()).collect(),
             folded: self.session.view().folded.iter().copied().filter(|id| project.track(*id).is_some()).collect(),
@@ -437,7 +441,7 @@ impl App {
         let source = Source { id: SourceId::new(), path: source_path, hash: hash.clone(), rate, channels, frames };
         let landing = self.audio_landing(path, source.secs(), at, track);
         let item = Item::new(source.id, landing.start, landing.len, 0.0);
-        self.loader.load(source.id, file, hash);
+        self.loader.load(source.id, file, hash, self.store.as_ref().map(Store::dir));
         // Not an action of the session: the file is probed and loaded here, in the window.
         let result = self.session.edit("Import audio", |t| {
             t.apply(Op::AddSource(source))?;

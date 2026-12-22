@@ -11,6 +11,8 @@
 //! stack overflow) ends the process at once. On macOS the system writes its own report of it;
 //! `pick_up_system_crashes` turns those into reports on the next start.
 
+#![forbid(unsafe_code)]
+
 use sentry::protocol::{Attachment, Envelope, EnvelopeItem, Event, Level};
 use sentry::types::Dsn;
 use std::fs;

@@ -454,3 +454,129 @@ fn a_map_changed_while_its_stretch_is_planned_plays_the_old_plan_meanwhile_and_t
     let (want, got) = (at_once.advance_heard(0.5), later.advance_heard(0.5));
     assert!(worst(&want, &got) < 1e-6, "differs by {}", worst(&want, &got));
 }
+
+const MODES: [StretchMode; 2] = [StretchMode::Voice, StretchMode::Chords];
+
+/// `warped`, but slower throughout, stretched as `mode`, its hits far enough apart that a
+/// chord's long frames fit between some.
+fn held(song: &mut Song, mode: StretchMode) -> Item {
+    let rate = song.media.get(song.source).unwrap().rate;
+    let tone = |hz: f64| {
+        let frame = move |i: usize| {
+            let t = i as f64 / rate as f64;
+            // Struck once a second.
+            let since = (t + 0.3) % 1.0;
+            ((TAU * hz * t).sin() * 0.4 * (-since * 2.0).exp() * (since * 500.0).min(1.0)) as f32
+        };
+        (0..rate as usize * 6).map(frame).collect::<Vec<f32>>()
+    };
+    let channels = song.media.get(song.source).unwrap().channels.len();
+    let audio = (0..channels).map(|c| tone(220.0 + 110.0 * c as f64)).collect();
+    song.media.insert(song.source, Audio::new(rate, audio));
+    let mut item = Item::new(song.source, 1.0, 3.0, 0.5);
+    item.warp = Warp(vec![WarpMarker { at: 0.0, src: 0.0 }, WarpMarker { at: 2.0, src: 1.6 }, WarpMarker { at: 4.0, src: 3.0 }]);
+    item.stretch_mode = mode;
+    item
+}
+
+#[test]
+fn a_mode_changes_how_a_stretched_item_sounds_and_nothing_of_one_that_is_not_stretched() {
+    for mode in MODES {
+        let mut song = Song::new(RATE, 2, 1);
+        let item = held(&mut song, mode);
+        song.put(0, item.clone());
+        let as_mode = song.render(0.0, 5.0).0;
+        song.set(Item { stretch_mode: StretchMode::General, ..item.clone() });
+        assert!(worst(&as_mode, &song.render(0.0, 5.0).0) > 0.01, "{mode:?}");
+        for unstretched in [Item { warp: Warp::default(), ..item.clone() }, Item { varispeed: true, ..item }] {
+            song.set(unstretched.clone());
+            let heard = song.render(0.0, 5.0);
+            song.set(Item { stretch_mode: StretchMode::General, ..unstretched });
+            assert_eq!(heard, song.render(0.0, 5.0), "{mode:?}");
+        }
+    }
+}
+
+#[test]
+fn a_tone_stretched_as_a_voice_or_chords_keeps_its_pitch_on_the_source_rate_and_resampled() {
+    for (mode, rate) in MODES.into_iter().flat_map(|m| [(m, RATE), (m, 44_100)]) {
+        let mut song = Song::new(rate, 1, 1);
+        let tone = (0..rate as usize * 6).map(|i| (0.5 * (TAU * 440.0 * i as f64 / rate as f64).sin()) as f32).collect();
+        song.media.insert(song.source, Audio::new(rate, vec![tone]));
+        let mut item = Item::new(song.source, 1.0, 3.0, 0.5);
+        item.warp = Warp(vec![WarpMarker { at: 0.5, src: 0.5 }, WarpMarker { at: 3.5, src: 2.5 }]);
+        item.stretch_mode = mode;
+        song.put(0, item.clone());
+        let at = |t: f64| (t * RATE as f64) as usize;
+        let left = song.render(0.0, 5.0).0;
+        let f = frequency(&left[at(1.2)..at(3.8)]);
+        assert!((f / 440.0 - 1.0).abs() < 0.001, "{mode:?}, {rate}: {f}");
+        assert!(left[..at(0.99)].iter().chain(&left[at(4.01)..]).all(|v| *v == 0.0));
+        assert!(left[at(3.9)..at(3.99)].iter().any(|v| v.abs() > 0.3));
+        // Transposed as well, over the same length.
+        song.set(Item { transpose: 7.0, ..item });
+        let f = frequency(&song.render(0.0, 5.0).0[at(1.2)..at(3.8)]);
+        assert!((f / 440.0 / 2f64.powf(7.0 / 12.0) - 1.0).abs() < 0.001, "{mode:?}, {rate}, a fifth up: {f}");
+    }
+}
+
+#[test]
+fn an_item_stretched_as_a_voice_or_chords_plays_split_from_the_middle_and_reversed_as_it_does_whole() {
+    for mode in MODES {
+        let mut song = Song::new(RATE, 2, 1);
+        let item = held(&mut song, mode);
+        song.put(0, item.clone());
+        let whole = song.render(0.0, 5.0);
+        let from = 97_781;
+        let part = song.render(from as f64 / RATE as f64, 5.0).0;
+        assert_eq!(worst(&whole.0[from..from + part.len() - 1], &part[..part.len() - 1]), 0.0, "{mode:?}");
+        song.set(Item { reversed: true, ..item.clone() });
+        let mut backward = song.render(1.0, 4.0).0;
+        backward.reverse();
+        let forward = &whole.0[RATE as usize..4 * RATE as usize];
+        assert_eq!(worst(&forward[96..forward.len() - 96], &backward[96..]), 0.0, "{mode:?}");
+        let (left, right) = item.split_at(2.345);
+        song.set(left);
+        song.put(0, right);
+        let split = song.render(0.0, 5.0);
+        assert_eq!((worst(&whole.0, &split.0), worst(&whole.1, &split.1)), (0.0, 0.0), "{mode:?}");
+    }
+}
+
+#[test]
+fn grouped_tracks_stretched_as_a_voice_or_chords_in_opposite_polarity_cancel() {
+    for mode in MODES {
+        let mut song = Song::new(RATE, 1, 2);
+        let (a, b) = (song.tracks[0].0, song.tracks[1].0);
+        song.project.props.groups = vec![EditGroup::new("Kit", vec![a, b])];
+        let item = held(&mut song, mode);
+        song.put(0, item.clone());
+        assert!(loudest(&song.render(0.0, 5.0).0) > 0.1);
+        song.put(1, Item { id: ItemId::new(), ..item });
+        song.project.tracks[1].props.phase = true;
+        assert_eq!(loudest(&song.render(0.0, 5.0).0), 0.0, "{mode:?}");
+    }
+}
+
+/// The two parts of what is stretched ahead play on from the whole's sound: no part is
+/// silent while its own would be made.
+#[test]
+fn an_item_split_while_it_plays_stretched_as_a_voice_has_nothing_left_to_make() {
+    let mut song = Song::new(RATE, 2, 1);
+    let item = held(&mut song, StretchMode::Voice);
+    song.put(0, item.clone());
+    let mut engine = playing(&song, true);
+    planned(&mut engine);
+    let whole = engine.advance_heard(1.5);
+    let (left, right) = item.split_at(2.345);
+    song.set(left);
+    song.put(0, Item { len: right.len - 0.2, ..right });
+    engine.set_project(&song.project, &song.media);
+    assert!(!engine.planning());
+    engine.seek(1.5);
+    let split = engine.advance_heard(1.5);
+    assert!(loudest(&whole) > 0.1);
+    // A seek fades the sound in.
+    let from = RATE as usize / 5;
+    assert!(worst(&whole[from..], &split[from..]) < 1e-6, "differs by {}", worst(&whole[from..], &split[from..]));
+}

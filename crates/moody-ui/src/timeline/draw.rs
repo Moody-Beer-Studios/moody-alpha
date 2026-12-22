@@ -11,6 +11,11 @@ use eframe::egui::{self, Align2, Color32, FontId, Mesh, Pos2, Rect, Shape, Strok
 use moody_model::{Content, Cut, Fade, Item, TempoMap, Track};
 use std::path::Path;
 
+/// The middle of the bar numbers in the ruler, from its top: clear of the range's band.
+const NUMBERS_Y: f32 = 5.5;
+/// The least room between two short marks in the ruler, in points.
+const MARKS_APART: f64 = 8.0;
+
 /// A click region's body, at rest and selected: a breath of the track's colour.
 const CLICK_BODY: f32 = 0.08;
 const CLICK_BODY_SELECTED: f32 = 0.2;
@@ -196,7 +201,7 @@ impl App {
         }
     }
 
-    /// The bar lines with their numbers in the ruler, and the snap grid's lines between.
+    /// The bar lines with their numbers and marks in the ruler, and the snap grid's lines between.
     fn draw_grid(&self, d: &Paint) {
         let (rect, lanes, tempo, pps) = (d.f.rect, d.f.lanes, &d.tempo, d.pps);
         let first_bar = tempo.bar_at_secs(d.t_left.max(0.0)) as u32;
@@ -215,16 +220,18 @@ impl App {
             let x = d.to_x(t).round();
             d.lane_clip.line_segment([pos2(x, lanes.top()), pos2(x, lanes.bottom())], Stroke::new(1.0, self.theme.bar_line));
             let number = d.ruler_clip.text(
-                pos2(x + 4.0, rect.top() + 8.0),
-                Align2::LEFT_TOP,
+                pos2(x + 3.0, rect.top() + NUMBERS_Y),
+                Align2::LEFT_CENTER,
                 format!("{}", n + 1),
                 font.clone(),
                 self.theme.dim,
             );
             numbers.push((n, number.right()));
+            self.draw_ruler_mark(d, x, 2.0);
             n += step;
             t = tempo.bar_start_secs(n);
         }
+        self.draw_short_marks(d, first_bar, step, bar);
         self.draw_hidden_changes(d, &numbers);
         // The grid starts again at every bar line, as `place` does.
         let grid = self.snap_grid();
@@ -245,6 +252,44 @@ impl App {
                 }
                 n += 1;
             }
+        }
+    }
+
+    /// A mark in the ruler from `top` down to where the range's band begins.
+    fn draw_ruler_mark(&self, d: &Paint, x: f32, top: f32) {
+        let y = d.f.rect.top();
+        let mark = Rect::from_min_max(pos2(x, y + top), pos2(x + 1.0, y + super::BAND_TOP));
+        d.ruler_clip.rect_filled(mark, 0.0, self.theme.bar_line);
+    }
+
+    /// The short marks between the numbered bars: the other bars or, where every bar has
+    /// its number, the beats. Marks too close to tell apart are thinned out.
+    fn draw_short_marks(&self, d: &Paint, first_bar: u32, step: u32, bar_secs: f64) {
+        let tempo = &d.tempo;
+        if step > 1 {
+            let mut every = 1;
+            while every as f64 * bar_secs * d.pps < MARKS_APART {
+                every *= 2;
+            }
+            let mut n = first_bar / every * every;
+            while tempo.bar_start_secs(n) < d.t_right {
+                if !n.is_multiple_of(step) {
+                    self.draw_ruler_mark(d, d.to_x(tempo.bar_start_secs(n)).round(), 6.0);
+                }
+                n += every;
+            }
+            return;
+        }
+        let mut n = first_bar;
+        while tempo.bar_start_secs(n) < d.t_right {
+            let signature = tempo.signature_at_bar(n);
+            let (start, beat) = (tempo.beat_of_bar(n), signature.bar_beats() / signature.beats_per_bar as f64);
+            if (tempo.secs_at(start + beat) - tempo.secs_at(start)) * d.pps >= MARKS_APART {
+                for k in 1..signature.beats_per_bar {
+                    self.draw_ruler_mark(d, d.to_x(tempo.secs_at(start + k as f64 * beat)).round(), 6.0);
+                }
+            }
+            n += 1;
         }
     }
 
@@ -272,7 +317,7 @@ impl App {
         }
         marks.sort_by(|a, b| a.0.total_cmp(&b.0));
         let font = FontId::monospace(9.0);
-        let top = d.f.rect.top() + 8.5;
+        let y = d.f.rect.top() + NUMBERS_Y;
         let mut at = 0;
         while at < marks.len() {
             // Changes at one time are written together.
@@ -283,8 +328,8 @@ impl App {
             let x = d.to_x(secs).round();
             let bar = tempo.bar_at_secs(secs);
             let numbered = numbers.iter().find(|(n, _)| (*n as f64 - bar).abs() < 1e-6).map(|(_, right)| *right + 5.0);
-            let pos = pos2(numbered.unwrap_or(x + 4.0), top);
-            d.ruler_clip.text(pos, Align2::LEFT_TOP, together.join(" "), font.clone(), self.theme.accent);
+            let pos = pos2(numbered.unwrap_or(x + 4.0), y);
+            d.ruler_clip.text(pos, Align2::LEFT_CENTER, together.join(" "), font.clone(), self.theme.accent);
         }
     }
 
@@ -653,6 +698,12 @@ impl App {
                 0.0 => label,
                 st => format!("{label} · {st:+.2} st"),
             };
+            // What it is stretched as, where that is heard and is not the usual.
+            let stretched = (!item.warp.is_empty() && !item.varispeed) || item.transpose != 0.0;
+            let label = match item.stretch_mode {
+                mode if stretched && !mode.is_general() => format!("{label} · {}", mode.name()),
+                _ => label,
+            };
             // Its sung notes changed (16a): said, as warped is.
             let label = if item.pitch.is_empty() { label } else { format!("{label} · tuned") };
             let label = label.trim_start_matches(" · ").to_string();
@@ -788,7 +839,7 @@ impl App {
         if px >= lanes.left() {
             painter.line_segment([pos2(px, rect.top()), pos2(px, rect.bottom())], Stroke::new(1.0, self.theme.accent));
             painter.add(Shape::convex_polygon(
-                vec![pos2(px - 5.0, rect.top()), pos2(px + 6.0, rect.top()), pos2(px + 0.5, rect.top() + 9.0)],
+                vec![pos2(px - 5.0, rect.top()), pos2(px + 5.0, rect.top()), pos2(px, rect.top() + 7.0)],
                 self.theme.accent,
                 Stroke::NONE,
             ));

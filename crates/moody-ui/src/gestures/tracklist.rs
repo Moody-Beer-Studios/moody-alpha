@@ -15,6 +15,8 @@ pub(crate) const SAVE: Place = Place(L, "The chip + that saves a set");
 pub(crate) const ROW: Place = Place(L, "A shown track's row");
 pub(crate) const HIDDEN_ROW: Place = Place(L, "A hidden track's row");
 pub(crate) const LANE_EYE: Place = Place(L, "Eye of a global lane's row");
+pub(crate) const END_EYE: Place = Place(L, "Eye of the master's or the monitor's row");
+pub(crate) const END_ROW: Place = Place(L, "The master's or the monitor's row");
 pub(crate) const FILTER: Place = Place(L, "Filter field");
 pub(crate) const REST: Place = Place(L, "Track list elsewhere");
 pub(crate) const ANYWHERE: Place = Place(L, "Anywhere in the track list");
@@ -49,6 +51,10 @@ pub(crate) const LINES: &[Gesture] = &[
         .when("Past 4 points from the press. A folder's tracks are listed under it whether or not it is folded"),
     on(&[ROW], Right, Keys::ANY, "Opens the track's menu, as a right click on its header does. A track that was not selected is selected alone first."),
     nothing(&[HIDDEN_ROW], Click, Keys::ANY, "a track out of sight cannot be selected, as nothing out of sight can: its eye brings it back"),
+    on(&[END_EYE], Click, Keys::ANY, "Hides the master's or the monitor's row under the tracks, or shows it again. On the press.")
+        .when("At the end of the list, after the tracks; the filter narrows them too"),
+    nothing(&[END_ROW], Click, Keys::ANY, "the master and the monitor are not tracks: they are not selected, renamed or moved"),
+    on(&[END_ROW], Right, Keys::ANY, "Opens the Master menu or the Monitor's, as a right click on its row under the tracks does."),
     on(&[FILTER], Click, Keys::ANY, "On the press: the window's keys go to the filter, which narrows the rows to the tracks whose name has what is typed, and the folders above them. No key binding runs meanwhile: letters, digits and space type. Return leaves it keeping the text, Escape empties it and leaves it, and a press anywhere else leaves it keeping the text.")
         .when("The text stays while the list is open, and is not kept with the view"),
     on(&[LANE_EYE], Click, Keys::ANY, "Hides that global lane (Sections, Signature, Key or Tempo), or shows it when it is hidden, at the press, as view.toggle_lane does.")
@@ -58,10 +64,10 @@ pub(crate) const LINES: &[Gesture] = &[
         .when("Not while the palette, the settings window or a menu is open"),
     on(&[ROW], Escape, Keys::ANY, "Ends a drag of the row that was going on: nothing moves."),
     on(
-        &[EYE, HIDDEN_ROW, LANE_EYE, FILTER, ALL, SET, SAVE, REST],
+        &[EYE, HIDDEN_ROW, LANE_EYE, END_EYE, END_ROW, FILTER, ALL, SET, SAVE, REST],
         Escape,
         Keys::ANY,
         "Takes nothing back, as the press has acted or does nothing: Escape goes to what is open now, or does what it does with no button down.",
     ),
-    nothing(&[EYE, HIDDEN_ROW, LANE_EYE, FILTER, ALL, SET, SAVE, REST], Right, Keys::ANY, "the right button is not read there"),
+    nothing(&[EYE, HIDDEN_ROW, LANE_EYE, END_EYE, FILTER, ALL, SET, SAVE, REST], Right, Keys::ANY, "the right button is not read there"),
 ];

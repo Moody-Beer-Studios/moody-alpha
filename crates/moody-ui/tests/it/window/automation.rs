@@ -696,3 +696,28 @@ fn a_point_under_the_pointer_says_its_bar_and_value() {
     assert!(texts.contains(&"2.1 · −6.0 dB".to_string()), "{texts:?}");
     rig.look_at("hover", rig.auto_row(gain).rect.with_max_x(rig.on_auto(gain, 4.0, 0.0).x));
 }
+
+#[test]
+fn the_palette_and_a_bound_key_set_the_selected_points_value_starting_from_the_first_ones() {
+    let test = "auto-typed-palette";
+    let (mut rig, gain) = plateau(test);
+    rig.click(rig.on_auto(gain, 1.0, moody_ui::fader_pos(-12.0)), NONE);
+    rig.click(rig.on_auto(gain, 2.0, moody_ui::fader_pos(-6.0)), SHIFT);
+    rig.key(Key::K, CMD);
+    rig.text("Set the value of the selected points");
+    rig.key(Key::Enter, NONE);
+    assert_eq!(rig.app.palette_field().map(|(text, _)| text.to_string()), Some("−12.0 dB".into()), "the first one's value");
+    rig.text("-9");
+    rig.key(Key::Enter, NONE);
+    let points = points_of(&rig, gain);
+    assert!((points[0].1 + 9.0).abs() < 1e-6 && (points[1].1 + 3.0).abs() < 1e-6, "{points:?}");
+    assert_eq!(rig.undo_title(), Some("Set the value of automation points".into()));
+    // A key bound to it asks for the value in the palette.
+    rig.write_config(test, "keymap.toml", "[[bind]]\nkey = \"alt+shift+v\"\naction = \"automation.set_selected_values\"\n");
+    rig.key(Key::V, Modifiers { alt: true, shift: true, ..NONE });
+    assert_eq!(rig.app.palette_field().map(|(text, _)| text.to_string()), Some("−9.0 dB".into()));
+    rig.text("-12");
+    rig.key(Key::Enter, NONE);
+    let points = points_of(&rig, gain);
+    assert!((points[0].1 + 12.0).abs() < 1e-6 && (points[1].1 + 6.0).abs() < 1e-6, "{points:?}");
+}

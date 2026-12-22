@@ -42,6 +42,7 @@ pub(crate) struct Module {
 // SAFETY: a factory may be called from any thread (VST3 makes it thread-safe), the entry and
 // exit run once under the LOADED lock or in Drop, and the library handle is Send and Sync.
 unsafe impl Send for Module {}
+// SAFETY: as for Send.
 unsafe impl Sync for Module {}
 
 /// Modules loaded in this process. VST3 wants the entry called once per load, so a second
@@ -118,8 +119,8 @@ impl Module {
         // SAFETY: GetPluginFactory returns an owned reference, or null.
         let factory = unsafe { ComPtr::from_raw(get_factory()) };
         let Some(factory) = factory else {
-            // SAFETY: the entry succeeded, so its exit is due.
             if let Some(exit) = exit {
+                // SAFETY: the entry succeeded, so its exit is due.
                 unsafe { exit() };
             }
             release();
@@ -247,9 +248,9 @@ impl Module {
 impl Drop for Module {
     fn drop(&mut self) {
         drop(self.factory.take());
-        // SAFETY: the entry succeeded, so its exit runs once, after the factory is released
-        // and before the library unloads.
         if let Some(exit) = self.exit {
+            // SAFETY: the entry succeeded, so its exit runs once, after the factory is released
+            // and before the library unloads.
             unsafe { exit() };
         }
         #[cfg(target_os = "macos")]

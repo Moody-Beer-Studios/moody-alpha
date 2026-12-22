@@ -580,7 +580,8 @@ impl App {
         for f in found {
             self.files.found.insert(f.source, f.how);
             self.files.offers.retain(|o| o.source != f.source);
-            self.loader.load(f.source, f.file.clone(), f.hash.clone());
+            let folder = self.store().map(|s| s.dir().to_path_buf());
+            self.loader.load(f.source, f.file.clone(), f.hash.clone(), folder.as_deref());
         }
         let left = wanted - found.len().min(wanted);
         let mut text = match left {

@@ -130,6 +130,7 @@ impl App {
             crate::commands::ZOOM_TO => self.zoom_to(&args),
             crate::commands::TRACK_HEIGHTS => self.track_heights(&args),
             crate::commands::QUEUE => self.queue_section(&args),
+            crate::commands::SET_POINT_VALUES => self.set_selected_values(&args),
             crate::commands::SCROLL => self.scroll_view(&args),
             crate::commands::NUDGE => self.nudge_range(&args),
             crate::commands::NEXT_ZERO => self.go_to_zero(true),

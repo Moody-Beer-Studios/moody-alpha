@@ -112,6 +112,7 @@ impl App {
         self.drag_header_edge(p);
         self.drag_pan(p, mods.shift);
         self.drag_pinned(p, mods.shift);
+        self.drag_pinned_grip(p);
         self.drag_switch(f, p);
         self.drag_tempo_grip(p);
         self.drag_takes(p, lanes, snap, mods.ctrl);
@@ -395,7 +396,8 @@ impl App {
         let lifted = matches!(self.press, Press::TakeMove { moved: true, .. } | Press::TakeMove { copy: true, .. });
         let take_grab = lifted || (moves && (on_take || matches!(self.press, Press::TakeMove { .. })));
         let take_choose = !take_grab && (on_take || matches!(self.press, Press::TakeMove { .. }));
-        let grip = matches!(self.press, Press::Grip { .. } | Press::TempoGrip { .. } | Press::RowEdge { .. })
+        let grip = matches!(self.press, Press::Grip { .. } | Press::TempoGrip { .. } | Press::RowEdge { .. } | Press::PinGrip(_))
+            || (matches!(self.press, Press::None) && f.below.is_some_and(|p| self.on_pinned_grip(p)))
             || (matches!(self.press, Press::None)
                 && over.is_some_and(|p| {
                     self.grip_at(lanes, p).is_some() || self.tempo_grip_at(lanes, p) || self.row_edge_at(lanes, p).is_some()

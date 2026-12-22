@@ -136,7 +136,8 @@ fn a_new_project_starts_from_a_template_with_the_song_and_the_tracks_ticked() {
 
     // Empty is a new idea, as ever; the template opens to be changed.
     rig.app.run_menu_with("project.new", json!({ "template": "-" }));
-    assert!(rig.tracks().is_empty());
+    rig.frame(vec![], NONE);
+    assert!(a_new_idea(&rig));
     rig.app.run_menu_with("project.open_template", json!({ "name": "band" }));
     assert_eq!(rig.app.store().unwrap().dir(), rig.app.templates_dir().join("Band"));
 }
@@ -147,7 +148,6 @@ fn tracks_are_imported_from_a_template_below_the_selection_as_one_undo_step() {
     let mut rig = band(test);
     // Another song of two tracks, the first selected.
     rig.app.run_menu_with("project.new", json!({ "template": "-" }));
-    rig.key(Key::T, CMD);
     rig.key(Key::T, CMD);
     let ids = rig.track_ids();
     rig.app.session_mut().view_mut().selection.tracks = [ids[0]].into();
@@ -164,11 +164,11 @@ fn tracks_are_imported_from_a_template_below_the_selection_as_one_undo_step() {
     rig.text(" ");
     rig.key(Key::Enter, NONE);
     assert!(rig.app.message().starts_with("Imported a track from “Band”"), "{}", rig.app.message());
-    assert_eq!(names(&rig, test), ["Track 1", "Vocal", "Track 2"], "below the selected track");
+    assert_eq!(names(&rig, test), ["Audio 1", "Vocal", "Track 2"], "below the selected track");
     assert_eq!(rig.tracks()[1].items().count(), 0, "set-up only");
     assert_eq!(rig.app.session().project().props.tempo.bpm_at(0.0), 120.0, "this song's tempo stays");
     rig.key(Key::Z, CMD);
-    assert_eq!(names(&rig, test), ["Track 1", "Track 2"], "one undo step");
+    assert_eq!(names(&rig, test), ["Audio 1", "Track 2"], "one undo step");
 
     // With their items and the song: the recordings are copied into this song's folder.
     rig.app.run_menu_with("track.import", json!({ "from": "Band", "tracks": "", "items": "" }));
@@ -206,7 +206,7 @@ fn a_start_without_a_project_begins_from_the_template_the_settings_name() {
 
     // Without "template" as the start, the template waits.
     let rig = Rig::restart(test, vec![]);
-    assert!(rig.app.store().is_none() && rig.tracks().is_empty(), "a new idea");
+    assert!(a_new_idea(&rig), "a new idea");
     drop(rig);
 
     // With it: every track and the song, asking nothing.
@@ -229,7 +229,7 @@ fn a_start_without_a_project_begins_from_the_template_the_settings_name() {
     // One that has gone is a new idea, and said.
     std::fs::write(&settings, "start_with = \"template\"\nstart_template = \"Duo\"\n").unwrap();
     let rig = Rig::restart(test, vec![]);
-    assert!(rig.tracks().is_empty());
+    assert!(a_new_idea(&rig));
     assert!(rig.app.message().starts_with("The template “Duo” is no longer in"), "{}", rig.app.message());
     assert!(rig.app.message().ends_with(": a new idea instead"), "{}", rig.app.message());
     let templates = rig.app.templates_dir();

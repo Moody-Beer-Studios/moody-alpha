@@ -322,8 +322,8 @@
 <tr><td>Anywhere in the lanes, with ⇧⌥</td><td>drag</td><td><kbd>⌥⇧</kbd></td><td>Draws the time range from the press to the pointer over all tracks, both ends snapped; items under it are not touched.</td></tr>
 <tr><td>Anywhere in the lanes, with ⇧⌥</td><td>drag</td><td><kbd>⌥⇧⌘</kbd></td><td>Draws the range not snapped.</td></tr>
 <tr><td>Range edge in the lanes</td><td>drag</td><td><kbd>⌥⇧ (or with ⌘)</kbd></td><td>Moves that edge of the range; the far edge stays. ⌘: not snapped.</td></tr>
-<tr><td>Lane row of a track</td><td>drop</td><td><kbd>any keys</kbd></td><td>Imports the files at the time under the pointer, snapped (⌘: not): audio as an item on the track under it, a MIDI file by its tracks. Under the last track, each onto a new track.</td></tr>
-<tr><td>Timeline outside the lanes</td><td>drop</td><td><kbd>any keys</kbd></td><td>Imports the files at the playhead on new tracks.</td></tr>
+<tr><td>Lane row of a track</td><td>drop</td><td><kbd>any keys</kbd></td><td>Imports the files at the time under the pointer, snapped (⌘: not): audio as an item on the track under it, a MIDI file by its tracks. Under the last track, each onto a new track. A REAPER project opens instead, brought over beside it.</td></tr>
+<tr><td>Timeline outside the lanes</td><td>drop</td><td><kbd>any keys</kbd></td><td>Imports the files at the playhead on new tracks. A REAPER project opens instead, brought over beside it.</td></tr>
 <tr><td>Comment's pin on an item</td><td>click</td><td><kbd>plain (or ⌥⇧⌘)</kbd></td><td>Opens its conversation under the pin: it selects nothing and moves nothing. On the press. A press on another pin opens that one instead.</td></tr>
 </tbody>
 </table>
@@ -400,13 +400,15 @@
 <tr><td>Header right edge</td><td>drag</td><td><kbd>any keys</kbd></td><td>Sets the width of the headers, 196 to 520 points, and of the take rows', the automation rows' and the global lanes' headers with them. No undo step: it is the view's.</td></tr>
 <tr><td>Header right edge</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts the width back to 248 points, at the second press.</td></tr>
 <tr><td>Empty space below the last header</td><td>double click</td><td><kbd>any keys</kbd></td><td>Clears the selection of tracks and adds a track at the bottom of the list, at the second press.</td></tr>
-<tr><td>Foot of the track list</td><td>click</td><td><kbd>any keys</kbd></td><td>Shows every hidden track again, at the press.</td></tr>
+<tr><td>Foot of the track list</td><td>click</td><td><kbd>any keys</kbd></td><td>Shows every hidden track again, and the master's and the monitor's rows, at the press.</td></tr>
 <tr><td>Level block of the master's pinned row</td><td>drag</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Sets the master's volume as one undo step, to a tenth of a dB, as its fader in the mixer: right is louder on the block, up on the thin meter; written to its lane while its automation writes.</td></tr>
 <tr><td>Level block of the monitor's pinned row</td><td>drag</td><td><kbd>plain (or ⌃⌥⌘)</kbd></td><td>Sets the monitor level: this machine's, kept when let go, and not an undo step.</td></tr>
 <tr><td>Level block of the master's pinned row</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts the master's volume back to 0 dB, at the second press.</td></tr>
 <tr><td>Level block of the monitor's pinned row</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts the monitor level back to 0 dB, at the second press.</td></tr>
 <tr><td>Fx button of the master's pinned row</td><td>click</td><td><kbd>any keys</kbd></td><td>Opens the list of the master's fx under the button, or closes it when it is open: the list a track's fx button opens, without the chain's switch. On the press.</td></tr>
 <tr><td>Mute, Dim, Mono and Swap of the monitor's pinned row</td><td>click</td><td><kbd>any keys</kbd></td><td>Toggles mute, dim, mono or swap of the monitor, on the press.</td></tr>
+<tr><td>Upper edge of a pinned row</td><td>drag</td><td><kbd>any keys</kbd></td><td>Sets the height of that row alone, the master's or the monitor's, 24 to 520 points and never more than leaves the tracks 72: up is higher. Within 2 points of the height it has without one of its own it goes back to that, and within 6 of 24, 48 and 68 it lands on it. No undo step: it is the view's.</td></tr>
+<tr><td>Upper edge of a pinned row</td><td>double click</td><td><kbd>any keys</kbd></td><td>Puts the row's height back to the one that follows the tracks', at the second press.</td></tr>
 <tr><td>Comment's pin after the name</td><td>click</td><td><kbd>plain (or ⌥⇧⌘)</kbd></td><td>Opens its conversation under the pin: it selects nothing and moves nothing. On the press. A press on another pin opens that one instead.</td></tr>
 </tbody>
 </table>

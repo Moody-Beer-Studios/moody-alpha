@@ -15,6 +15,11 @@ pub struct ClickPattern {
     /// Level from 0 to 1 of each click in a bar, cycling when the bar has more clicks.
     /// Empty is the default: 1 on the bar, 0.6 on the other beats, 0.3 between them.
     pub accents: Vec<f64>,
+    /// The pitch of each click in a bar, cycling as the accents do: semitones from the
+    /// sound's own. None is as the level has it, an accent a fifth up. Not written when
+    /// none has one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pitches: Vec<Option<i8>>,
     pub sound: ClickSound,
     /// Bars that play otherwise, sorted by bar, each bar once (M-5). Not written when
     /// there are none, so documents from before read unchanged.
@@ -23,7 +28,7 @@ pub struct ClickPattern {
 }
 
 /// One bar of a click region with a pattern of its own.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct BarClick {
     /// The song's bar, counted from 0.
     pub bar: u32,
@@ -33,11 +38,34 @@ pub struct BarClick {
     /// signature change made longer plays the default levels past the end of these; one
     /// made shorter plays as many as it has room for.
     pub levels: Vec<f64>,
+    /// The pitch of each click of the bar, as the region's; those past the end have none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pitches: Vec<Option<i8>>,
 }
 
 /// The levels the click editor steps through: an accent, a beat, a click between beats,
 /// and silence.
 pub const CLICK_LEVELS: [f64; 4] = [1.0, 0.6, 0.3, 0.0];
+
+/// The most semitones a click is pitched up or down.
+pub const MAX_CLICK_PITCH: i8 = 12;
+
+/// Pitches of clicks split `from` to a beat as they are when split `to`: the beats keep
+/// theirs, and the clicks between them have none.
+pub fn resplit(pitches: &[Option<i8>], from: u32, to: u32) -> Vec<Option<i8>> {
+    let (from, to) = (from.max(1) as usize, to.max(1) as usize);
+    if from == to {
+        return pitches.to_vec();
+    }
+    let mut out = vec![None; pitches.len().div_ceil(from) * to];
+    pitches.iter().step_by(from).zip(out.iter_mut().step_by(to)).for_each(|(p, o)| *o = *p);
+    tidy(out)
+}
+
+/// Nothing at all where no click has a pitch, so that such a pattern is as one never pitched.
+fn tidy(pitches: Vec<Option<i8>>) -> Vec<Option<i8>> {
+    if pitches.iter().all(Option::is_none) { Vec::new() } else { pitches }
+}
 
 /// The built-in sounds, synthesised by the engine.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -71,13 +99,16 @@ impl ClickSound {
 /// The most clicks a beat may be divided into.
 pub const MAX_SUBDIVISION: u32 = 16;
 
-/// One click: when, how loud, and whether it is an accent, which sounds higher. Where it
+/// One click: when, how loud, whether it is an accent, which sounds higher unless it has a
+/// pitch, and that pitch. Where it
 /// falls in the bar is kept for drawing, which thins the clicks out when they are dense.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Click {
     pub secs: f64,
     pub level: f64,
     pub accent: bool,
+    /// Semitones from the sound's own pitch; None as the level has it.
+    pub pitch: Option<i8>,
     /// The bar it is in, counted from 0.
     pub bar: u32,
     /// It falls on a beat, not between two.
@@ -88,7 +119,7 @@ pub struct Click {
 
 impl Default for ClickPattern {
     fn default() -> Self {
-        Self { subdivision: 1, accents: Vec::new(), sound: ClickSound::Beep, bars: Vec::new() }
+        Self { subdivision: 1, accents: Vec::new(), pitches: Vec::new(), sound: ClickSound::Beep, bars: Vec::new() }
     }
 }
 
@@ -126,8 +157,22 @@ impl ClickPattern {
         (sub, (0..(beats * sub) as usize).map(level).collect())
     }
 
+    /// The pitch of each click of `bar` when it has `beats` beats, as many as `bar_levels`
+    /// gives: the bar's own when it has a pattern of its own, else the region's.
+    pub fn bar_pitches(&self, bar: u32, beats: u32) -> Vec<Option<i8>> {
+        let own = self.bar(bar);
+        let sub = own.map_or(self.subdivision, |b| b.subdivision).clamp(1, MAX_SUBDIVISION);
+        let pitch = |n: usize| match own {
+            Some(own) => own.pitches.get(n).copied().flatten(),
+            None if self.pitches.is_empty() => None,
+            None => self.pitches[n % self.pitches.len()],
+        };
+        (0..(beats * sub) as usize).map(pitch).collect()
+    }
+
     /// Gives `bar` a pattern of its own, or with None gives it back to the region's.
     pub fn set_bar(&mut self, bar: u32, own: Option<BarClick>) {
+        let own = own.map(|b| BarClick { pitches: tidy(b.pitches), ..b });
         match (self.bars.binary_search_by_key(&bar, |b| b.bar), own) {
             (Ok(n), Some(own)) => self.bars[n] = BarClick { bar, ..own },
             (Err(n), Some(own)) => self.bars.insert(n, BarClick { bar, ..own }),
@@ -138,10 +183,22 @@ impl ClickPattern {
         }
     }
 
+    /// Makes `bar`, of `beats` beats, what the region plays wherever a bar has no pattern of
+    /// its own; it then has none itself.
+    pub fn spread_bar(&mut self, bar: u32, beats: u32) {
+        let pitches = tidy(self.bar_pitches(bar, beats));
+        (self.subdivision, self.accents) = self.bar_levels(bar, beats);
+        self.pitches = pitches;
+        self.set_bar(bar, None);
+    }
+
     /// Whether the two are the same but for bars of their own: what two regions side by
     /// side must share to be joined into one.
     pub fn same_but_bars(&self, other: &ClickPattern) -> bool {
-        self.subdivision == other.subdivision && self.accents == other.accents && self.sound == other.sound
+        self.subdivision == other.subdivision
+            && self.accents == other.accents
+            && self.pitches == other.pitches
+            && self.sound == other.sound
     }
 
     /// Why the pattern cannot be played, if it cannot.
@@ -153,6 +210,10 @@ impl ClickPattern {
         let levels = self.bars.iter().flat_map(|b| &b.levels);
         if self.accents.iter().chain(levels).any(|a| !(0.0..=1.0).contains(a)) {
             return Some("click levels are between 0 and 1".into());
+        }
+        let pitches = self.pitches.iter().chain(self.bars.iter().flat_map(|b| &b.pitches));
+        if pitches.flatten().any(|p| !(-MAX_CLICK_PITCH..=MAX_CLICK_PITCH).contains(p)) {
+            return Some(format!("a click is pitched {MAX_CLICK_PITCH} semitones up or down at most"));
         }
         if self.bars.windows(2).any(|w| w[0].bar >= w[1].bar) {
             return Some("the bars of a click pattern are in order, each once".into());
@@ -172,15 +233,16 @@ impl ClickPattern {
             let signature = tempo.signature_at_bar(bar);
             let start = tempo.beat_of_bar(bar);
             let (sub, levels) = self.bar_levels(bar, signature.beats_per_bar);
+            let pitches = self.bar_pitches(bar, signature.beats_per_bar);
             let step = 4.0 / (signature.beat_unit * sub) as f64;
-            for (n, &level) in levels.iter().enumerate() {
+            for (n, (&level, &pitch)) in levels.iter().zip(&pitches).enumerate() {
                 let secs = tempo.secs_at(start + n as f64 * step);
                 if secs >= to {
                     return out;
                 }
                 if secs >= from {
                     let beat = n % sub as usize == 0;
-                    out.push(Click { secs, level, accent: level >= 1.0, bar, beat, downbeat: n == 0 });
+                    out.push(Click { secs, level, accent: level >= 1.0, pitch, bar, beat, downbeat: n == 0 });
                 }
             }
             bar += 1;

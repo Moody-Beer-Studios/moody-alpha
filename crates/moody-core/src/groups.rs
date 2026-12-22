@@ -32,7 +32,7 @@ use crate::Error;
 use crate::actions::{ActionDef, GLOBAL, edit, has_tracks};
 use crate::args::{Args, Param};
 use crate::session::{Selection, Session, Txn, View};
-use moody_model::{EditGroup, Fade, Item, ItemId, Lane, LaneId, Op, Project, Timebase, Track, TrackId};
+use moody_model::{EditGroup, Fade, Item, ItemId, Lane, LaneId, Op, Project, StretchMode, Timebase, Track, TrackId};
 use serde_json::Value;
 use std::collections::{BTreeSet, HashMap};
 
@@ -87,6 +87,9 @@ const LOCKS: &[(&str, Lock)] = &[
     ("item.toggle_mute", Sel),
     ("item.toggle_reverse", Sel),
     ("item.toggle_varispeed", Sel),
+    ("item.stretch_as_general", Sel),
+    ("item.stretch_as_voice", Sel),
+    ("item.stretch_as_chords", Sel),
     ("item.set_timebase", Sel),
     ("item.crossfade", Sel),
     ("crossfade.set_length", Sel),
@@ -588,8 +591,8 @@ fn tuples<'a>(group: &Group, tracks: &'a HashMap<TrackId, Held>) -> Vec<Tuple<'a
 }
 
 /// What an item's counterparts must share, besides its place: what is heard of it.
-fn heard(item: &Item) -> (Fade, Fade, bool, bool, bool, Timebase) {
-    (item.fade_in, item.fade_out, item.mute, item.reversed, item.varispeed, item.timebase)
+fn heard(item: &Item) -> (Fade, Fade, bool, bool, bool, StretchMode, Timebase) {
+    (item.fade_in, item.fade_out, item.mute, item.reversed, item.varispeed, item.stretch_mode, item.timebase)
 }
 
 impl Snapshot {
@@ -713,6 +716,7 @@ fn same_heard(a: &Item, b: &Item) -> bool {
         && a.mute == b.mute
         && a.reversed == b.reversed
         && a.varispeed == b.varispeed
+        && a.stretch_mode == b.stretch_mode
         && a.timebase == b.timebase
 }
 

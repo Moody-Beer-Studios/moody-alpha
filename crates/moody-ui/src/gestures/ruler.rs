@@ -39,13 +39,13 @@ const AS_NO_BUTTON: &str = "What Escape does with no button down: deselects all,
 pub(crate) const LINES: &[Gesture] = &[
     // The ruler.
     on(&[UPPER], Click, Keys::ANY, "Places the playhead at the snapped time, at the press. ⌘: not snapped.")
-        .when("The top 14 points of the ruler, right of the labels"),
+        .when("The top 11 points of the ruler, right of the labels"),
     nothing(&[UPPER], Drag, Keys::ANY, "the upper half only places the playhead: no scrub and no range"),
     on(&[UPPER], Click, Keys::held(ALT), "Held, plays the whole mix from the pointer, snapped as the playhead is; let go, the transport is as it was, stopped or playing, and the playhead where it was.")
         .when("⌥ alone at the press"),
     on(&[UPPER], Drag, Keys::held(ALT), "Starts again from the pointer each time it has gone 4 points sideways; let go, as the ⌥-click."),
     on(&[LOWER], Click, Keys::ANY, "Places the playhead on the grid, at the press. ⌘: not snapped.")
-        .when("The lower 14 points, beside the range's band and flags"),
+        .when("The lower 11 points, beside the range's band and flags"),
     on(&[LOWER], Drag, Keys::ANY, "Places the playhead at the press and draws the time range from there to the pointer, both ends snapped to the grid; with the pointer down on a track, the end is drawn to the edges of that track's items within reach. The view scrolls along time at the lanes' edges. ⌘, read every frame: not snapped.")
         .when("Starts after 3 points"),
     on(&[BAND], Click, Keys::ANY, "Turns the range off, of which a faint outline stays, or on again, when let go; the playhead stays.")

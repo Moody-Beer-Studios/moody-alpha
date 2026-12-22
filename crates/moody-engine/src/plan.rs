@@ -2,7 +2,7 @@
 //! prepared for one engine rate. Built off the audio thread and swapped in whole.
 
 use crate::auto::{Curve, ParamAuto, Touches, TrackAuto};
-use crate::click::ClickSamples;
+use crate::click::Voice;
 use crate::media::{Audio, Media};
 use crate::monitor::{Hear, Monitor};
 use crate::rack::{DelayCell, Edge, FxCell, Rack};
@@ -11,8 +11,8 @@ use crate::warp::{GrainCache, Partners, PlanWarp};
 use moody_dsp::db_to_gain;
 use moody_dsp::resample::{Kernel, Quality};
 use moody_model::{
-    AutoLane, AutoTarget, Automation, ChannelFormat, ClickSound, Content, Fade, FadeShape, FxSlot, GainLine, Item, LaneId,
-    Output, Piece, Project, TempoMap, Track, TrackId, Warp,
+    AutoLane, AutoTarget, Automation, ChannelFormat, Content, Fade, FadeShape, FxSlot, GainLine, Item, LaneId, Output, Piece,
+    Project, TempoMap, Track, TrackId, Warp,
 };
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap};
@@ -64,6 +64,9 @@ pub struct Plan {
     pub(crate) instruments: bool,
     /// How the tracks feed one another, for running them side by side.
     pub(crate) graph: Graph,
+    /// A render's stems without their fx (`Settings::stem_fx` off): the same graph with
+    /// the chains of those tracks bypassed but for their instruments (`Job::compile`).
+    pub(crate) dry: Option<Arc<Plan>>,
 }
 
 /// How the tracks of a plan feed one another, so that they can run on several threads
@@ -457,14 +460,17 @@ pub(crate) enum PlanContent {
     /// The clicks the item lets through, in order. A click that starts before the item is
     /// kept when its tail reaches into it, so that a split does not cut it short. Only
     /// the times are listed: a long region costs bytes per click, not per sample.
-    Click { clicks: Vec<PlanClick>, sound: Arc<ClickSamples> },
+    Click {
+        clicks: Vec<PlanClick>,
+        /// How long a click sounds, seconds.
+        tail: f64,
+    },
 }
 
-#[derive(Clone, Copy)]
 pub(crate) struct PlanClick {
     pub secs: f64,
     pub level: f32,
-    pub accent: bool,
+    pub samples: Arc<Vec<f32>>,
 }
 
 /// The rate a source at `src_rate` seems to have read at `speed`, for its kernel: in steps
@@ -525,6 +531,11 @@ impl PlanSpeed {
 pub struct KernelCache(HashMap<(u32, u64, Quality), Arc<Kernel>>, GrainCache, TuneCache);
 
 impl KernelCache {
+    /// Lets go of what only items no longer in `project` played.
+    pub(crate) fn let_go_of_gone(&mut self, project: &Project) {
+        self.1.let_go_of_gone(project);
+    }
+
     /// Stretches are planned on a thread of their own from now on (`GrainCache`).
     pub(crate) fn plan_in_background(&mut self) {
         self.1.plan_in_background();
@@ -561,6 +572,7 @@ impl Plan {
             thru: false,
             instruments: false,
             graph: Graph::of(&[], 1),
+            dry: None,
         }
     }
 
@@ -618,7 +630,7 @@ struct Compiler<'a> {
     monitors: &'a [Monitor],
     tempo: &'a TempoMap,
     /// The click sounds at this rate, made once per compile.
-    sounds: HashMap<ClickSound, Arc<ClickSamples>>,
+    sounds: HashMap<Voice, Arc<Vec<f32>>>,
     /// How many outputs the device has; `None` for a render, which has every output.
     channels: Option<u16>,
     /// The tracks of edit groups that play warped items, whose counterparts share a plan.
@@ -627,6 +639,8 @@ struct Compiler<'a> {
     track: Option<TrackId>,
     /// The tracks inside frozen folders (`freeze::iced`): their way out goes nowhere.
     nowhere: Option<&'a std::collections::HashSet<TrackId>>,
+    /// Tracks whose fx are bypassed but for their instrument: stems without their fx.
+    dry: &'a [TrackId],
 }
 
 impl Compiler<'_> {
@@ -688,10 +702,15 @@ impl Compiler<'_> {
             }
             Content::Click(pattern) => {
                 let rate = self.rate;
-                let sound = self.sounds.entry(pattern.sound).or_insert_with(|| Arc::new(ClickSamples::new(pattern.sound, rate)));
-                let clicks = pattern.clicks(self.tempo, item.start - sound.secs(), item.end());
-                let clicks = clicks.iter().map(|c| PlanClick { secs: c.secs, level: c.level as f32, accent: c.accent }).collect();
-                PlanContent::Click { clicks, sound: sound.clone() }
+                let tail = crate::click::secs(rate);
+                let clicks = pattern.clicks(self.tempo, item.start - tail, item.end());
+                let mut samples = |c: &moody_model::Click| {
+                    let voice = Voice { sound: pattern.sound, accent: c.accent, pitch: c.pitch };
+                    self.sounds.entry(voice).or_insert_with(|| Arc::new(crate::click::synth(voice, rate))).clone()
+                };
+                let clicks =
+                    clicks.iter().map(|c| PlanClick { secs: c.secs, level: c.level as f32, samples: samples(c) }).collect();
+                PlanContent::Click { clicks, tail }
             }
             // Notes go to the track's instrument (`midi.rs`), not into its bus.
             Content::Midi(_) => return None,
@@ -889,6 +908,7 @@ pub fn compile_with(
         &mut Touches::default(),
         &mut rack,
         None,
+        &[],
     )
 }
 
@@ -903,7 +923,23 @@ pub fn compile_in(
     rack: &mut Rack,
 ) -> Plan {
     let (meters, touches) = (&mut Meters::default(), &mut Touches::default());
-    compile_metered(project, media, rate, quality, kernels, None, &[], &[], meters, touches, rack, None)
+    compile_metered(project, media, rate, quality, kernels, None, &[], &[], meters, touches, rack, None, &[])
+}
+
+/// As `compile_in`, with the chains of the tracks of `dry` bypassed but for their
+/// instruments (the first fx that takes notes), and so without their latency: stems
+/// rendered without their fx, in time with the rest.
+pub fn compile_dry(
+    project: &Project,
+    media: &Media,
+    rate: f64,
+    quality: Quality,
+    kernels: &mut KernelCache,
+    rack: &mut Rack,
+    dry: &[TrackId],
+) -> Plan {
+    let (meters, touches) = (&mut Meters::default(), &mut Touches::default());
+    compile_metered(project, media, rate, quality, kernels, None, &[], &[], meters, touches, rack, None, dry)
 }
 
 /// As `compile_with`, with the tracks of `monitors` hearing the input (never in a render),
@@ -925,6 +961,7 @@ pub(crate) fn compile_metered(
     touches: &mut Touches,
     rack: &mut Rack,
     channels: Option<u16>,
+    dry: &[TrackId],
 ) -> Plan {
     meters.order.clear();
     rack.begin(rate);
@@ -951,11 +988,12 @@ pub(crate) fn compile_metered(
         partners,
         track: None,
         nowhere,
+        dry,
     };
     let mut plan = build(project, compiler, meters, &mut Lanes { touches, rate }, rack);
     plan.keys = project.props.keys.clone();
     // The monitor fx (X-8): the rack's own, never a render's.
-    plan.listen_fx = chain(rack, &rack.listen.clone(), false, 2, None).0;
+    plan.listen_fx = chain(rack, &rack.listen.clone(), false, false, 2, None).0;
     rack.end();
     // Forget the tracks that are gone.
     let Meters { by_id, order } = meters;
@@ -968,15 +1006,18 @@ pub(crate) fn compile_metered(
 /// chain is bypassed, each slot as by its own switch: no latency, its tail faded out.
 /// With `auto`, its owner's automation, the lanes that play it and how late (frames) its
 /// signal reaches the chain: each fx's parameters are automated as the signal reaches it.
+/// With `dry` only its instrument, the first slot that takes notes, is not bypassed.
 fn chain(
     rack: &mut Rack,
     slots: &[FxSlot],
     off: bool,
+    dry: bool,
     channels: usize,
     mut auto: Option<(&Automation, &mut Lanes, usize)>,
 ) -> (Vec<PlanFx>, usize) {
     let mut latency = 0;
     let mut out = Vec::new();
+    let mut instrument = false;
     for slot in slots {
         let Some(made) = rack.fx(slot, channels) else { continue };
         let mut autos = Vec::new();
@@ -987,7 +1028,9 @@ fn chain(
                 autos.push(ParamAuto::new(id, lanes.curve(lane, *arrive + latency)));
             }
         }
-        let bypass = off || slot.bypass;
+        let played = made.notes && !instrument;
+        instrument |= made.notes;
+        let bypass = off || slot.bypass || (dry && !played);
         if !bypass {
             latency += made.latency;
         }
@@ -1057,7 +1100,10 @@ fn build(project: &Project, mut compiler: Compiler, meters: &mut Meters, lanes: 
         let auto = Some((&node.track.automation, &mut *lanes, arrive[i]));
         let (fx, latency) = match props.freeze {
             Some(_) => (Vec::new(), 0),
-            None => chain(rack, &props.fx, props.fx_bypass, props.format.channels(), auto),
+            None => {
+                let dry = compiler.dry.contains(&node.track.id);
+                chain(rack, &props.fx, props.fx_bypass, dry, props.format.channels(), auto)
+            }
         };
         leave[i] = arrive[i] + latency;
         chains[i] = Some((fx, latency));
@@ -1071,7 +1117,7 @@ fn build(project: &Project, mut compiler: Compiler, meters: &mut Meters, lanes: 
     let master_arrive = nodes.iter().enumerate().filter(|(_, n)| n.parent.is_none()).map(|(i, _)| leave[i]).max().unwrap_or(0);
     let master_auto = &project.props.master.automation;
     let (master_fx, master_latency) =
-        chain(rack, &project.props.master.fx, false, 2, Some((master_auto, &mut *lanes, master_arrive)));
+        chain(rack, &project.props.master.fx, false, false, 2, Some((master_auto, &mut *lanes, master_arrive)));
     // Top-level tracks with outputs of their own that the device has, and those outputs:
     // a bus each, after the master's, reached as late as the master's output so that
     // every output plays in time.
@@ -1207,5 +1253,6 @@ fn build(project: &Project, mut compiler: Compiler, meters: &mut Meters, lanes: 
         thru,
         instruments,
         graph,
+        dry: None,
     }
 }

@@ -14,7 +14,11 @@ use crate::Error;
 use crate::actions::{ActionDef, TIMELINE, edit};
 use crate::args::{Args, Param};
 use crate::session::{Session, Txn};
-use moody_model::{Item, ItemId, MARKER_GAP, Op, STRETCH_RANGE, Warp, WarpMarker};
+use moody_model::{
+    Item, ItemId, MARKER_GAP, Op, STRETCH_RANGE,
+    StretchMode::{self, *},
+    Warp, WarpMarker,
+};
 
 /// The other names of the warp actions (see `ActionDef::also`).
 pub(crate) const ALSO: &[(&str, &str)] = &[
@@ -26,6 +30,9 @@ pub(crate) const ALSO: &[(&str, &str)] = &[
     ("item.stretch_to", "time stretch edge, stretch tool, elastic audio, fit"),
     ("item.adjust_rate", "item rate, playback rate, tape speed, repitch, semitone, resample, faster, slower"),
     ("item.toggle_varispeed", "tape speed, pitch follows speed, repitch, resample, chipmunk, slow down, half speed"),
+    ("item.stretch_as_general", "stretch mode, stretch algorithm, default, drums, band, mix"),
+    ("item.stretch_as_voice", "stretch mode, stretch algorithm, vocal, singing, speech, solo, monophonic, bass"),
+    ("item.stretch_as_chords", "stretch mode, stretch algorithm, polyphonic, pad, piano, strum, sustained, phase vocoder"),
     ("item.adjust_pitch", "pitch shift, transpose, semitone, cent, detune, key, higher, lower, keep length, preserve length"),
     ("item.set_pitch", "pitch shift, transpose, semitones, reset pitch, key, keep length"),
 ];
@@ -133,6 +140,23 @@ pub(crate) fn actions() -> Vec<ActionDef> {
             }
             Ok(())
         }),
+        edit(
+            "item.stretch_as_general",
+            "Stretch as any sound",
+            TIMELINE,
+            &[],
+            |s| not_yet(s, General),
+            |t, _| stretch_as(t, General),
+        ),
+        edit("item.stretch_as_voice", "Stretch as a voice", TIMELINE, &[], |s| not_yet(s, Voice), |t, _| stretch_as(t, Voice)),
+        edit(
+            "item.stretch_as_chords",
+            "Stretch as held chords",
+            TIMELINE,
+            &[],
+            |s| not_yet(s, Chords),
+            |t, _| stretch_as(t, Chords),
+        ),
         edit("item.adjust_rate", "Change item speed and pitch", TIMELINE, RATE, has_items, |t, a| {
             // Faster by a semitone is shorter by 2^(1/12), as tape is: the pitch follows.
             let factor = 2f64.powf(-a.num("semitones") / 12.0);
@@ -202,6 +226,20 @@ fn one_speed(warp: &Warp) -> Option<f64> {
 
 fn always(_: &Session) -> bool {
     true
+}
+
+/// Whether an audio item of the selection is not stretched as `mode` yet.
+fn not_yet(s: &Session, mode: StretchMode) -> bool {
+    let other = |i: &Item| i.source().is_some() && i.stretch_mode != mode;
+    s.view().selection.items.iter().any(|id| s.project().item(*id).is_some_and(|f| other(f.item)))
+}
+
+/// Each audio item of the selection stretched as `mode`, now or once it is stretched.
+fn stretch_as(t: &mut Txn, mode: StretchMode) -> Result<(), Error> {
+    for item in t.selected_items().into_iter().map(|p| p.item).filter(|i| i.source().is_some() && i.stretch_mode != mode) {
+        t.apply(Op::SetItem(Item { stretch_mode: mode, ..item }))?;
+    }
+    Ok(())
 }
 
 fn has_items(s: &Session) -> bool {

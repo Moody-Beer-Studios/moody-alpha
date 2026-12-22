@@ -16,6 +16,7 @@ pub struct Workgroup(*mut c_void);
 // SAFETY: a workgroup object is made to be shared between the threads that join it, and
 // retaining and releasing one is thread-safe.
 unsafe impl Send for Workgroup {}
+// SAFETY: as for Send.
 unsafe impl Sync for Workgroup {}
 
 impl Workgroup {

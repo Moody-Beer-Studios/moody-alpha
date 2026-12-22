@@ -1,8 +1,8 @@
 //! The foot of the track list (T-10, T-8): a line pinned under the headers, there while
-//! tracks are hidden or a visibility set is shown. It names the set ("Vocals", ", changed"
+//! tracks (or the master's or the monitor's row) are hidden or a visibility set is shown. It names the set ("Vocals", ", changed"
 //! once a track has been hidden or shown on top of it), says how many tracks are hidden
-//! and of them how many are armed or soloed (they still record and play), and a click on it
-//! shows them all again. It stays in sight however far the list is scrolled, and is drawn
+//! and of them how many are armed or soloed (they still record and play), and that the
+//! monitor is muted while its row is hidden; a click on it shows them all again. It stays in sight however far the list is scrolled, and is drawn
 //! as a bar of its own, not a track: no colour, no buttons, the background's colour. The
 //! master's and the monitor's pinned rows (`pinned.rs`) stand over it, and the tracks'
 //! lanes end above those.
@@ -22,6 +22,8 @@ struct Said {
     hidden: usize,
     armed: usize,
     soloed: usize,
+    /// The monitor's row is hidden with its Mute on: nothing is heard, and its M is out of sight.
+    muted: bool,
 }
 
 impl App {
@@ -30,12 +32,14 @@ impl App {
         let project = self.session.project();
         let hidden = view.hidden_tracks(project);
         let set = view.set_status(project).map(|(set, same)| (set.name.clone(), same));
-        if hidden.is_empty() && set.is_none() {
+        let ends = view.hidden_ends();
+        if hidden.is_empty() && ends == 0 && set.is_none() {
             return None;
         }
         let armed = hidden.iter().filter(|t| t.props.armed).count();
         let soloed = hidden.iter().filter(|t| t.props.solo).count();
-        Some(Said { set, hidden: hidden.len(), armed, soloed })
+        let muted = view.monitor_hidden && self.monitor_section().mute;
+        Some(Said { set, hidden: hidden.len() + ends, armed, soloed, muted })
     }
 
     /// How high the foot is; 0 while there is none.
@@ -108,6 +112,9 @@ impl App {
         }
         if said.soloed > 0 {
             append(&mut job, &format!("{} soloed", said.soloed), t.solo);
+        }
+        if said.muted {
+            append(&mut job, "monitor muted", t.mute_fill);
         }
         line(job, bottom, right);
     }

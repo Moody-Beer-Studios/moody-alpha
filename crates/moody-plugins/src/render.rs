@@ -31,7 +31,7 @@ use moody_core::{Journal, Store};
 use moody_dsp::fx::Fx;
 use moody_engine::render::{
     Channels, Depth, FileResult, Format, Instances, Job, MidiFiles, Outcome, Place, Preset, RangeSpec, Running, Scope,
-    SourceSpec, Watch, global_presets_dir, output_dir, prepare, presets_in, project_presets_dir, project_rate, today,
+    SourceSpec, Watch, Wave, global_presets_dir, output_dir, prepare, presets_in, project_presets_dir, project_rate, today,
 };
 use moody_engine::{FxFactory, Layout, Media, Rack, make_builtin_slot};
 use moody_model::{FxId, FxKind, FxSlot, Project, TrackId};
@@ -615,6 +615,23 @@ impl RenderTask {
     pub fn results(&self) -> &[Option<FileResult>] {
         &self.results
     }
+
+    /// The waveform of file `n` (by its place in the job) as far as it is written: the one
+    /// it was written with once it ended, none before its pass began.
+    pub fn wave(&self, n: usize) -> Option<Wave> {
+        if let Some(Some(result)) = self.results.get(n) {
+            return result.wave.clone();
+        }
+        match &self.task {
+            Task::Running(running, ..) => running.progress().wave(n),
+            _ => None,
+        }
+    }
+
+    /// Whether the files of the pass that ended are being brought to the normalize target.
+    pub fn normalizing(&self) -> bool {
+        matches!(&self.task, Task::Running(running, ..) if running.progress().normalizing())
+    }
 }
 
 impl Drop for RenderTask {
@@ -649,6 +666,12 @@ pub struct Headless {
     /// `Some(None)`: from the fx.
     pub tail: Option<Option<f64>>,
     pub through_master: bool,
+    /// Whether stems keep their fx, over the preset's.
+    pub stem_fx: Option<bool>,
+    /// How the files are normalized, over the preset's.
+    pub normalize: Option<moody_engine::render::Normalize>,
+    /// Whether each file is normalized on its own, not the stems as a set, over the preset's.
+    pub normalize_each: Option<bool>,
     pub mono: bool,
     /// Whether MIDI tracks write a `.mid` too, or alone (N-6), over the preset's.
     pub midi: Option<MidiFiles>,
@@ -733,6 +756,15 @@ pub fn headless(ask: &Headless, say: &mut dyn FnMut(&str)) -> Result<Vec<FileRes
         settings.tail = tail;
     }
     settings.through_master |= ask.through_master;
+    if let Some(on) = ask.stem_fx {
+        settings.stem_fx = on;
+    }
+    if let Some(normalize) = ask.normalize {
+        settings.normalize = normalize;
+    }
+    if let Some(each) = ask.normalize_each {
+        settings.normalize_each = each;
+    }
     if ask.mono {
         settings.channels = Channels::Mono;
     }
@@ -748,7 +780,7 @@ pub fn headless(ask: &Headless, say: &mut dyn FnMut(&str)) -> Result<Vec<FileRes
     let mut media = Media::new();
     let audio = moody_engine::AudioCache::new(&ask.cache_dir);
     for source in &project.sources {
-        match audio.open(&store.resolve(&source.path), &source.hash) {
+        match audio.open(&store.resolve(&source.path), &source.hash, moody_engine::own_source(&source.path)) {
             Ok(audio) => media.insert(source.id, audio),
             Err(e) if ask.strict => return Err(e.to_string()),
             Err(e) => say(&format!("{e}: it renders as silence")),

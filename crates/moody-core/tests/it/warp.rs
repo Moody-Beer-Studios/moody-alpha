@@ -146,6 +146,30 @@ fn every_counterpart_in_an_edit_group_gets_the_same_map() {
 }
 
 #[test]
+fn what_an_item_is_stretched_as_is_one_undo_step_kept_by_a_split_and_shared_by_its_edit_group() {
+    let mut k = two(true);
+    let id = item(&k.s, k.a).id;
+    k.s.view_mut().selection.items = [id].into();
+    assert!(!k.s.enabled("item.stretch_as_general"), "it is so already");
+    k.s.run("item.stretch_as_voice", Value::Null).unwrap();
+    assert!(k.s.enabled("item.stretch_as_general") && !k.s.enabled("item.stretch_as_voice"));
+    for track in [k.a, k.b] {
+        assert_eq!(item(&k.s, track).stretch_mode, StretchMode::Voice);
+        let (left, right) = item(&k.s, track).split_at(4.0);
+        assert_eq!((left.stretch_mode, right.stretch_mode), (StretchMode::Voice, StretchMode::Voice));
+    }
+    k.s.run("item.stretch_as_chords", Value::Null).unwrap();
+    // Kept in the file, where one that is not set says nothing.
+    let text = serde_json::to_string(&item(&k.s, k.a)).unwrap();
+    assert!(text.contains(r#""stretch_mode":"chords""#), "{text}");
+    assert_eq!(serde_json::from_str::<Item>(&text).unwrap(), item(&k.s, k.a));
+    assert!(k.s.undo() && k.s.undo());
+    for track in [k.a, k.b] {
+        assert!(!serde_json::to_string(&item(&k.s, track)).unwrap().contains("stretch_mode"));
+    }
+}
+
+#[test]
 fn an_item_is_transposed_by_semitones_and_cents_with_its_length_kept_and_one_undo_each() {
     let mut k = two(false);
     let before = item(&k.s, k.a);

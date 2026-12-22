@@ -170,6 +170,7 @@ impl Block {
     /// other reference to the body.
     #[allow(clippy::mut_from_ref)]
     pub unsafe fn body(&self) -> &mut Body {
+        // SAFETY: as the caller says.
         unsafe { &mut *self.body.get() }
     }
 }
@@ -185,6 +186,7 @@ pub struct Region {
 // SAFETY: the mapping lives as long as the region; what is in it is atomics, and a body the
 // two sides take turns with.
 unsafe impl Send for Region {}
+// SAFETY: as for Send.
 unsafe impl Sync for Region {}
 
 impl Region {

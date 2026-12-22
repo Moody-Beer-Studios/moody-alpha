@@ -171,7 +171,11 @@ impl App {
     /// answered, and the answer goes for that file and every MIDI file after it, so that
     /// one import asks once at most. A file inserted as new time moves the place to the end
     /// of its time: the files after it follow it, in the order given.
+    /// A REAPER project among them is opened instead (`open_reaper`), the rest left.
     pub(crate) fn import_files(&mut self, paths: Vec<PathBuf>, at: f64, track: Option<TrackId>, tempo: Option<Tempo>) {
+        if let Some(rpp) = paths.iter().find(|p| crate::rpp::is_reaper_project(p)) {
+            return self.open_reaper(rpp);
+        }
         let mut at = at;
         for (n, path) in paths.iter().enumerate() {
             if tempo.is_none()

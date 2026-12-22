@@ -41,10 +41,14 @@ pub(crate) const PIN_MASTER_FX: Place = Place(Z, "Fx button of the master's pinn
 pub(crate) const PIN_MONITOR: Place = Place(Z, "Name and background of the monitor's pinned row");
 pub(crate) const PIN_MONITOR_LEVEL: Place = Place(Z, "Level block of the monitor's pinned row");
 pub(crate) const PIN_MONITOR_BUTTON: Place = Place(Z, "Mute, Dim, Mono and Swap of the monitor's pinned row");
+pub(crate) const PIN_GRIP: Place = Place(Z, "Upper edge of a pinned row");
 pub(crate) const PIN_LANES: Place = Place(Z, "Beside the pinned rows, under the lanes");
 
 /// The pinned rows where nothing is held or pressed.
 const PIN_DEAD: &[Place] = &[PIN_MASTER, PIN_MONITOR, PIN_LANES];
+/// Where the right button opens the monitor's menu, the master's, or that of the row an edge is of.
+const PIN_MENUS: &[Place] =
+    &[PIN_MASTER, PIN_MASTER_LEVEL, PIN_MASTER_FX, PIN_MONITOR, PIN_MONITOR_LEVEL, PIN_MONITOR_BUTTON, PIN_GRIP];
 const PIN_LEVELS: &[Place] = &[PIN_MASTER_LEVEL, PIN_MONITOR_LEVEL];
 
 /// What a drag moves the track by.
@@ -167,8 +171,8 @@ pub(crate) const LINES: &[Gesture] = &[
     nothing(&[BELOW], Click, Keys::ANY, "a single click under the last header selects and deselects nothing"),
     nothing(&[BELOW], Drag, Keys::ANY, "nothing is there to take hold of"),
     on(&[BELOW, FOOT], Escape, Keys::ANY, "What Escape does with no button down: deselects all, or clears the range when nothing is selected."),
-    on(&[FOOT], Click, Keys::ANY, "Shows every hidden track again, at the press.")
-        .when("A bar pinned under the headers while tracks are hidden or a visibility set is shown; it takes every press on it, and with no track hidden the press does nothing"),
+    on(&[FOOT], Click, Keys::ANY, "Shows every hidden track again, and the master's and the monitor's rows, at the press.")
+        .when("A bar pinned under the headers while tracks, or the master's or the monitor's row, are hidden or a visibility set is shown; it takes every press on it, and with no track hidden the press does nothing"),
     on(&[FOOT], Hover, Keys::ANY, "The foot lights up, and 'Show all' with it.")
         .when("While tracks are hidden"),
     // The master and the monitor, pinned under the headers (`timeline/pinned.rs`): every
@@ -189,7 +193,7 @@ pub(crate) const LINES: &[Gesture] = &[
     on(PIN_LEVELS, Hover, Keys::ANY, "The level is written under the block, in a row of two lines and a block of 40 points or more; also while it is dragged.")
         .cursor("ResizeHorizontal; ResizeVertical on the thin meter"),
     on(&[PIN_MASTER_FX], Click, Keys::ANY, "Opens the list of the master's fx under the button, or closes it when it is open: the list a track's fx button opens, without the chain's switch. On the press.")
-        .when("Line 2 of the master's row, in a row of 48 points: the rows are 48 high while the tracks' common height is 48 or more, else 24"),
+        .when("Line 2 of the master's row, in a row of 48 points: until it has a height of its own a row is 48 high while the tracks' common height is 48 or more, else 24"),
     on(&[PIN_MONITOR_BUTTON], Click, Keys::ANY, "Toggles mute, dim, mono or swap of the monitor, on the press.")
         .when("Mute is the M in the tracks' M column; Dim, Mono and Swap are words on line 2, in a row of 48 points"),
     nothing(&[PIN_MASTER_FX, PIN_MONITOR_BUTTON], Drag, Keys::ANY, "a button acts at the press and is not dragged"),
@@ -199,8 +203,14 @@ pub(crate) const LINES: &[Gesture] = &[
     nothing(PIN_DEAD, Double, Keys::ANY, "their names are not edited, and no track is added from there"),
     nothing(PIN_DEAD, Drag, Keys::ANY, "nothing is there to take hold of: the rows do not move, and no band is drawn from beside them"),
     on(PIN_DEAD, Escape, Keys::ANY, "What Escape does with no button down: deselects all, or clears the range when nothing is selected."),
-    on(&[PIN_MASTER, PIN_MASTER_LEVEL, PIN_MASTER_FX], Right, Keys::ANY, "Opens the Master menu, as a right click on the master's strip."),
-    nothing(&[PIN_MONITOR, PIN_MONITOR_LEVEL, PIN_MONITOR_BUTTON, PIN_LANES], Right, Keys::ANY, "the right button is not read there: no track's menu opens from under the pinned rows"),
+    on(&[PIN_GRIP], Drag, Keys::ANY, "Sets the height of that row alone, the master's or the monitor's, 24 to 520 points and never more than leaves the tracks 72: up is higher. Within 2 points of the height it has without one of its own it goes back to that, and within 6 of 24, 48 and 68 it lands on it. No undo step: it is the view's.")
+        .when("The line over the row and its highest 4 points, across the header: the rows stand on the timeline's end, so it is their upper edge that moves. It holds from the press")
+        .cursor("ResizeVertical"),
+    on(&[PIN_GRIP], Double, Keys::ANY, "Puts the row's height back to the one that follows the tracks', at the second press.")
+        .when("Second press on the same row's edge within 0.5 s"),
+    on(&[PIN_GRIP], Escape, Keys::ANY, "Puts the row's height back to what it was at the press."),
+    on(PIN_MENUS, Right, Keys::ANY, "Opens the menu of that row, which hides it among other things: the Master menu, as a right click on the master's strip does, or the Monitor's."),
+    nothing(&[PIN_LANES], Right, Keys::ANY, "the right button is not read there: no menu opens from under the pinned rows"),
     // A comment's pin on the track, after its name (`comments.rs`).
     on(&[COMMENT_PIN], Click, Keys::PLAIN.free(CMD | SHIFT | ALT), "Opens its conversation under the pin: it selects nothing and moves nothing. On the press. A press on another pin opens that one instead.")
         .cursor("Stays an arrow"),

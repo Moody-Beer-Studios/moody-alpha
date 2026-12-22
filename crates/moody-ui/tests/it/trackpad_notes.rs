@@ -12,6 +12,7 @@ use serde_json::json;
 /// and the Editor open on it as a piano roll, the Trackpad view on.
 fn notes(test: &str, name: &str) -> (Rig, ItemId) {
     let mut rig = Rig::simulated(test, vec![]);
+    rig.app.empty_idea();
     rig.app.session_mut().run("track.add_instrument", json!({ "kind": "", "name": name })).unwrap();
     rig.app.session_mut().run("key.set", json!({ "root": "E", "scale": "minor", "at_bar": 1 })).unwrap();
     let lane = rig.tracks()[0].lanes[0].id;

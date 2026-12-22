@@ -12,6 +12,8 @@ pub(super) fn actions() -> Vec<ActionDef> {
             let bar = bar_arg(t, a)?;
             change_bar(t, bar, |_| Ok(None))
         }),
+        edit("click.reset_pitches", "Clear the pitches of a bar's clicks", TIMELINE, AT_BAR, has_items, reset_pitches),
+        edit("click.spread_bar", "Every bar like this one", TIMELINE, AT_BAR, has_items, spread_bar),
     ]
 }
 
@@ -71,14 +73,61 @@ pub(super) fn set_click_pattern(t: &mut Txn, args: &Args) -> Result<(), Error> {
         .map(|a| a.parse::<f64>().ok().filter(|level| (0.0..=1.0).contains(level)))
         .collect::<Option<Vec<f64>>>()
         .ok_or_else(|| Error::Refused("accents are levels from 0 to 1, separated by commas".into()))?;
+    let pitches = pitches_arg(args)?;
     if !t.selected_items().iter().any(|p| p.item.click_pattern().is_some()) {
         return Err(Error::Refused("none of the selected items is a click region".into()));
     }
     // The bars of their own stay: they are what the region plays otherwise.
     each_item(t, |item, _| {
         if let Content::Click(old) = &mut item.content {
-            *old = ClickPattern { subdivision: subdivision as u32, accents: accents.clone(), sound, bars: old.bars.clone() };
+            let subdivision = subdivision as u32;
+            let pitches = pitches.clone().unwrap_or_else(|| moody_model::resplit(&old.pitches, old.subdivision, subdivision));
+            *old = ClickPattern { subdivision, accents: accents.clone(), pitches, sound, bars: old.bars.clone() };
         }
+    })
+}
+
+/// The pitches an action was given, None when it was given none: a click without one is "-".
+fn pitches_arg(args: &Args) -> Result<Option<Vec<Option<i8>>>, Error> {
+    let text = args.text("pitches").trim();
+    if text.is_empty() {
+        return Ok(None);
+    }
+    let pitch = |p: &str| match p.trim() {
+        "-" | "" => Some(None),
+        p => p.parse::<i8>().ok().filter(|p| (-MAX_CLICK_PITCH..=MAX_CLICK_PITCH).contains(p)).map(Some),
+    };
+    let pitches = text.split(',').map(pitch).collect::<Option<Vec<_>>>().ok_or_else(|| {
+        Error::Refused(format!(
+            "pitches are whole semitones from -{MAX_CLICK_PITCH} to {MAX_CLICK_PITCH}, or - for none, separated by commas"
+        ))
+    })?;
+    // All without one is as never pitched.
+    Ok(Some(if pitches.iter().all(Option::is_none) { Vec::new() } else { pitches }))
+}
+
+/// Takes the pitches of a bar of the selected click regions away, its levels kept.
+fn reset_pitches(t: &mut Txn, args: &Args) -> Result<(), Error> {
+    let bar = bar_arg(t, args)?;
+    let beats = t.project().props.tempo.signature_at_bar(bar).beats_per_bar;
+    change_bar(t, bar, |pattern| {
+        // One that has none is left as it is, not given a pattern of its own.
+        if pattern.bar_pitches(bar, beats).iter().all(Option::is_none) {
+            return Ok(pattern.bar(bar).cloned());
+        }
+        let (subdivision, levels) = pattern.bar_levels(bar, beats);
+        Ok(Some(BarClick { bar, subdivision, levels, pitches: Vec::new() }))
+    })
+}
+
+/// Makes a bar's click what the selected regions that play it play in every bar without a
+/// pattern of its own.
+fn spread_bar(t: &mut Txn, args: &Args) -> Result<(), Error> {
+    let bar = bar_arg(t, args)?;
+    let beats = t.project().props.tempo.signature_at_bar(bar).beats_per_bar;
+    change_regions(t, bar, |pattern| {
+        pattern.spread_bar(bar, beats);
+        Ok(())
     })
 }
 
@@ -89,6 +138,15 @@ pub(super) fn change_bar(
     bar: u32,
     own: impl Fn(&ClickPattern) -> Result<Option<BarClick>, Error>,
 ) -> Result<(), Error> {
+    change_regions(t, bar, |pattern| {
+        let own = own(pattern)?;
+        pattern.set_bar(bar, own);
+        Ok(())
+    })
+}
+
+/// Changes the pattern of each selected click region that plays `bar`; refused when none does.
+fn change_regions(t: &mut Txn, bar: u32, change: impl Fn(&mut ClickPattern) -> Result<(), Error>) -> Result<(), Error> {
     let tempo = t.project().props.tempo.clone();
     let plays = |item: &Item| {
         let (first, end) = (tempo.bar_at_secs(item.start).floor(), tempo.bar_at_secs(item.end()));
@@ -101,8 +159,7 @@ pub(super) fn change_bar(
     }
     for mut item in regions {
         if let Content::Click(pattern) = &mut item.content {
-            let own = own(pattern)?;
-            pattern.set_bar(bar, own);
+            change(pattern)?;
         }
         t.apply(Op::SetItem(item))?;
     }
@@ -121,20 +178,23 @@ pub(super) fn set_click_bar(t: &mut Txn, args: &Args) -> Result<(), Error> {
         .map(|a| a.parse::<f64>().ok().filter(|level| (0.0..=1.0).contains(level)))
         .collect::<Option<Vec<f64>>>()
         .ok_or_else(|| Error::Refused("levels are from 0 to 1, separated by commas".into()))?;
+    let pitches = pitches_arg(args)?;
     let beats = t.project().props.tempo.signature_at_bar(bar).beats_per_bar;
     change_bar(t, bar, |pattern| {
         let (now, playing) = pattern.bar_levels(bar, beats);
         let sub = if subdivision == 0.0 { now } else { subdivision as u32 };
         let count = (beats * sub) as usize;
-        if levels.len() > count {
-            return Err(Error::Refused(format!("bar {} has {count} clicks, not {}", bar + 1, levels.len())));
+        let given = levels.len().max(pitches.as_ref().map_or(0, Vec::len));
+        if given > count {
+            return Err(Error::Refused(format!("bar {} has {count} clicks, not {given}", bar + 1)));
         }
+        let pitches = pitches.clone().unwrap_or_else(|| moody_model::resplit(&pattern.bar_pitches(bar, beats), now, sub));
         // Without levels: those it plays now when the split stays, otherwise the default.
         let levels = match (levels.is_empty(), sub == now) {
             (false, _) => levels.clone(),
             (true, true) => playing,
             (true, false) => (0..count).map(|n| pattern.default_level(n, sub)).collect(),
         };
-        Ok(Some(BarClick { bar, subdivision: sub, levels }))
+        Ok(Some(BarClick { bar, subdivision: sub, levels, pitches }))
     })
 }

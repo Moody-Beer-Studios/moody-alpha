@@ -37,6 +37,7 @@
 <li><strong>The top corners:</strong> drag sideways for a fade, up or down to bend its curve. Double-click a fade's handle to change its shape.</li>
 <li><strong>The top edge, in the middle:</strong> drag up or down for the item's level. Double-click to put it back to 0 dB.</li>
 </ul>
+<figure class="live" data-demo="items" data-h="220" hidden><figcaption>The parts of an item, one after the other.</figcaption></figure>
 <p>Drags snap to the grid, to item edges and to the playhead. Hold <kbd>⌘</kbd> while dragging to not snap, or press <kbd>N</kbd> to turn snapping off. The grid's size is at the top right of the window.</p>
 <p>Two items overlapping on a track crossfade over the overlap. A plain split makes no crossfade, only a tiny ramp so it does not click.</p>
 
@@ -57,10 +58,12 @@
 <tr><td>Reverse</td><td><kbd>⌥R</kbd></td></tr>
 </tbody>
 </table>
+<figure class="live" data-demo="cut" data-h="190" hidden><figcaption>Cutting, muting, crossfading and joining.</figcaption></figure>
 <p>A cut at the playhead lands just before the attack of a note when one is near, rather than through it. <kbd>⌥S</kbd> cuts exactly at the playhead.</p>
 
 <h2>The time range</h2>
 <p>A drag in the lower half of the ruler draws a range across all tracks (<kbd>⇧⌥</kbd>-drag does the same anywhere in the tracks). Then <kbd>⌘X</kbd>, <kbd>⌘C</kbd> and <kbd>⌘V</kbd> cut, copy and paste time: everything after moves, tempo, sections and automation included. <kbd>⇧⌫</kbd> deletes the time, <kbd>⇧⌘E</kbd> inserts silence as long as the range, <kbd>⌥⌘D</kbd> repeats it. Useful for an extra chorus, or taking out a bar everyone fluffed.</p>
+<figure class="live" data-demo="range" data-h="320" hidden><figcaption>Repeating a stretch of time, and taking one out.</figcaption></figure>
 
 <h2>Transients and timing</h2>
 <p><kbd>⌥T</kbd> shows each item's transients, the starts of notes and hits. <kbd>Tab</kbd> and <kbd>⇧Tab</kbd> jump the playhead between them. In Item › Transients:</p>
@@ -72,6 +75,7 @@
 
 <h2>Stretching</h2>
 <p><kbd>⌃</kbd>-drag an item's edge to stretch it as a whole. For more, hold <kbd>⌘⌥</kbd>: a click on an audio item adds a warp marker, a drag moves one and the sound under it, a click on a marker removes it. <kbd>⇧W</kbd> adds one at the playhead. Markers can also be dragged by the small flag at their foot. The pitch stays where it was; <em>Varispeed</em> in Item › Stretch and warp makes it follow the speed, like tape.</p>
+<figure class="live" data-demo="stretch" data-h="190" hidden><figcaption>Stretching an item, and moving one note inside it.</figcaption></figure>
 
 <h2>Folders and edit groups</h2>
 <p>A folder has a switch in its header to edit its tracks as one: every cut, move, trim and fade on one of them happens on all of them, to the sample. That is how a multi-miked drum kit stays in phase. <kbd>⌘G</kbd> groups any selected tracks the same way; <kbd>⇧⌘G</kbd> suspends all groups for a while.</p>
@@ -81,5 +85,6 @@
 <p class="next"><a href="recording.html">← Recording, takes and comping</a><a href="midi.html">MIDI, the Editor and drums →</a></p>
 </main>
 </div>
+<script src="live.js" defer></script>
 </body>
 </html>

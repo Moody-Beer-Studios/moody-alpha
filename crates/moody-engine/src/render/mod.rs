@@ -21,7 +21,7 @@ pub use names::{TOKENS, expand, file_names, today, unknown_tokens};
 pub use preset::{Place, Preset, RangeSpec, SourceSpec, presets_in};
 #[cfg(target_os = "macos")]
 pub use run::render_class;
-pub use run::{FileResult, Job, Outcome, Progress, Reading, Running, Watch, run, run_on};
+pub use run::{COLUMNS, Clip, FileResult, Job, Outcome, Progress, Reading, Running, Watch, Wave, run, run_on};
 // The model's own, so that a caller needs no other crate to read what a .mid holds.
 pub use midifile::{has_midi, no_audio, song, song_of_route, tracks_of};
 pub use moody_model::smf;
@@ -299,6 +299,73 @@ pub struct Settings {
     pub plugins: Instances,
     /// An MP3's bitrate, kbps (`MP3_BITRATES`); nothing else reads it.
     pub bitrate: u32,
+    /// Stems are rendered through their tracks' fx; off, each stem's track and those under
+    /// it run their instruments and no other fx (the master's fx are the master's).
+    pub stem_fx: bool,
+    /// Whether, and to what, the files are brought by one gain once rendered.
+    pub normalize: Normalize,
+    /// Each file to the target by itself; else the files of a pass (the master and the
+    /// stems of a range) share one gain, the loudest meeting it, so the stems still add up.
+    pub normalize_each: bool,
+}
+
+/// What a render's files are normalized to.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Normalize {
+    #[default]
+    Off,
+    /// The highest true peak, dBTP.
+    Peak(f64),
+    /// Integrated loudness, LUFS; a true peak is never brought above `LOUDNESS_CEILING`.
+    Loudness(f64),
+}
+
+/// The highest true peak loudness normalizing lifts a file to, dBTP.
+pub const LOUDNESS_CEILING: f64 = -1.0;
+
+impl Normalize {
+    pub const PEAK: f64 = -1.0;
+    pub const LOUDNESS: f64 = -14.0;
+
+    /// The gain, dB, that brings a file measured as `reading` to the target; none for a
+    /// file of silence, which no gain makes louder.
+    pub fn gain(self, reading: Reading) -> Option<f64> {
+        if !reading.true_peak.is_finite() || reading.true_peak < -120.0 {
+            return None;
+        }
+        match self {
+            Normalize::Off => None,
+            Normalize::Peak(target) => Some(target - reading.true_peak),
+            Normalize::Loudness(target) => {
+                let lufs = reading.integrated;
+                (lufs.is_finite() && lufs > -70.0).then(|| (target - lufs).min(LOUDNESS_CEILING - reading.true_peak))
+            }
+        }
+    }
+
+    /// As presets and the command line write it: `off`, `peak:-1`, `lufs:-14`.
+    pub fn text(self) -> String {
+        match self {
+            Normalize::Off => "off".into(),
+            Normalize::Peak(db) => format!("peak:{db}"),
+            Normalize::Loudness(db) => format!("lufs:{db}"),
+        }
+    }
+
+    /// `off`, `peak`, `peak:-0.3`, `lufs`, `lufs:-16` (also `loudness`).
+    pub fn parse(text: &str) -> Option<Normalize> {
+        let text = text.trim().to_lowercase();
+        let (kind, value) = match text.split_once(':') {
+            Some((k, v)) => (k.trim().to_string(), Some(v.trim().parse::<f64>().ok().filter(|v| v.is_finite())?)),
+            None => (text.clone(), None),
+        };
+        match kind.as_str() {
+            "off" | "no" | "none" if value.is_none() => Some(Normalize::Off),
+            "peak" => Some(Normalize::Peak(value.unwrap_or(Normalize::PEAK))),
+            "lufs" | "loudness" => Some(Normalize::Loudness(value.unwrap_or(Normalize::LOUDNESS))),
+            _ => None,
+        }
+    }
 }
 
 impl Default for Settings {
@@ -316,6 +383,9 @@ impl Default for Settings {
             midi: MidiFiles::No,
             plugins: Instances::Playing,
             bitrate: 320,
+            stem_fx: true,
+            normalize: Normalize::Off,
+            normalize_each: false,
         }
     }
 }

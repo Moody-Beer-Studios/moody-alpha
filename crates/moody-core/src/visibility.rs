@@ -6,7 +6,7 @@
 //! playing: the engine compiles the document, which has no view in it.
 
 use crate::Error;
-use crate::actions::{ActionDef, GLOBAL, edit, has_tracks};
+use crate::actions::{ActionDef, GLOBAL, always, edit, has_tracks};
 use crate::args::{Args, Param};
 use crate::session::{Session, Txn, View};
 use moody_model::{Op, Project, SetId, Track, TrackId, VisibilitySet};
@@ -19,9 +19,9 @@ pub(crate) fn actions() -> Vec<ActionDef> {
         Param::text("name", "The new name", None),
     ];
     const SAVE: &[Param] = &[Param::text("name", "Name; empty names it after the selected tracks", Some(""))];
-    const SHOW: &[Param] = &[Param::text("track", "A hidden track's id", None)];
+    const SHOW: &[Param] = &[Param::text("track", "A hidden track's id, or master or monitor", None)];
     const TOGGLE: &[Param] = &[
-        Param::text("track", "A track's id", None),
+        Param::text("track", "A track's id, or master or monitor for its row under the tracks", None),
         Param::flag("only", "Show only that track, what is in it and the folders above it", Some(false)),
     ];
     vec![
@@ -30,9 +30,21 @@ pub(crate) fn actions() -> Vec<ActionDef> {
             t.view.hidden.extend(selected);
             Ok(())
         }),
-        edit("track.show", "Show a hidden track", GLOBAL, SHOW, any_hidden, |t, a| show_track(t, track_arg(t, a)?)),
+        edit("track.show", "Show a hidden track", GLOBAL, SHOW, any_hidden, |t, a| {
+            if let Some((name, hidden)) = end_arg(t, a) {
+                if !std::mem::take(hidden) {
+                    return Err(Error::Refused(format!("the {name} is not hidden")));
+                }
+                return Ok(());
+            }
+            show_track(t, track_arg(t, a)?)
+        }),
         // The track list's eye: one track by its id, whatever is selected.
-        edit("track.toggle_hidden", "Hide or show a track", GLOBAL, TOGGLE, any_track, |t, a| {
+        edit("track.toggle_hidden", "Hide or show a track", GLOBAL, TOGGLE, always, |t, a| {
+            if let Some((_, hidden)) = end_arg(t, a) {
+                *hidden = !*hidden;
+                return Ok(());
+            }
             let id = track_arg(t, a)?;
             if a.flag("only") {
                 let shown = from_selection(t.project(), &[id].into());
@@ -53,6 +65,7 @@ pub(crate) fn actions() -> Vec<ActionDef> {
         }),
         edit("track.show_all", "Show all tracks", GLOBAL, &[], any_hidden, |t, _| {
             t.view.hidden.clear();
+            (t.view.master_hidden, t.view.monitor_hidden) = (false, false);
             t.view.set = None;
             Ok(())
         }),
@@ -88,11 +101,7 @@ pub(crate) fn actions() -> Vec<ActionDef> {
 
 fn any_hidden(s: &Session) -> bool {
     let view = s.view();
-    !out_of_sight(s.project(), &view.hidden).is_empty()
-}
-
-fn any_track(s: &Session) -> bool {
-    !s.project().tracks.is_empty()
+    view.hidden_ends() > 0 || !out_of_sight(s.project(), &view.hidden).is_empty()
 }
 
 fn has_sets(s: &Session) -> bool {
@@ -169,6 +178,15 @@ fn from_selection(project: &Project, selected: &BTreeSet<TrackId>) -> Vec<TrackI
 fn recall(t: &mut Txn, set: &VisibilitySet) {
     t.view.hidden = hidden_for(t.project(), &set.shown);
     t.view.set = Some(set.id);
+}
+
+/// The master or the monitor when an argument names one: its name, and whether it is hidden.
+fn end_arg<'a>(t: &'a mut Txn, args: &Args) -> Option<(&'static str, &'a mut bool)> {
+    match args.text("track").trim() {
+        "master" => Some(("master", &mut t.view.master_hidden)),
+        "monitor" => Some(("monitor", &mut t.view.monitor_hidden)),
+        _ => None,
+    }
 }
 
 /// The track an argument names, by its id.
@@ -302,6 +320,11 @@ impl View {
     pub fn hidden_tracks<'a>(&self, project: &'a Project) -> Vec<&'a Track> {
         let out = out_of_sight(project, &self.hidden);
         project.tracks_flat().into_iter().map(|(t, _)| t).filter(|t| out.contains(&t.id)).collect()
+    }
+
+    /// How many of the master's and the monitor's rows are hidden, which the foot counts too.
+    pub fn hidden_ends(&self) -> usize {
+        usize::from(self.master_hidden) + usize::from(self.monitor_hidden)
     }
 
     /// The tracks the mixer shows, with their depth: all but the hidden ones. A folded

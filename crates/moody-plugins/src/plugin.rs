@@ -129,6 +129,7 @@ pub(crate) struct Instance {
 // crate keeps to which call is made where (main-thread calls only through the !Send handle and
 // `prepare`, audio-thread calls only through `ClapFx`). The host box is only read by the plug-in.
 unsafe impl Send for Instance {}
+// SAFETY: as for Send.
 unsafe impl Sync for Instance {}
 
 /// A plug-in its factory created and that is not initialised yet: the first of the two
@@ -224,6 +225,7 @@ impl Instance {
 
     /// Main thread.
     fn ports(&self, input: bool) -> Vec<PortInfo> {
+        // SAFETY: the extension table, null or the plug-in's, lives as long as the plug-in.
         let Some(ext) = (unsafe { self.ext.audio_ports.as_ref() }) else { return Vec::new() };
         let (Some(count), Some(get)) = (ext.count, ext.get) else { return Vec::new() };
         // SAFETY: the extension's functions on the live plug-in, from the main thread; `info`

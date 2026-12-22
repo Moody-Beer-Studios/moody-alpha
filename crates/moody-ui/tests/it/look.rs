@@ -17,6 +17,50 @@ fn the_timeline_draws_its_tracks_and_items() {
     assert_eq!(top, ["1", "2", "3"]);
 }
 
+/// The marks in the ruler left to right: the height of each, and whether it stands at a number.
+fn ruler_marks(rig: &Rig) -> Vec<f32> {
+    let ruler = rig.app.layout().ruler;
+    let mut marks: Vec<(f32, f32)> = rig
+        .output
+        .shapes
+        .iter()
+        .filter_map(|s| match &s.shape {
+            Shape::Rect(r) if r.rect.width() == 1.0 && ruler.contains_rect(r.rect) => Some((r.rect.left(), r.rect.height())),
+            _ => None,
+        })
+        .collect();
+    marks.sort_by(|a, b| a.0.total_cmp(&b.0));
+    marks.into_iter().map(|(_, h)| h).collect()
+}
+
+#[test]
+fn the_ruler_marks_its_numbered_bars_long_and_what_lies_between_short_clear_of_the_range() {
+    for (theme, name) in [("theme = \"dark\"\n", "look-ruler-dark"), ("theme = \"light\"\n", "look-ruler-light")] {
+        let mut rig = Rig::open_with_files(name, vec![wav("look-ruler.wav")], None, Some(theme));
+        rig.stand_at(1.0);
+        rig.app.session_mut().run("range.set", serde_json::json!({ "start": 1.0, "end": 3.0 })).unwrap();
+        rig.quiet_frame();
+        let ruler = rig.app.layout().ruler;
+        // Every bar has its number: the marks between are the three other beats.
+        assert_eq!(ruler_marks(&rig)[..5], [8.0, 4.0, 4.0, 4.0, 8.0]);
+        let near = Rect::from_min_size(ruler.min - vec2(60.0, 6.0), vec2(620.0, 44.0));
+        rig.look_at("beats", near);
+        let band = rig.texts().into_iter().find(|(_, text)| text == "1.3").unwrap().0;
+        for (at, text) in rig.texts() {
+            if ["1", "2", "3"].contains(&text.as_str()) && ruler.contains(at.center()) {
+                assert!(at.center().y + 4.0 <= band.center().y - 4.0, "{text} lies on the range's band");
+            }
+        }
+        // Further out every other bar has one, and the bar between a short mark.
+        for _ in 0..3 {
+            rig.app.run_menu_with("view.zoom_out", serde_json::json!({}));
+        }
+        rig.quiet_frame();
+        assert_eq!(ruler_marks(&rig)[..5], [8.0, 4.0, 8.0, 4.0, 8.0]);
+        rig.look_at("bars", near);
+    }
+}
+
 #[test]
 fn the_palette_draws_over_the_dimmed_window() {
     let mut rig = Rig::new("look-palette");

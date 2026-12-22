@@ -148,8 +148,8 @@ pub(crate) const LINES: &[Gesture] = &[
     on(&[RANGED, RANGE_EDGE], Escape, Keys::ANY, "Puts the range back as it was before the drag, and ends the drag."),
     on(&[EMPTY], Escape, Keys::ANY, "Does not end a rubber band: it does what Escape does with no button down (deselects all, or clears the range when nothing is selected), and the band goes on at the next move."),
     // Files.
-    on(&[LANE_ROW], Drop, Keys::ANY, "Imports the files at the time under the pointer, snapped (⌘: not): audio as an item on the track under it, a MIDI file by its tracks. Under the last track, each onto a new track."),
-    on(&[OUTSIDE], Drop, Keys::ANY, "Imports the files at the playhead on new tracks.")
+    on(&[LANE_ROW], Drop, Keys::ANY, "Imports the files at the time under the pointer, snapped (⌘: not): audio as an item on the track under it, a MIDI file by its tracks. Under the last track, each onto a new track. A REAPER project opens instead, brought over beside it."),
+    on(&[OUTSIDE], Drop, Keys::ANY, "Imports the files at the playhead on new tracks. A REAPER project opens instead, brought over beside it.")
         .when("The pointer is in the timeline but not in the lanes, or is not known"),
     on(&[LANE_ROW], Hover, Keys::ANY, "While files are held over the window: a ghost of each where the drop would put it, and a ghost row for each new track."),
     // A comment's pin, in the item's lower right corner (`comments.rs`).

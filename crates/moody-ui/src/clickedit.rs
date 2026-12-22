@@ -1,10 +1,13 @@
 //! The click's bars (M-5), a view of the Editor (the design page's `lower`): the bars of the
 //! click region the Editor shows side by side, each with its clicks drawn as bars of their
-//! level, as a step sequencer draws them. A drag in a bar sets the levels under it (snapped
-//! to accent, beat, between and silent; `⌘` sets any level), one undo step a drag; the
+//! level, as a step sequencer draws them, and over them a pitch lane with a mark a click
+//! (`#clickpitch`). A drag in a bar sets the levels under it (snapped to accent, beat,
+//! between and silent; `⌘` sets any level) or, in the pitch lane, the pitches by the
+//! semitone, sounding each; one undo step a drag. A right click on a bar has its menu; the
 //! buttons under a bar split its beats; a double click on its number gives it back the
 //! region's pattern. The Editor's first line sets the region's own sound and split.
-//! Everything is an action (`click.set_bar`, `click.reset_bar`, `click.set_pattern`), so the
+//! Everything is an action (`click.set_bar`, `click.spread_bar`, `click.reset_pitches`,
+//! `click.reset_bar`, `click.set_pattern`), so the
 //! palette and scripts can do the same.
 
 use crate::app::App;
@@ -15,7 +18,7 @@ use crate::gestures::panels as places;
 use crate::panel::{self, DoubleClick, Lower};
 use crate::scroll::Spans;
 use eframe::egui::{self, Align2, Color32, CursorIcon, FontId, Painter, Pos2, Rect, Stroke, StrokeKind, pos2, vec2};
-use moody_model::{CLICK_LEVELS, ClickPattern, ClickSound, Item, ItemId, TempoMap};
+use moody_model::{CLICK_LEVELS, ClickPattern, ClickSound, Item, ItemId, MAX_CLICK_PITCH, TempoMap};
 use serde_json::json;
 
 const HEAD_H: f32 = 18.0;
@@ -23,15 +26,27 @@ const BUTTON_H: f32 = panel::BUTTON_H;
 const BAR_GAP: f32 = 6.0;
 const BEAT_GAP: f32 = 4.0;
 const MIN_BAR_W: f32 = 76.0;
+/// The pitch lane's part of a bar's clicks, the least it is high, and the room under it.
+const PITCH_PART: f32 = 0.38;
+const PITCH_LEAST: f32 = 34.0;
+const PITCH_GAP: f32 = 4.0;
+/// The mark of a click's pitch, and the room it keeps from the lane's top and bottom.
+const MARK_H: f32 = 4.0;
+const PITCH_PAD: f32 = 4.0;
+/// Where an accent without a pitch is drawn: a fifth up, where it sounds.
+const ACCENT_PITCH: i8 = 7;
 /// The splits of a beat the buttons offer; any other is set from the palette.
 const SPLITS: [u32; 4] = [1, 2, 3, 4];
 
-/// A drag that sets the levels of one bar: where it began, and the levels so far.
+/// A drag that sets the levels or the pitches of one bar: where it began, and both so far.
 #[derive(Clone, Debug)]
 struct Paint {
     bar: u32,
     sub: u32,
     levels: Vec<f64>,
+    pitches: Vec<Option<i8>>,
+    /// It sets the pitches.
+    pitch: bool,
 }
 
 pub(crate) struct ClickPanel {
@@ -40,11 +55,24 @@ pub(crate) struct ClickPanel {
     paint: Option<Paint>,
     /// The bar whose number was last clicked, and when: a second click soon after resets it.
     head_click: DoubleClick<u32>,
+    /// The pitch last pressed, by its bar and click: a second press soon after takes it away.
+    pitch_click: DoubleClick<(u32, usize)>,
+    /// What the click under a drag has, written beside the pointer.
+    label: Option<String>,
+    /// The pitches sounded of late, the latest last.
+    sounded: Vec<i8>,
 }
 
 impl Default for ClickPanel {
     fn default() -> Self {
-        ClickPanel { scroll: 0.0, paint: None, head_click: DoubleClick::default() }
+        ClickPanel {
+            scroll: 0.0,
+            paint: None,
+            head_click: DoubleClick::default(),
+            pitch_click: DoubleClick::default(),
+            label: None,
+            sounded: Vec::new(),
+        }
     }
 }
 
@@ -57,9 +85,12 @@ pub struct BarView {
     pub head: Rect,
     /// Where its clicks are drawn and dragged, one rect each.
     pub cells: Vec<Rect>,
+    /// Over them the pitch lane, one rect each.
+    pub pitch_cells: Vec<Rect>,
     pub splits: Vec<(u32, Rect)>,
     pub sub: u32,
     pub levels: Vec<f64>,
+    pub pitches: Vec<Option<i8>>,
     /// It has a pattern of its own.
     pub own: bool,
     /// A signature starts here, or it is the first bar shown: "7/8".
@@ -98,6 +129,36 @@ fn level_at(frac: f32, exact: bool) -> f64 {
         return (frac * 20.0).round() / 20.0;
     }
     CLICK_LEVELS.into_iter().min_by(|a, b| (a - frac).abs().total_cmp(&(b - frac).abs())).unwrap_or(0.0)
+}
+
+/// Where a pitch is heard and drawn: a click without one as its level has it.
+fn heard(pitch: Option<i8>, level: f64) -> i8 {
+    pitch.unwrap_or(if level >= 1.0 { ACCENT_PITCH } else { 0 })
+}
+
+/// The middle of the mark of `pitch` in a cell of the pitch lane.
+fn pitch_y(cell: Rect, pitch: i8) -> f32 {
+    let room = cell.height() * 0.5 - PITCH_PAD;
+    cell.center().y - room * pitch as f32 / MAX_CLICK_PITCH as f32
+}
+
+/// The pitch a press at `y` sets.
+fn pitch_at(cell: Rect, y: f32) -> i8 {
+    let room = cell.height() * 0.5 - PITCH_PAD;
+    let most = MAX_CLICK_PITCH as f32;
+    ((cell.center().y - y) / room * most).round().clamp(-most, most) as i8
+}
+
+fn pitch_text(pitch: i8) -> String {
+    match pitch {
+        0 => "0 st".into(),
+        up if up > 0 => format!("+{up} st"),
+        down => format!("−{} st", -down),
+    }
+}
+
+fn pitches_csv(pitches: &[Option<i8>]) -> String {
+    pitches.iter().map(|p| p.map_or("-".into(), |p| p.to_string())).collect::<Vec<_>>().join(",")
 }
 
 fn csv(levels: &[f64]) -> String {
@@ -207,13 +268,16 @@ impl App {
             let body =
                 Rect::from_min_max(pos2(rect.left() + 6.0, head.bottom() + 4.0), pos2(rect.right() - 6.0, buttons_top - 6.0));
             let spare = body.width() - (levels.len() as f32 * cell + (beats - 1.0) * BEAT_GAP);
-            let cells = (0..levels.len())
+            let pitch_h = (body.height() * PITCH_PART).max(PITCH_LEAST);
+            let cells: Vec<Rect> = (0..levels.len())
                 .map(|n| {
                     let beat = (n as u32 / sub) as f32;
                     let left = body.left() + spare * 0.5 + n as f32 * cell + beat * BEAT_GAP;
-                    Rect::from_min_max(pos2(left, body.top()), pos2(left + cell, body.bottom()))
+                    Rect::from_min_max(pos2(left, body.top() + pitch_h + PITCH_GAP), pos2(left + cell, body.bottom()))
                 })
                 .collect();
+            let pitch_cells =
+                cells.iter().map(|c| Rect::from_min_size(pos2(c.left(), body.top()), vec2(c.width(), pitch_h))).collect();
             let bw = (w - 12.0 - 3.0 * (SPLITS.len() as f32 - 1.0)) / SPLITS.len() as f32;
             let splits = SPLITS
                 .iter()
@@ -228,9 +292,11 @@ impl App {
                 rect,
                 head,
                 cells,
+                pitch_cells,
                 splits,
                 sub,
                 levels,
+                pitches: pattern.bar_pitches(bar, signature.beats_per_bar),
                 own: pattern.bar(bar).is_some(),
                 signature: starts.then(|| format!("{}/{}", signature.beats_per_bar, signature.beat_unit)),
             });
@@ -258,7 +324,7 @@ impl App {
         }
         // A drag that Escape took back is over.
         if self.click.paint.is_some() && !self.session.previewing() {
-            self.click.paint = None;
+            (self.click.paint, self.click.label) = (None, None);
         }
         let layout = self.click_layout_in(zone);
         if let Some(p) = pointer.press()
@@ -267,15 +333,26 @@ impl App {
         {
             self.click_press(p, &layout, now, command);
         }
+        // A right click on a bar is its menu.
+        if let (true, Some(p)) = (pointer.secondary, over.filter(|p| layout.strip.contains(*p)))
+            && let Some(bar) = layout.bars.iter().find(|b| b.rect.contains(p))
+        {
+            self.did(places::CLICK_BAR, Kind::Right);
+            self.open_context_on(p, crate::context::Target::ClickBar(bar.bar + 1));
+        }
         self.follow_zone_grip(pointer);
         if let (true, Some(p), Some(paint)) = (down, hover, self.click.paint.clone()) {
             // The press has set its click already: from the first move on it is a drag.
             if pointer.press().is_none() && pointer.delta != egui::Vec2::ZERO {
-                self.does_live(Kind::Drag, CMD);
+                match paint.pitch {
+                    true => self.does(Kind::Drag),
+                    false => self.does_live(Kind::Drag, CMD),
+                }
             }
             self.click_paint(p, &layout, paint, command);
         }
         if released && self.click.paint.take().is_some() {
+            self.click.label = None;
             self.session.commit_preview();
         }
         if over.is_some() {
@@ -291,7 +368,10 @@ impl App {
         let icon = if self.zone.grip.held() || over.is_some_and(|p| layout.grip.contains(p)) {
             Some(CursorIcon::ResizeVertical)
         } else if self.click.paint.is_some()
-            || over.is_some_and(|p| layout.strip.contains(p) && layout.bars.iter().any(|b| b.cells.iter().any(|c| c.contains(p))))
+            || over.is_some_and(|p| {
+                layout.strip.contains(p)
+                    && layout.bars.iter().any(|b| b.cells.iter().chain(&b.pitch_cells).any(|c| c.contains(p)))
+            })
         {
             Some(CursorIcon::PointingHand)
         } else {
@@ -357,17 +437,105 @@ impl App {
             return self.act("click.set_bar", json!({ "at_bar": at_bar, "subdivision": split }));
         }
         if bar.cells.iter().any(|c| c.contains(p)) {
-            let paint = Paint { bar: bar.bar, sub: bar.sub, levels: bar.levels.clone() };
+            let paint =
+                Paint { bar: bar.bar, sub: bar.sub, levels: bar.levels.clone(), pitches: bar.pitches.clone(), pitch: false };
             self.did(places::CLICK_CELL, Kind::Click);
             return self.click_paint(p, layout, paint, command);
         }
+        if let Some(n) = bar.pitch_cells.iter().position(|c| c.contains(p)) {
+            self.press_on(places::CLICK_PITCH);
+            let mut pitches = bar.pitches.clone();
+            if self.click.pitch_click.second((bar.bar, n), now) {
+                self.does(Kind::Double);
+                if pitches[n].take().is_some() {
+                    let args = json!({ "at_bar": at_bar, "pitches": pitches_csv(&pitches) });
+                    self.act("click.set_bar", args);
+                    self.hear_click(None, bar.levels[n]);
+                }
+                return;
+            }
+            self.does(Kind::Click);
+            let paint = Paint { bar: bar.bar, sub: bar.sub, levels: bar.levels.clone(), pitches, pitch: true };
+            return self.click_paint(p, layout, paint, command);
+        }
         self.press_on(places::CLICK_REST);
+    }
+
+    /// Sounds a click of the region as its pitch is set (setting `hear_edits`).
+    fn hear_click(&mut self, pitch: Option<i8>, level: f64) {
+        if self.settings.text("hear_edits") == "off" || level <= 0.0 {
+            return;
+        }
+        let Some(region) = self.click_region() else { return };
+        let Some(sound) = region.click_pattern().map(|p| p.sound) else { return };
+        let fader = self.session.project().item(region.id).map_or(0.0, |p| p.track.props.gain_db);
+        self.engine.try_click(sound, pitch, level, region.gain_db + fader);
+        if self.click.sounded.len() >= 32 {
+            self.click.sounded.remove(0);
+        }
+        self.click.sounded.push(heard(pitch, level));
+    }
+
+    /// The pitches of the clicks sounded of late, semitones from the sound's own.
+    pub fn clicks_sounded(&self) -> &[i8] {
+        &self.click.sounded
+    }
+
+    /// Sets the pitch of the click under the pointer in the bar being painted, and sounds
+    /// it when it changed. A silent click has none.
+    fn pitch_paint(&mut self, p: Pos2, bar: &BarView, mut paint: Paint) {
+        let at = bar.pitch_cells.iter().position(|c| c.left() <= p.x && p.x < c.right());
+        let first = self.click.paint.is_none();
+        let Some(n) = at.filter(|n| paint.levels.get(*n).is_some_and(|l| *l > 0.0)) else {
+            // Between two clicks the label stays as it was; over a silent one it says so.
+            if at.is_some() && !first {
+                self.click.label = Some("silent".into());
+            }
+            // A press on a silent click begins nothing: there is no step to show yet.
+            match first {
+                true => self.message = "a silent click has no pitch: give it a level first".into(),
+                false => self.click.paint = Some(paint),
+            }
+            return;
+        };
+        let pitch = pitch_at(bar.pitch_cells[n], p.y);
+        self.click.label = Some(pitch_text(pitch));
+        if !first && paint.pitches[n] == Some(pitch) {
+            return;
+        }
+        let changed = paint.pitches[n] != Some(pitch);
+        paint.pitches[n] = Some(pitch);
+        let level = paint.levels[n];
+        if self.click_preview(paint) && (changed || first) {
+            self.hear_click(Some(pitch), level);
+        }
+    }
+
+    /// Shows the whole drag so far as one previewed step; whether it could be.
+    fn click_preview(&mut self, paint: Paint) -> bool {
+        let args = json!({
+            "at_bar": paint.bar + 1,
+            "subdivision": paint.sub,
+            "levels": csv(&paint.levels),
+            "pitches": pitches_csv(&paint.pitches),
+        });
+        if let Err(e) = self.session.preview("click.set_bar", args) {
+            self.message = e.to_string();
+            self.session.cancel_preview();
+            self.click.label = None;
+            return false;
+        }
+        self.click.paint = Some(paint);
+        true
     }
 
     /// Sets the level of the click under the pointer in the bar being painted, and shows
     /// the whole drag so far as one previewed step.
     fn click_paint(&mut self, p: Pos2, layout: &ClickLayout, mut paint: Paint, exact: bool) {
         let Some(bar) = layout.bar(paint.bar) else { return };
+        if paint.pitch {
+            return self.pitch_paint(p, bar, paint);
+        }
         let Some(n) = bar.cells.iter().position(|c| c.left() <= p.x && p.x < c.right()) else {
             self.click.paint = Some(paint);
             return;
@@ -381,13 +549,7 @@ impl App {
         if let Some(l) = paint.levels.get_mut(n) {
             *l = level;
         }
-        let args = json!({ "at_bar": paint.bar + 1, "subdivision": paint.sub, "levels": csv(&paint.levels) });
-        if let Err(e) = self.session.preview("click.set_bar", args) {
-            self.message = e.to_string();
-            self.session.cancel_preview();
-            return;
-        }
-        self.click.paint = Some(paint);
+        self.click_preview(paint);
     }
 
     fn draw_click(&self, painter: &Painter, layout: &ClickLayout, hover: Option<Pos2>) {
@@ -443,7 +605,7 @@ impl App {
             grouped(*r, &split.to_string(), pattern.subdivision == *split);
         }
         if let Some((_, r)) = layout.splits.last() {
-            let hint = "Drag in a bar to set its clicks (⌘ any level) · double-click its number for the region's";
+            let hint = "Above pitch, below level: drag across the clicks · double-click a pitch for its own · right-click a bar";
             let end = layout.window.left() - 10.0;
             let room = end - r.right() - 16.0;
             if room > 120.0 {
@@ -492,9 +654,28 @@ impl App {
                 };
                 strip.rect_filled(fill, 1.5, ink);
             }
+            // Over them the pitches: a mark each, faint where the click has none of its own.
+            for (n, cell) in bar.pitch_cells.iter().enumerate() {
+                let column = cell.shrink2(vec2(1.0, 0.0));
+                strip.rect_filled(column, 1.5, t.groove);
+                let middle = column.center().y;
+                strip.hline(column.x_range(), middle, Stroke::new(1.0, tint_of(t.faint, 0.45)));
+                if bar.levels[n] <= 0.0 {
+                    continue;
+                }
+                let own = bar.pitches[n].is_some();
+                let y = pitch_y(*cell, heard(bar.pitches[n], bar.levels[n]));
+                let fill = Rect::from_min_max(pos2(column.left(), y.min(middle)), pos2(column.right(), y.max(middle)));
+                strip.rect_filled(fill, 0.0, tint_of(t.text, if own { 0.28 } else { 0.1 }));
+                let mark = Rect::from_center_size(pos2(column.center().x, y), vec2(column.width(), MARK_H));
+                strip.rect_filled(mark, 1.5, tint_of(t.text, if own { 1.0 } else { 0.4 }));
+            }
             for (split, r) in &bar.splits {
                 crate::kit::button::count(&strip, t, *r, &split.to_string(), bar.sub == *split);
             }
+        }
+        if let (Some(label), Some(p)) = (&self.click.label, hover) {
+            crate::editor::pointer_label(painter, t, layout.strip, p, label);
         }
     }
 }
@@ -516,6 +697,17 @@ fn tint_of(colour: Color32, strength: f32) -> Color32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_pitch_is_set_where_its_mark_is_drawn() {
+        for height in [PITCH_LEAST, 60.0, 120.0] {
+            let cell = Rect::from_min_size(pos2(0.0, 10.0), vec2(12.0, height));
+            for pitch in -MAX_CLICK_PITCH..=MAX_CLICK_PITCH {
+                assert_eq!(pitch_at(cell, pitch_y(cell, pitch)), pitch);
+            }
+            assert_eq!((pitch_at(cell, cell.top() - 9.0), pitch_at(cell, cell.bottom())), (12, -12));
+        }
+    }
 
     #[test]
     fn a_drag_snaps_to_the_four_levels_unless_exact() {
